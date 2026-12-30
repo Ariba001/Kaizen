@@ -1,0 +1,201 @@
+{
+  "chapter": "Data structures",
+  "title": "Town map",
+  "skill": "graphs",
+  "story": "Find the shortest way across town, using the ice cream line you already know.",
+  "swap": [
+    {
+      "find": "steps = {\"home\": 0}\nline = [\"home\"]",
+      "options": [
+        "steps = {\"park\": 0}\nline = [\"park\"]",
+        "steps = {\"shop\": 0}\nline = [\"shop\"]",
+        "steps = {\"cave\": 0}\nline = [\"cave\"]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "It says every place is 0 roads away. Make it count the roads.",
+    "function": "distance",
+    "tests": [
+      {
+        "args": [
+          {
+            "a": [
+              "b"
+            ],
+            "b": [
+              "a",
+              "c"
+            ],
+            "c": [
+              "b"
+            ]
+          },
+          "a",
+          "c"
+        ],
+        "expect": 2
+      },
+      {
+        "args": [
+          {
+            "a": [
+              "b"
+            ],
+            "b": [
+              "a"
+            ]
+          },
+          "a",
+          "b"
+        ],
+        "expect": 1
+      },
+      {
+        "args": [
+          {
+            "a": []
+          },
+          "a",
+          "a"
+        ],
+        "expect": 0
+      }
+    ],
+    "clues": [
+      "Each new place is one road further than the place you came from."
+    ]
+  },
+  "write": {
+    "task": "Return True if you can get from start to end by following the roads, and False if you can't.",
+    "function": "can_reach",
+    "tests": [
+      {
+        "args": [
+          {
+            "a": [
+              "b"
+            ],
+            "b": [
+              "a",
+              "c"
+            ],
+            "c": [
+              "b"
+            ]
+          },
+          "a",
+          "c"
+        ],
+        "expect": true
+      },
+      {
+        "args": [
+          {
+            "a": [
+              "b"
+            ],
+            "b": [
+              "a"
+            ],
+            "c": []
+          },
+          "a",
+          "c"
+        ],
+        "expect": false
+      },
+      {
+        "args": [
+          {
+            "a": []
+          },
+          "a",
+          "a"
+        ],
+        "expect": true
+      },
+      {
+        "args": [
+          {
+            "a": [
+              "b"
+            ],
+            "b": [
+              "c"
+            ],
+            "c": [
+              "a"
+            ],
+            "d": [
+              "a"
+            ]
+          },
+          "a",
+          "d"
+        ],
+        "expect": false
+      }
+    ],
+    "clues": [
+      "This is the same search, but you only need to know which places you've seen.",
+      "Start with seen = [start] and line = [start].",
+      "While the line isn't empty, take the front place. Add each of its neighbours that isn't in seen to both lists.",
+      "At the end, return end in seen."
+    ]
+  },
+  "meaning": [
+    "A map with no roads yet.",
+    "Roads from home.",
+    "Roads from the park.",
+    "Roads from the shop.",
+    "Roads from the lake.",
+    "The only road from the cave.",
+    "We start here, so it is 0 roads away.",
+    "The places waiting to be visited. This is a queue!",
+    "Is any place still waiting?",
+    "Go to the place at the front of the line.",
+    "Look at each place we can reach from here.",
+    "Is this a place we haven't seen before?",
+    "Yes, so it is one road further than here.",
+    "Put it at the back of the line.",
+    "Show how many roads away the lake is."
+  ],
+  "lesson": [
+    {
+      "title": "A graph is places joined by roads",
+      "say": "For each place, the dictionary lists where its roads go.",
+      "code": "roads = {}\nroads[\"home\"] = [\"park\", \"shop\"]\nroads[\"park\"] = [\"home\"]\nroads[\"shop\"] = [\"home\"]",
+      "ask": "How many roads leave home?",
+      "choices": [
+        "2",
+        "1",
+        "3"
+      ],
+      "why": "roads[\"home\"] lists two places: park and shop."
+    },
+    {
+      "title": "Remember where you've been",
+      "say": "Roads can go in circles. Writing down each place you've seen stops you going round forever.",
+      "code": "roads = {\"home\": [\"park\"], \"park\": [\"home\"]}\nsteps = {\"home\": 0}\nhere = \"home\"\nfor place in roads[here]:\n    if place not in steps:\n        steps[place] = steps[here] + 1",
+      "ask": "From the park, would we add home again?",
+      "choices": [
+        "No, it's already in steps",
+        "Yes, there is a road to it"
+      ],
+      "why": "home is in steps, so we skip it. No endless circles."
+    },
+    {
+      "title": "Use a queue to spread out evenly",
+      "say": "Near places join the line first, so they are visited first. That's why this finds the shortest way.",
+      "code": "roads = {\"home\": [\"park\", \"shop\"], \"park\": [\"lake\"], \"shop\": [], \"lake\": []}\nsteps = {\"home\": 0}\nline = [\"home\"]\nwhile line:\n    here = line.pop(0)\n    for place in roads[here]:\n        if place not in steps:\n            steps[place] = steps[here] + 1\n            line.append(place)",
+      "ask": "Which place was visited last?",
+      "choices": [
+        "lake",
+        "shop",
+        "park"
+      ],
+      "why": "Lake is two roads away, so it waited behind the closer ones. This is called breadth-first search."
+    }
+  ]
+}

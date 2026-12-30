@@ -1,0 +1,166 @@
+{
+  "chapter": "Data structures",
+  "title": "Plate tower",
+  "skill": "stacks",
+  "story": "Clean plates go on top of the tower. You can only take the top one.",
+  "swap": [
+    {
+      "find": "\"red\"",
+      "options": [
+        "\"pink\"",
+        "\"white\""
+      ]
+    },
+    {
+      "find": "\"blue\"",
+      "options": [
+        "\"purple\""
+      ]
+    },
+    {
+      "find": "\"gold\"",
+      "options": [
+        "\"orange\"",
+        "\"gold\""
+      ]
+    }
+  ],
+  "fix": {
+    "task": "Undo should remove the newest action, but it removes the oldest one.",
+    "function": "undo",
+    "tests": [
+      {
+        "args": [
+          [
+            "draw",
+            "paint",
+            "erase"
+          ]
+        ],
+        "expect": [
+          "draw",
+          "paint"
+        ]
+      },
+      {
+        "args": [
+          [
+            "draw"
+          ]
+        ],
+        "expect": []
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "expect": [
+          "a"
+        ]
+      }
+    ],
+    "clues": [
+      "pop(0) takes from the bottom of the tower. How do you take from the top?"
+    ]
+  },
+  "write": {
+    "task": "Check that every bracket is closed in the right order. \"([])\" is fine, but \"([)]\" is not. This is the interview question 'Valid Parentheses'.",
+    "function": "is_balanced",
+    "tests": [
+      {
+        "args": [
+          "([])"
+        ],
+        "expect": true
+      },
+      {
+        "args": [
+          "([)]"
+        ],
+        "expect": false
+      },
+      {
+        "args": [
+          "(("
+        ],
+        "expect": false
+      },
+      {
+        "args": [
+          "]"
+        ],
+        "expect": false
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expect": true
+      },
+      {
+        "args": [
+          "{[]()}"
+        ],
+        "expect": true
+      }
+    ],
+    "clues": [
+      "Make an empty stack and look at one bracket at a time.",
+      "If it's an opening bracket, put it on the stack.",
+      "If it's a closing one, the top of the stack must be its partner. If the stack is empty or the partner is wrong, return False.",
+      "At the end, everything is closed only if the stack is empty."
+    ]
+  },
+  "meaning": [
+    "Start with no plates.",
+    "Put a plate on the tower.",
+    "Put the next plate on top of it.",
+    "And one more on top.",
+    "Take the top plate off. It's the last one we added.",
+    "Put a different plate on top.",
+    "Look at the top plate without taking it. -1 means the last one.",
+    "Are there any plates left?",
+    "Take the top one off.",
+    "Show the last plate we took. It was the first one we put down."
+  ],
+  "lesson": [
+    {
+      "title": "A stack is a tower",
+      "say": "append puts a thing on top. The newest is always on top.",
+      "code": "plates = []\nplates.append(\"red\")\nplates.append(\"blue\")",
+      "ask": "Which plate is on top?",
+      "choices": [
+        "blue",
+        "red"
+      ],
+      "why": "blue was added last, so it's on top."
+    },
+    {
+      "title": "pop takes the top one",
+      "say": "You get the newest thing first. People call this last in, first out.",
+      "code": "plates = [\"red\", \"blue\", \"green\"]\ntop = plates.pop()",
+      "ask": "If we pop again, what do we get?",
+      "choices": [
+        "blue",
+        "red",
+        "green"
+      ],
+      "why": "green is gone, so blue is on top now."
+    },
+    {
+      "title": "You can look without taking",
+      "say": "plates[-1] means the last item, which is the top of the tower.",
+      "code": "plates = [\"red\", \"blue\"]\nnext_up = plates[-1]",
+      "ask": "How many plates are in the tower now?",
+      "choices": [
+        "2",
+        "1",
+        "0"
+      ],
+      "why": "We only looked. Undo works like this: your last action sits on top, ready to be taken back."
+    }
+  ]
+}

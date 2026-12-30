@@ -1,0 +1,185 @@
+{
+  "chapter": "Data structures",
+  "title": "The guessing tree",
+  "skill": "trees",
+  "story": "A bird is looking for a number. At every branch it goes left for smaller or right for bigger.",
+  "swap": [
+    {
+      "find": "target = 40",
+      "options": [
+        "target = 20",
+        "target = 60",
+        "target = 70"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "The bird gets lost and can't find numbers that are in the tree.",
+    "function": "contains",
+    "tests": [
+      {
+        "args": [
+          [
+            50,
+            30,
+            70,
+            40
+          ],
+          40
+        ],
+        "expect": true
+      },
+      {
+        "args": [
+          [
+            50,
+            30,
+            70
+          ],
+          70
+        ],
+        "expect": true
+      },
+      {
+        "args": [
+          [
+            50,
+            30,
+            70
+          ],
+          99
+        ],
+        "expect": false
+      },
+      {
+        "args": [
+          [],
+          1
+        ],
+        "expect": false
+      }
+    ],
+    "clues": [
+      "If the target is smaller, which way should the bird fly?"
+    ]
+  },
+  "write": {
+    "task": "Return how many levels the tree has. A single branch has depth 1, and no tree has depth 0. This is the interview question 'Maximum Depth of a Binary Tree'.",
+    "function": "tree_depth",
+    "tests": [
+      {
+        "args": [
+          [
+            50,
+            30,
+            70,
+            20,
+            10
+          ]
+        ],
+        "expect": 4
+      },
+      {
+        "args": [
+          [
+            50
+          ]
+        ],
+        "expect": 1
+      },
+      {
+        "args": [
+          []
+        ],
+        "expect": 0
+      },
+      {
+        "args": [
+          [
+            50,
+            30,
+            70
+          ]
+        ],
+        "expect": 2
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expect": 3
+      }
+    ],
+    "clues": [
+      "Think of the Russian dolls: each branch holds two smaller trees.",
+      "The easy case: if branch is None, return 0.",
+      "Otherwise ask both sides: depth(branch.left) and depth(branch.right).",
+      "Return the bigger answer plus 1, for this branch. max(a, b) gives the bigger one."
+    ]
+  },
+  "meaning": [
+    "Describe what every branch looks like.",
+    "This runs each time we make a branch.",
+    "Each branch holds one number.",
+    "Nothing on the left yet.",
+    "Nothing on the right yet.",
+    "",
+    "The first branch is called the root. It's drawn at the top.",
+    "30 is smaller than 50, so it goes left.",
+    "70 is bigger than 50, so it goes right.",
+    "Under 30: smaller goes left.",
+    "Under 30: bigger goes right.",
+    "Under 70: smaller goes left.",
+    "The number the bird is looking for.",
+    "The bird starts at the root.",
+    "That counts as one look.",
+    "Is this the wrong number? Then keep looking.",
+    "Is the target smaller than this number?",
+    "Yes, so fly left.",
+    "Not smaller, so it must be bigger.",
+    "Fly right.",
+    "Count one more look.",
+    "Found it! Show how many looks it took."
+  ],
+  "lesson": [
+    {
+      "title": "A tree is a hunt with choices",
+      "say": "Each branch has two arrows: left and right.",
+      "code": "class Branch:\n    def __init__(self, number):\n        self.number = number\n        self.left = None\n        self.right = None\n\nroot = Branch(50)\nroot.left = Branch(30)\nroot.right = Branch(70)",
+      "ask": "What is root.left.number?",
+      "choices": [
+        "30",
+        "50",
+        "70"
+      ],
+      "why": "root.left is the branch on the left, and it holds 30."
+    },
+    {
+      "title": "Smaller goes left, bigger goes right",
+      "say": "Every branch follows this rule. That's what makes searching quick.",
+      "code": "class Branch:\n    def __init__(self, number):\n        self.number = number\n        self.left = None\n        self.right = None\n\nroot = Branch(50)\nroot.left = Branch(30)\nroot.right = Branch(70)\ntarget = 70\nhere = root\nif target < here.number:\n    here = here.left\nelse:\n    here = here.right",
+      "ask": "You're at 50 and looking for 40. Which way?",
+      "choices": [
+        "Left",
+        "Right"
+      ],
+      "why": "40 is smaller than 50, so it can only be on the left."
+    },
+    {
+      "title": "Each step skips half the tree",
+      "say": "If you go left, you never have to look at anything on the right.",
+      "code": "class Branch:\n    def __init__(self, number):\n        self.number = number\n        self.left = None\n        self.right = None\n\nroot = Branch(50)\nroot.left = Branch(30)\nroot.right = Branch(70)\nroot.left.right = Branch(40)\ntarget = 40\nhere = root\nwhile here.number != target:\n    if target < here.number:\n        here = here.left\n    else:\n        here = here.right",
+      "ask": "Which branch did the bird never visit?",
+      "choices": [
+        "70",
+        "30",
+        "40"
+      ],
+      "why": "It went 50, 30, 40. In a well balanced tree of a million numbers, about 20 looks are enough."
+    }
+  ]
+}

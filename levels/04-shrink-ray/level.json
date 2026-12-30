@@ -1,0 +1,128 @@
+{
+  "chapter": "Python basics",
+  "title": "Shrink ray",
+  "skill": "loops",
+  "story": "Each zap halves the monster. How many zaps until it is tiny?",
+  "swap": [
+    {
+      "find": "size = 40",
+      "options": [
+        "size = 25",
+        "size = 60",
+        "size = 33"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "This countdown never ends. Make it stop, and return how many steps it took.",
+    "function": "countdown",
+    "tests": [
+      {
+        "args": [
+          3
+        ],
+        "expect": 3
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0
+      }
+    ],
+    "clues": [
+      "n never changes, so n > 0 is always True. What should happen to n each round?"
+    ]
+  },
+  "write": {
+    "task": "You save the same amount each week. Return how many weeks it takes to reach the goal.",
+    "function": "weeks_to_save",
+    "tests": [
+      {
+        "args": [
+          100,
+          25
+        ],
+        "expect": 4
+      },
+      {
+        "args": [
+          100,
+          30
+        ],
+        "expect": 4
+      },
+      {
+        "args": [
+          0,
+          10
+        ],
+        "expect": 0
+      },
+      {
+        "args": [
+          5,
+          10
+        ],
+        "expect": 1
+      }
+    ],
+    "clues": [
+      "You need two boxes: saved and weeks. Both start at 0.",
+      "Keep going while saved is less than goal.",
+      "Each round, add per_week to saved and 1 to weeks."
+    ]
+  },
+  "meaning": [
+    "The monster's size at the start.",
+    "We have not zapped it yet.",
+    "Is it still bigger than 3? If so, go round again.",
+    "Zap! Cut the size in half and drop any leftover half.",
+    "Count that zap.",
+    "It's tiny now. Show how many zaps it took."
+  ],
+  "lesson": [
+    {
+      "title": "while repeats until the answer is False",
+      "say": "Python asks the question before every round. The sign // divides and drops the leftover part.",
+      "code": "size = 10\nwhile size > 3:\n    size = size // 2",
+      "ask": "What is 5 // 2?",
+      "choices": [
+        "2",
+        "2.5",
+        "3"
+      ],
+      "why": "5 divided by 2 is 2.5, and // drops the .5."
+    },
+    {
+      "title": "Count the rounds",
+      "say": "A counter goes up by one each round, so you know how many there were.",
+      "code": "size = 10\nzaps = 0\nwhile size > 3:\n    size = size // 2\n    zaps += 1",
+      "ask": "How did the loop know when to stop?",
+      "choices": [
+        "size > 3 became False",
+        "It always runs twice",
+        "zaps got too big"
+      ],
+      "why": "size reached 2, and 2 > 3 is False."
+    },
+    {
+      "title": "Something has to change",
+      "say": "If nothing in the loop changes the question's answer, it never ends.",
+      "code": "size = 10\nzaps = 0\nwhile zaps < 3:\n    zaps += 1",
+      "ask": "What if we delete zaps += 1?",
+      "choices": [
+        "It loops forever",
+        "It never starts",
+        "It runs once"
+      ],
+      "why": "zaps would stay 0, so zaps < 3 would always be True."
+    }
+  ]
+}

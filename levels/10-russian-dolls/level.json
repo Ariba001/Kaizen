@@ -1,0 +1,150 @@
+{
+  "chapter": "Python basics",
+  "title": "Russian dolls",
+  "skill": "recursion",
+  "story": "Open a doll and there is a smaller one inside. Watch the calls pile up, then close again.",
+  "swap": [
+    {
+      "find": "weigh(4)",
+      "options": [
+        "weigh(3)",
+        "weigh(5)"
+      ]
+    },
+    {
+      "find": "return 1",
+      "options": [
+        "return 2",
+        "return 3"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "This function never stops calling itself.",
+    "function": "factorial",
+    "tests": [
+      {
+        "args": [
+          1
+        ],
+        "expect": 1
+      },
+      {
+        "args": [
+          4
+        ],
+        "expect": 24
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 1
+      }
+    ],
+    "clues": [
+      "There is no easy case, so it never stops. What should it return when n is 1 or less?"
+    ]
+  },
+  "write": {
+    "task": "Lists can hold other lists, like dolls. Add up every number, however deep it is. isinstance(x, list) tells you if x is a list.",
+    "function": "deep_sum",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expect": 6
+      },
+      {
+        "args": [
+          [
+            1,
+            [
+              2,
+              [
+                3,
+                4
+              ]
+            ],
+            5
+          ]
+        ],
+        "expect": 15
+      },
+      {
+        "args": [
+          []
+        ],
+        "expect": 0
+      },
+      {
+        "args": [
+          [
+            [
+              [
+                7
+              ]
+            ]
+          ]
+        ],
+        "expect": 7
+      }
+    ],
+    "clues": [
+      "Go through each item and keep a total.",
+      "If isinstance(item, list), that item is a doll with more inside.",
+      "For those, add deep_sum(item). For plain numbers, add the item."
+    ]
+  },
+  "meaning": [
+    "Teach Python how to weigh a set of dolls.",
+    "Is this the smallest doll?",
+    "Yes. It has nothing inside, so answer right away.",
+    "No. First weigh everything inside. This one waits.",
+    "Add this doll to what was inside, and send it back.",
+    "",
+    "Weigh the whole set.",
+    "Show the total."
+  ],
+  "lesson": [
+    {
+      "title": "Start with the easy case",
+      "say": "The smallest doll has nothing inside, so we know its weight right away.",
+      "code": "def weigh(dolls):\n    return 1\n\ntotal = weigh(1)",
+      "ask": "What does the smallest doll need to open?",
+      "choices": [
+        "Nothing, it just answers",
+        "Another doll"
+      ],
+      "why": "This is called the base case. It answers without asking anyone."
+    },
+    {
+      "title": "A big doll asks a smaller one",
+      "say": "weigh can call weigh, with a smaller number. The big doll waits for the answer.",
+      "code": "def weigh(dolls):\n    if dolls == 1:\n        return 1\n    inside = weigh(dolls - 1)\n    return dolls + inside\n\ntotal = weigh(2)",
+      "ask": "What was weigh(2) waiting for?",
+      "choices": [
+        "The answer from weigh(1)",
+        "A key press",
+        "The end of the program"
+      ],
+      "why": "It can't add anything until it knows what's inside."
+    },
+    {
+      "title": "They open in order and close in reverse",
+      "say": "Calls pile up until the smallest doll answers. Then the answers travel back.",
+      "code": "def weigh(dolls):\n    if dolls == 1:\n        return 1\n    inside = weigh(dolls - 1)\n    return dolls + inside\n\ntotal = weigh(3)",
+      "ask": "Which doll finishes first?",
+      "choices": [
+        "The smallest, opened last",
+        "The biggest, opened first"
+      ],
+      "why": "The last one opened is the first to answer."
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "chapter": "Python basics",
+  "title": "Potion swap",
+  "skill": "variables",
+  "story": "Two potions are in the wrong hands. Swap them without losing one.",
+  "swap": [
+    {
+      "find": "left = 3",
+      "options": [
+        "left = 4",
+        "left = 6",
+        "left = 9"
+      ]
+    },
+    {
+      "find": "right = 8",
+      "options": [
+        "right = 2",
+        "right = 7",
+        "right = 5"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "This should swap the two values, but one potion vanishes.",
+    "function": "swap",
+    "tests": [
+      {
+        "args": [
+          1,
+          2
+        ],
+        "expect": [
+          2,
+          1
+        ]
+      },
+      {
+        "args": [
+          7,
+          3
+        ],
+        "expect": [
+          3,
+          7
+        ]
+      },
+      {
+        "args": [
+          5,
+          5
+        ],
+        "expect": [
+          5,
+          5
+        ]
+      }
+    ],
+    "clues": [
+      "The first line loses the old left. Save it in a third box before that."
+    ]
+  },
+  "write": {
+    "task": "Three cups stand in a row. Move each value one cup to the right, and the last one goes to the front. So 1, 2, 3 becomes 3, 1, 2. Return them as a list.",
+    "function": "rotate",
+    "tests": [
+      {
+        "args": [
+          1,
+          2,
+          3
+        ],
+        "expect": [
+          3,
+          1,
+          2
+        ]
+      },
+      {
+        "args": [
+          9,
+          8,
+          7
+        ],
+        "expect": [
+          7,
+          9,
+          8
+        ]
+      },
+      {
+        "args": [
+          0,
+          0,
+          4
+        ],
+        "expect": [
+          4,
+          0,
+          0
+        ]
+      }
+    ],
+    "clues": [
+      "The list you return has three places. Which cup's value ends up first?",
+      "The last cup moves to the front, so c comes first."
+    ]
+  },
+  "meaning": [
+    "Make a box called left and put a potion in it.",
+    "Make a box called right with a different potion.",
+    "Copy left into a spare box, so we don't lose it.",
+    "Copy right into left. The old left is gone, but spare still has it.",
+    "Copy spare into right. Now they are swapped.",
+    "Add the two together and keep the answer in total.",
+    "Double left, then put the answer back into left.",
+    "Show left on the screen."
+  ],
+  "lesson": [
+    {
+      "title": "A variable is a box with a name",
+      "say": "The name goes before the = and the value goes inside. Read = as \"gets\": left gets 3.",
+      "code": "left = 3\nright = 8",
+      "ask": "What is inside the box called right?",
+      "choices": [
+        "8",
+        "3",
+        "The word right"
+      ],
+      "why": "right = 8 put 8 into the box called right."
+    },
+    {
+      "title": "A new value pushes out the old one",
+      "say": "Each box holds one thing. Watch what happens to the 3.",
+      "code": "left = 3\nright = 8\nleft = right",
+      "ask": "Where is the 3 now?",
+      "choices": [
+        "Gone",
+        "In right",
+        "Still in left"
+      ],
+      "why": "left got a copy of 8, and nothing kept the 3."
+    },
+    {
+      "title": "A spare box saves the day",
+      "say": "To swap two things, first copy one somewhere safe.",
+      "code": "left = 3\nright = 8\nspare = left\nleft = right",
+      "ask": "Which line finishes the swap?",
+      "choices": [
+        "right = spare",
+        "spare = right",
+        "right = left"
+      ],
+      "why": "The 3 is waiting in spare, so right has to get spare."
+    }
+  ]
+}

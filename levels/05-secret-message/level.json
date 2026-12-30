@@ -1,0 +1,130 @@
+{
+  "chapter": "Python basics",
+  "title": "Secret message",
+  "skill": "strings",
+  "story": "A spy sends every word backwards. Decode it one letter at a time.",
+  "swap": [
+    {
+      "find": "\"stop\"",
+      "options": [
+        "\"moon\"",
+        "\"ward\"",
+        "\"tide\""
+      ]
+    }
+  ],
+  "fix": {
+    "task": "This should reverse the word, but it comes out unchanged.",
+    "function": "reverse",
+    "tests": [
+      {
+        "args": [
+          "cat"
+        ],
+        "expect": "tac"
+      },
+      {
+        "args": [
+          "ab"
+        ],
+        "expect": "ba"
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expect": ""
+      }
+    ],
+    "clues": [
+      "Letters are being added to the back. To reverse a word, they go in front."
+    ]
+  },
+  "write": {
+    "task": "Return True if a word reads the same forwards and backwards, such as 'level'.",
+    "function": "is_mirror",
+    "tests": [
+      {
+        "args": [
+          "level"
+        ],
+        "expect": true
+      },
+      {
+        "args": [
+          "cat"
+        ],
+        "expect": false
+      },
+      {
+        "args": [
+          "noon"
+        ],
+        "expect": true
+      },
+      {
+        "args": [
+          "ab"
+        ],
+        "expect": false
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expect": true
+      }
+    ],
+    "clues": [
+      "If you reverse the word, what do you compare it with?",
+      "word[::-1] is a quick way to write the reversed word.",
+      "== already gives True or False, so you can return the comparison."
+    ]
+  },
+  "meaning": [
+    "The spy's word.",
+    "Start with no letters at all.",
+    "Take the next letter of the word.",
+    "Put this letter in FRONT of what we have so far.",
+    "Make a copy in capital letters.",
+    "Show the decoded message."
+  ],
+  "lesson": [
+    {
+      "title": "Text is a row of letters",
+      "say": "A for loop can walk along a word, one letter at a time.",
+      "code": "word = \"stop\"\nfor letter in word:\n    print(letter)",
+      "ask": "What was letter the first time?",
+      "choices": [
+        "s",
+        "p",
+        "stop"
+      ],
+      "why": "The loop starts at the beginning of the word."
+    },
+    {
+      "title": "+ glues text together",
+      "say": "The order matters. Here, each new letter goes in front.",
+      "code": "backwards = \"\"\nbackwards = \"s\" + backwards\nbackwards = \"t\" + backwards",
+      "ask": "What if the last line was backwards + \"t\"?",
+      "choices": [
+        "st",
+        "ts",
+        "t"
+      ],
+      "why": "Then t would go after s, giving st."
+    },
+    {
+      "title": "Changing text makes new text",
+      "say": "upper() gives you a new copy in capitals.",
+      "code": "word = \"stop\"\nloud = word.upper()",
+      "ask": "Did word itself change?",
+      "choices": [
+        "No, it is still stop",
+        "Yes, it is now STOP",
+        "It is now empty"
+      ],
+      "why": "upper() made new text and left word alone."
+    }
+  ]
+}

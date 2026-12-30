@@ -1,0 +1,383 @@
+"""THE QUESTION MAKER: turns a recording into "what happens next?" questions.
+
+Nothing here guesses. The right answer is always read from the next snapshot.
+The wrong answers are built from common mistakes, and each one carries a label
+(like "off-by-one"), so a wrong click tells us what was misunderstood.
+"""
+import ast
+import random
+
+BLOCKS = (ast.If, ast.For, ast.While, ast.FunctionDef, ast.ClassDef, ast.With, ast.Try)
+
+
+# ---------- reading the code ----------
+
+class CodeMap:
+    """Knows what kind of statement sits on every line."""
+
+    def __init__(self, code):
+        self.tree = ast.parse(code)
+        self.lines = code.split("\n")
+        self.statement = {}     # line -> statement that starts there
+        self.after = {}         # line -> line of the statement that follows it
+        self.function_of = {}   # line -> the function around it
+        self.in_loop = set()    # lines that sit inside a loop
+        self._walk(self.tree.body, None, False)
+        self.functions = {n.name for n in ast.walk(self.tree)
+                          if isinstance(n, ast.FunctionDef)}
+
+    def _walk(self, body, function, in_loop):
+        for i, node in enumerate(body):
+            self.statement[node.lineno] = node
+            self.function_of[node.lineno] = function
+            if in_loop:
+                self.in_loop.add(node.lineno)
+            if i + 1 < len(body):
+                self.after[node.lineno] = body[i + 1].lineno
+            inner = node if isinstance(node, ast.FunctionDef) else function
+            loop = in_loop or isinstance(node, (ast.For, ast.While))
+            if isinstance(node, ast.FunctionDef):
+                loop = False
+            for part in ("body", "orelse", "finalbody"):
+                self._walk(getattr(node, part, []) or [], inner, loop)
+            for handler in getattr(node, "handlers", []):
+                self._walk(handler.body, inner, loop)
+
+    def text(self, line):
+        return self.lines[line - 1].strip() if 0 < line <= len(self.lines) else ""
+
+    def calls(self, node):
+        return {n.func.id for n in ast.walk(node)
+                if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+
+    def pointers(self):
+        """Which variables are used as positions in which list: items[i]."""
+        found = {}
+        for n in ast.walk(self.tree):
+            if isinstance(n, ast.Subscript) and isinstance(n.value, ast.Name):
+                for part in ast.walk(n.slice):
+                    if isinstance(part, ast.Name):
+                        found.setdefault(n.value.id, set()).add(part.id)
+        return {name: sorted(v) for name, v in found.items()}
+
+
+def skill_for(code_map, line, value=None):
+    """Which skill does this line exercise?"""
+    node = code_map.statement[line]
+    function = code_map.function_of.get(line)
+    if isinstance(node, (ast.For, ast.While)):
+        return "loops"
+    if isinstance(node, ast.If):
+        return "conditions"
+    called = code_map.calls(node)
+    if function is not None and function.name in called:
+        return "recursion"
+    if isinstance(node, ast.Return):
+        if function is not None and function.name in code_map.calls(function):
+            return "recursion"
+        return "functions"
+    if called & code_map.functions:
+        return "functions"
+    kinds = {type(n) for n in ast.walk(node)}
+    if value and value.startswith("{") or ast.Dict in kinds:
+        return "dictionaries"
+    if value and value.startswith("[") or ast.Subscript in kinds or ast.List in kinds:
+        return "lists"
+    if value and value[0] in "'\"":
+        return "strings"
+    if line in code_map.in_loop and isinstance(node, ast.AugAssign):
+        return "loops"
+    return "variables"
+
+
+def difficulty_for(code_map, line, base, skill, depth):
+    """A rough 5-95 score: more operations and deeper calls are harder."""
+    node = code_map.statement[line]
+    header = getattr(node, "test", None) or getattr(node, "iter", None) or node
+    operations = sum(isinstance(n, (ast.BinOp, ast.Compare, ast.BoolOp, ast.Call,
+                                    ast.Subscript)) for n in ast.walk(header))
+    extra = {"recursion": 20, "dictionaries": 8, "lists": 8, "functions": 5}.get(skill, 0)
+    return max(5, min(95, base + operations * 5 + extra + 5 * max(0, depth - 1)))
+
+
+# ---------- reading the recording ----------
+
+def show(value, heap, depth=0):
+    """Write a recorded value the way Python would print it."""
+    if value is None:
+        return None
+    if "text" in value:
+        return value["text"]
+    thing = heap.get(value["ref"]) or heap.get(str(value["ref"]))
+    if thing is None or depth > 3:
+        return "..."
+    items = [(k, show(v, heap, depth + 1)) for k, v in thing["items"]]
+    if thing["kind"] == "dict":
+        return "{" + ", ".join(f"{k}: {v}" for k, v in items) + "}"
+    inside = ", ".join(v for _, v in items)
+    if thing["type"] == "tuple":
+        return f"({inside},)" if len(items) == 1 else f"({inside})"
+    if thing["kind"] == "set":
+        return "{" + inside + "}" if items else "set()"
+    if thing["kind"] == "list":
+        return f"[{inside}]"
+    return thing["type"] + "(" + ", ".join(f"{k}={v}" for k, v in items) + ")"
+
+
+def variables(step):
+    """The variables of the function that is running right now, as text."""
+    return {name: show(v, step["heap"]) for name, v in step["frames"][-1]["vars"].items()}
+
+
+def look_up(value, heap):
+    """Follow a reference to the thing it points at."""
+    return heap.get(value.get("ref")) or heap.get(str(value.get("ref")))
+
+
+def is_object(value, heap):
+    thing = look_up(value, heap)
+    return bool(thing) and thing["kind"] == "object"
+
+
+def brief(value, heap):
+    """A short name for an object, such as: Clue 'tree'."""
+    if not is_object(value, heap):
+        return show(value, heap)
+    thing = look_up(value, heap)
+    first = thing["items"][0][1] if thing["items"] else None
+    return thing["type"] + (f" {first['text']}" if first and "text" in first else "")
+
+
+def facts(step):
+    """Everything worth telling: each variable, and what each object holds."""
+    found, heap = {}, step["heap"]
+    for name, value in step["frames"][-1]["vars"].items():
+        found[name] = brief(value, heap)
+        if is_object(value, heap):
+            for key, item in look_up(value, heap)["items"]:
+                found[f"{name}.{key}"] = brief(item, heap)
+    return found
+
+
+def news(old, new):
+    """The facts that changed. A new object is one piece of news, not three."""
+    parts = []
+    for name, text in new.items():
+        owner = name.split(".")[0]
+        if old.get(name) == text or (owner != name and old.get(owner) != new[owner]):
+            continue
+        parts.append(f"{name} is now {text}" if name not in old
+                     else f"{name} changed from {old[name]} to {text}")
+    return ". ".join(parts) + "." if parts else ""
+
+
+def next_in_same_function(steps, i):
+    """The next snapshot of the same function call, skipping calls it makes."""
+    me = steps[i]["frames"][-1]["id"]
+    for j in range(i + 1, len(steps)):
+        if steps[j]["frames"][-1]["id"] == me:
+            return j
+    return None
+
+
+# ---------- building wrong answers ----------
+
+def as_number(text):
+    try:
+        return int(text)
+    except (TypeError, ValueError):
+        try:
+            return float(text)
+        except (TypeError, ValueError):
+            return None
+
+
+def wrong_values(answer, before, others):
+    """Believable wrong answers, most telling first: [(text, mistake), ...]"""
+    wrong = []
+    if before is not None:
+        wrong.append((before, "stale"))
+    number = as_number(answer)
+    if number is not None:
+        wrong += [(repr(number + 1), "off-by-one"), (repr(number - 1), "off-by-one")]
+        wrong += [(o, "mixed-up") for o in others if as_number(o) is not None]
+        old = as_number(before)
+        if old is not None:
+            wrong.append((repr(number + old), "wrong-math"))
+        wrong.append((repr(number * 2 if number else 2), "wrong-math"))
+    elif answer in ("True", "False"):
+        wrong.append(("False" if answer == "True" else "True", "flipped"))
+        wrong.append(("None", "wrong-type"))
+    elif answer.startswith("["):
+        try:
+            items = ast.literal_eval(answer)
+            if items:
+                wrong += [(repr(items[:-1]), "off-by-one"), (repr(items[::-1]), "wrong-order"),
+                          (repr(items[1:]), "off-by-one")]
+        except (ValueError, SyntaxError):
+            pass
+    elif answer[:1] in "'\"":
+        wrong += [(o, "mixed-up") for o in others if o[:1] in "'\""]
+        try:
+            text = ast.literal_eval(answer)
+            wrong += [(repr(text[::-1]), "wrong-order"), (repr(text[:-1]), "off-by-one"),
+                      (repr(text + text[-1:]), "off-by-one")]
+        except (ValueError, SyntaxError):
+            pass
+    elif answer.startswith("{"):
+        try:
+            items = ast.literal_eval(answer)
+            if isinstance(items, dict) and items:
+                last = list(items)[-1]
+                wrong.append((repr({k: v for k, v in items.items() if k != last}), "stale"))
+                if isinstance(items[last], int):
+                    wrong.append((repr({**items, last: items[last] + 1}), "off-by-one"))
+        except (ValueError, SyntaxError):
+            pass
+    return wrong
+
+
+def make_choices(answer, wrong, rng):
+    """Mix the answer with up to three different wrong ones."""
+    if "..." in answer:          # shortened on screen, so not fair to ask
+        return None
+    seen, choices = {answer}, [{"text": answer, "correct": True, "mistake": None}]
+    for text, mistake in wrong:
+        if text not in seen and "..." not in text and len(choices) < 4:
+            seen.add(text)
+            choices.append({"text": text, "correct": False, "mistake": mistake})
+    if len(choices) < 3 and answer not in ("True", "False"):
+        return None
+    rng.shuffle(choices)
+    return choices
+
+
+# ---------- the questions ----------
+
+def make_questions(code, recording, rng=random):
+    """Every fair question we can ask about this recording."""
+    code_map, steps, found = CodeMap(code), recording["steps"], []
+
+    def add(kind, i, reveal, prompt, answer, wrong, base, skill):
+        choices = make_choices(answer, wrong, rng)
+        if choices:
+            line = steps[i]["line"]
+            found.append({
+                "kind": kind, "step": i, "reveal": reveal, "line": line,
+                "prompt": prompt, "choices": choices, "skill": skill,
+                "difficulty": difficulty_for(code_map, line, base, skill,
+                                             len(steps[i]["frames"]))})
+
+    def ask_about_object(i, j, name, now, step, after):
+        """An object is too big for one answer, so ask about its first part."""
+        old, thing = step["frames"][-1]["vars"].get(name), look_up(now, after["heap"])
+        if (old and old.get("ref") == now["ref"]) or not thing["items"]:
+            return
+        key, first = thing["items"][0]
+        if "text" not in first:
+            return
+        wrong = []
+        if old and is_object(old, step["heap"]):
+            wrong.append((show(look_up(old, step["heap"])["items"][0][1], step["heap"]), "stale"))
+        wrong += [(show(t["items"][0][1], after["heap"]), "wrong-arrow")
+                  for t in after["heap"].values() if t["type"] == thing["type"]]
+        add("value", i, j, f"After this line runs, what will {name}.{key} be?",
+            first["text"], wrong, 25, skill_for(code_map, step["line"]))
+
+    for i, step in enumerate(steps):
+        node = code_map.statement.get(step["line"])
+        if step["event"] != "line" or node is None:
+            continue
+        j = next_in_same_function(steps, i)
+        if j is None or isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+            continue
+        if any(s.get("failed") for s in steps[i:j + 1]):
+            continue
+        after = steps[j]
+        if isinstance(node, (ast.If, ast.For, ast.While)) and after["event"] == "line":
+            options = [node.body[0].lineno]
+            if node.orelse:
+                options.append(node.orelse[0].lineno)
+            if step["line"] in code_map.after:
+                options.append(code_map.after[step["line"]])
+            options += sorted((n for n in code_map.statement if n != after["line"]),
+                              key=lambda n: abs(n - step["line"]))
+            label = lambda n: f"Line {n}: {code_map.text(n)}"
+            add("line", i, j, "Which line runs next?", label(after["line"]),
+                [(label(n), "wrong-branch") for n in options], 20,
+                skill_for(code_map, step["line"]))
+        if isinstance(node, ast.Return) and after["event"] == "return":
+            answer = show(after["returned"], after["heap"])
+            add("return", i, j, "What will this function return?", answer,
+                wrong_values(answer, None, list(variables(step).values())), 22,
+                skill_for(code_map, step["line"]))
+            continue
+        if isinstance(node, BLOCKS) and not isinstance(node, ast.For):
+            continue
+        old, new = variables(step), variables(after)
+        changed = [n for n in new if new[n] != old.get(n)]
+        simple = isinstance(node, ast.Assign) and not any(
+            isinstance(n, (ast.Name, ast.Call, ast.BinOp)) for n in ast.walk(node.value))
+        for name in changed[:2]:
+            if simple:
+                break           # "x = 5, what is x?" is not a real question
+            now, heap = after["frames"][-1]["vars"][name], after["heap"]
+            if is_object(now, heap):
+                ask_about_object(i, j, name, now, step, after)
+                continue
+            if "(" in new[name] and any(t["kind"] == "object" for t in heap.values()):
+                continue        # a list full of objects is too long to ask about
+            others = [v for n, v in old.items() if n != name]
+            # Other items from the lists make believable wrong answers too.
+            others += [item["text"] for thing in step["heap"].values()
+                       if thing["kind"] == "list" for _, item in thing["items"]
+                       if item.get("type") == "str"]
+            add("value", i, j, f"After this line runs, what will {name} be?",
+                new[name], wrong_values(new[name], old.get(name), others), 15,
+                skill_for(code_map, step["line"], new[name]))
+        printed = after["output"][len(step["output"]):]
+        if printed.strip() and "print" in code_map.calls(node):
+            answer = printed.strip("\n")
+            wrong = [(v.strip("'\""), "mixed-up") for v in old.values()]
+            if as_number(answer) is not None:
+                wrong = wrong_values(answer, None, []) + wrong
+            add("output", i, j, "What will this line print?", answer, wrong, 18,
+                skill_for(code_map, step["line"]))
+    return found
+
+
+# ---------- the storyteller ----------
+
+def tell_story(code, recording):
+    """One plain sentence per step: what just changed, and what comes next."""
+    code_map, steps, stories = CodeMap(code), recording["steps"], []
+    for i, step in enumerate(steps):
+        now = step["frames"][-1]
+        changed = ""
+        if step["event"] == "call":
+            if len(step["frames"]) == 1:
+                stories.append({"changed": "The program starts with no variables.", "next": ""})
+                continue
+            given = ", ".join(f"{k} = {v}" for k, v in facts(step).items() if "." not in k)
+            changed = f"{now['name']} was called" + (f" with {given}." if given else ".")
+        else:
+            for j in range(i - 1, -1, -1):
+                if steps[j]["frames"][-1]["id"] == now["id"]:
+                    changed = news(facts(steps[j]), facts(step))
+                    break
+        node = code_map.statement.get(step["line"])
+        if step["event"] == "return":
+            coming = ("The program is finished." if len(step["frames"]) == 1 else
+                      f"{now['name']} hands back {brief(step['returned'], step['heap'])}.")
+        elif step["event"] == "call":
+            coming = ""
+        elif isinstance(node, ast.While):
+            coming = "Next: check whether the loop should go round again."
+        elif isinstance(node, ast.For):
+            coming = "Next: take the next item, or leave the loop if none are left."
+        elif isinstance(node, ast.If):
+            coming = "Next: check this condition and pick a path."
+        else:
+            coming = f"Next: run line {step['line']}."
+        stories.append({"changed": changed, "next": coming})
+    return stories

@@ -1,0 +1,142 @@
+{
+  "chapter": "Python basics",
+  "title": "Coin counter",
+  "skill": "loops",
+  "story": "Coins roll past on a belt. Keep a running total, and count the big ones.",
+  "swap": [
+    {
+      "find": "[5, 2, 10, 1]",
+      "options": [
+        "[4, 10, 3, 6]",
+        "[1, 7, 2, 8]",
+        "[10, 3, 5, 2]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "The total comes out as only the last coin.",
+    "function": "count_coins",
+    "tests": [
+      {
+        "args": [
+          [
+            5,
+            2,
+            10
+          ]
+        ],
+        "expect": 17
+      },
+      {
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expect": 1
+      },
+      {
+        "args": [
+          []
+        ],
+        "expect": 0
+      }
+    ],
+    "clues": [
+      "total = coin throws away the old total. How do you add to it instead?"
+    ]
+  },
+  "write": {
+    "task": "Count how many numbers in the list are even. A number is even when number % 2 is 0.",
+    "function": "count_even",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expect": 2
+      },
+      {
+        "args": [
+          [
+            7,
+            9
+          ]
+        ],
+        "expect": 0
+      },
+      {
+        "args": [
+          [
+            0,
+            2
+          ]
+        ],
+        "expect": 2
+      },
+      {
+        "args": [
+          []
+        ],
+        "expect": 0
+      }
+    ],
+    "clues": [
+      "Start a counter at 0 before the loop.",
+      "In the loop, ask: if number % 2 == 0. If so, add 1.",
+      "Return the counter after the loop, not inside it."
+    ]
+  },
+  "meaning": [
+    "Start with an empty jar.",
+    "Start the count of big coins at zero.",
+    "Take the next coin from the belt.",
+    "Drop the coin in the jar: total gets bigger by coin.",
+    "Is this a big coin, 5 or more?",
+    "Yes, so count it.",
+    "The belt is empty. Show the total."
+  ],
+  "lesson": [
+    {
+      "title": "for repeats a job",
+      "say": "The indented line runs once for each thing in the list. Each time, coin holds the next one.",
+      "code": "for coin in [5, 2, 10]:\n    print(coin)",
+      "ask": "How many times did print run?",
+      "choices": [
+        "3",
+        "1",
+        "10"
+      ],
+      "why": "There are three coins, so it ran three times."
+    },
+    {
+      "title": "A total remembers",
+      "say": "total += coin means: take total, add coin, and put the answer back in total.",
+      "code": "total = 0\nfor coin in [5, 2]:\n    total += coin",
+      "ask": "total is 7 and the next coin is 10. What will total be?",
+      "choices": [
+        "17",
+        "10",
+        "7"
+      ],
+      "why": "7 + 10 is 17, and that goes back into total."
+    },
+    {
+      "title": "You can ask questions inside a loop",
+      "say": "The question is asked again for every coin.",
+      "code": "big = 0\nfor coin in [5, 2, 10]:\n    if coin >= 5:\n        big += 1",
+      "ask": "Which coin was not counted?",
+      "choices": [
+        "2",
+        "5",
+        "10"
+      ],
+      "why": "2 >= 5 is False, so big += 1 was skipped that time."
+    }
+  ]
+}

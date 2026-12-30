@@ -1,0 +1,60 @@
+"""THE SANDBOX: runs the recorder in a locked box, away from your files.
+
+If 'bwrap' works on this computer, the code gets no network and cannot see your
+home folder. Without it we still limit time and memory.
+"""
+import functools
+import json
+import os
+import resource
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SECONDS = 5
+
+
+def limits():
+    resource.setrlimit(resource.RLIMIT_CPU, (SECONDS, SECONDS))
+    resource.setrlimit(resource.RLIMIT_AS, (1024 ** 3, 1024 ** 3))
+    resource.setrlimit(resource.RLIMIT_FSIZE, (10 ** 6, 10 ** 6))
+
+
+@functools.cache
+def box():
+    """The command that builds the locked box, or [] if we can't have one."""
+    if not shutil.which("bwrap") or not sys.executable.startswith("/usr/"):
+        return []
+    command = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session",
+               "--clearenv", "--setenv", "PYTHONHASHSEED", "0",
+               "--ro-bind", "/usr", "/usr",
+               "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
+               "--symlink", "usr/lib64", "/lib64",
+               "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+               "--ro-bind", HERE, "/engine", "--chdir", "/tmp"]
+    works = subprocess.run(command + ["/usr/bin/true"], capture_output=True)
+    return command if works.returncode == 0 else []
+
+
+def run(job):
+    inside = box()
+    script = "/engine/recorder.py" if inside else os.path.join(HERE, "recorder.py")
+    try:
+        done = subprocess.run(
+            inside + [sys.executable, "-I", script],
+            input=json.dumps(job), capture_output=True, text=True,
+            timeout=SECONDS, preexec_fn=limits)
+        return json.loads(done.stdout)
+    except (subprocess.TimeoutExpired, json.JSONDecodeError):
+        return {"steps": [], "results": [], "output": "", "stopped": True,
+                "error": {"type": "TimeUp", "line": None,
+                          "message": "The code ran too long or used too much memory."}}
+
+
+def record(code, skip=()):
+    return run({"mode": "record", "code": code, "skip": list(skip)})
+
+
+def check(code, function, tests):
+    return run({"mode": "check", "code": code, "function": function, "tests": tests})

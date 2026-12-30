@@ -1,0 +1,159 @@
+{
+  "chapter": "Data structures",
+  "title": "Treasure hunt",
+  "skill": "linked lists",
+  "story": "Every clue tells you one thing: where to find the next clue.",
+  "swap": [
+    {
+      "find": "tree.next = rock\nrock.next = cave\nhere = tree",
+      "options": [
+        "cave.next = rock\nrock.next = tree\nhere = cave",
+        "rock.next = tree\ntree.next = cave\nhere = rock",
+        "tree.next = cave\ncave.next = rock\nhere = tree"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "count should count every clue, but it always misses the last one. It also crashes on an empty hunt.",
+    "function": "count_places",
+    "tests": [
+      {
+        "args": [
+          [
+            "tree",
+            "rock",
+            "cave"
+          ]
+        ],
+        "expect": 3
+      },
+      {
+        "args": [
+          [
+            "tree"
+          ]
+        ],
+        "expect": 1
+      },
+      {
+        "args": [
+          []
+        ],
+        "expect": 0
+      }
+    ],
+    "clues": [
+      "The loop stops when the NEXT clue is missing. It should stop when there is no clue HERE."
+    ]
+  },
+  "write": {
+    "task": "Turn every arrow around, so the hunt runs backwards. Return the new first clue. This is the interview question 'Reverse a Linked List'.",
+    "function": "reverse_places",
+    "tests": [
+      {
+        "args": [
+          [
+            "tree",
+            "rock",
+            "cave"
+          ]
+        ],
+        "expect": [
+          "cave",
+          "rock",
+          "tree"
+        ]
+      },
+      {
+        "args": [
+          [
+            "tree"
+          ]
+        ],
+        "expect": [
+          "tree"
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expect": []
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "expect": [
+          "b",
+          "a"
+        ]
+      }
+    ],
+    "clues": [
+      "You need two people walking: one called here, and one called behind, who starts at None.",
+      "Before you turn an arrow around, save where it pointed: ahead = here.next.",
+      "Now turn it: here.next = behind. Then both move up: behind = here, and here = ahead.",
+      "When here is None, behind is standing on the new first clue."
+    ]
+  },
+  "meaning": [
+    "Describe what every clue looks like.",
+    "This runs each time we make a clue.",
+    "Each clue remembers its place.",
+    "At first, it doesn't point anywhere. None means nothing.",
+    "",
+    "Hide a clue in the tree.",
+    "Hide a clue under the rock.",
+    "Hide a clue in the cave.",
+    "Draw an arrow from one clue to another.",
+    "Draw an arrow to the last clue.",
+    "Stand at the first clue.",
+    "We haven't counted any stops yet.",
+    "Are we standing at a clue? None means the hunt is over.",
+    "Count this stop.",
+    "Follow the arrow to the next clue.",
+    "Show how many stops there were."
+  ],
+  "lesson": [
+    {
+      "title": "An object bundles things together",
+      "say": "class describes what a clue looks like. Each clue holds a place, and an arrow called next.",
+      "code": "class Clue:\n    def __init__(self, place):\n        self.place = place\n        self.next = None\n\ntree = Clue(\"tree\")\nrock = Clue(\"rock\")",
+      "ask": "Where does a brand new clue point?",
+      "choices": [
+        "Nowhere",
+        "To the rock",
+        "To itself"
+      ],
+      "why": "next starts as None, which means nothing."
+    },
+    {
+      "title": "Link them with arrows",
+      "say": "tree.next = rock means: the tree clue now points to the rock clue.",
+      "code": "class Clue:\n    def __init__(self, place):\n        self.place = place\n        self.next = None\n\ntree = Clue(\"tree\")\nrock = Clue(\"rock\")\ntree.next = rock",
+      "ask": "What is tree.next.place?",
+      "choices": [
+        "rock",
+        "tree",
+        "None"
+      ],
+      "why": "Follow it in pieces: tree.next is the rock clue, and its place is rock."
+    },
+    {
+      "title": "Walk along the arrows",
+      "say": "here = here.next moves you one clue along. You stop when there is no next clue.",
+      "code": "class Clue:\n    def __init__(self, place):\n        self.place = place\n        self.next = None\n\ntree = Clue(\"tree\")\nrock = Clue(\"rock\")\ntree.next = rock\nhere = tree\nwhile here is not None:\n    here = here.next",
+      "ask": "How do you know the hunt is over?",
+      "choices": [
+        "here becomes None",
+        "You are back at the start",
+        "Python counts the clues"
+      ],
+      "why": "The last clue points to None, so that's where you end up."
+    }
+  ]
+}

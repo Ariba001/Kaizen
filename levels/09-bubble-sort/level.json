@@ -1,0 +1,172 @@
+{
+  "chapter": "Python basics",
+  "title": "Bubble sort",
+  "skill": "lists",
+  "story": "Tall bars bubble to the right, one swap at a time. This is your first real algorithm.",
+  "swap": [
+    {
+      "find": "[5, 2, 4, 1]",
+      "options": [
+        "[4, 6, 1, 3]",
+        "[3, 7, 5, 2]",
+        "[6, 1, 5, 2]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "This crashes because it looks past the end of the list.",
+    "function": "bubble_sort",
+    "tests": [
+      {
+        "args": [
+          [
+            3,
+            1,
+            2
+          ]
+        ],
+        "expect": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "args": [
+          [
+            5,
+            4,
+            3,
+            2,
+            1
+          ]
+        ],
+        "expect": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expect": []
+      },
+      {
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expect": [
+          1
+        ]
+      }
+    ],
+    "clues": [
+      "At the last position, i + 1 is past the end. Start the range one lower."
+    ]
+  },
+  "write": {
+    "task": "Return the position of the smallest number. If it appears more than once, return the first position.",
+    "function": "smallest_at",
+    "tests": [
+      {
+        "args": [
+          [
+            3,
+            1,
+            2
+          ]
+        ],
+        "expect": 1
+      },
+      {
+        "args": [
+          [
+            5
+          ]
+        ],
+        "expect": 0
+      },
+      {
+        "args": [
+          [
+            2,
+            1,
+            1
+          ]
+        ],
+        "expect": 1
+      },
+      {
+        "args": [
+          [
+            -1,
+            -5,
+            0
+          ]
+        ],
+        "expect": 1
+      }
+    ],
+    "clues": [
+      "You want a position, so start with best = 0.",
+      "Go through every position with range(len(numbers)).",
+      "If numbers[i] < numbers[best], then best gets i."
+    ]
+  },
+  "meaning": [
+    "A line of monsters with different heights.",
+    "No swaps yet.",
+    "How far along the line we need to check.",
+    "Is there still something to sort?",
+    "Move the spotlight to the next pair.",
+    "Is the left one taller than its neighbour?",
+    "Yes, so they trade places.",
+    "Count the swap.",
+    "The tallest one is in place, so stop one earlier next time.",
+    "All sorted. Show how many swaps it took."
+  ],
+  "lesson": [
+    {
+      "title": "Compare two neighbours",
+      "say": "i is a position. bars[i] is one monster, and bars[i + 1] is the next one along.",
+      "code": "bars = [5, 2, 4]\ni = 0\nwrong_way = bars[i] > bars[i + 1]",
+      "ask": "What is bars[i + 1]?",
+      "choices": [
+        "The neighbour on the right",
+        "The same monster, 1 taller",
+        "The last monster"
+      ],
+      "why": "i + 1 is the next position, so it's the next monster."
+    },
+    {
+      "title": "Swap in one line",
+      "say": "Python can trade two places at once, with no spare box.",
+      "code": "bars = [5, 2, 4]\ni = 0\nbars[i], bars[i + 1] = bars[i + 1], bars[i]",
+      "ask": "What does the line look like now?",
+      "choices": [
+        "2, 5, 4",
+        "5, 2, 4",
+        "4, 2, 5"
+      ],
+      "why": "Only the first two traded places."
+    },
+    {
+      "title": "One pass moves the tallest to the end",
+      "say": "Walk along the line, fixing each pair.",
+      "code": "bars = [5, 2, 4]\nfor i in range(2):\n    if bars[i] > bars[i + 1]:\n        bars[i], bars[i + 1] = bars[i + 1], bars[i]",
+      "ask": "After one pass, who is sure to be in the right place?",
+      "choices": [
+        "The tallest",
+        "The shortest",
+        "Everyone, always"
+      ],
+      "why": "The tallest wins every comparison, so it always reaches the end. Longer lines need more passes."
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "chapter": "Python basics",
+  "title": "Loot tally",
+  "skill": "dictionaries",
+  "story": "The chest is a mess. Count how many you have of each item.",
+  "swap": [
+    {
+      "find": "[\"gem\", \"coin\", \"gem\", \"coin\", \"gem\"]",
+      "options": [
+        "[\"key\", \"gem\", \"gem\", \"key\"]",
+        "[\"coin\", \"map\", \"coin\", \"coin\"]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "It crashes the first time it meets a new item.",
+    "function": "tally",
+    "tests": [
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "a"
+          ]
+        ],
+        "expect": {
+          "a": 2,
+          "b": 1
+        }
+      },
+      {
+        "args": [
+          []
+        ],
+        "expect": {}
+      },
+      {
+        "args": [
+          [
+            "x"
+          ]
+        ],
+        "expect": {
+          "x": 1
+        }
+      }
+    ],
+    "clues": [
+      "The first time you see an item, it has no jar. Check with in, or use counts.get(item, 0)."
+    ]
+  },
+  "write": {
+    "task": "Two numbers in the list add up to the target. Return their positions, smallest first. This is the famous interview question 'Two Sum'.",
+    "function": "two_sum",
+    "tests": [
+      {
+        "args": [
+          [
+            2,
+            7,
+            11
+          ],
+          9
+        ],
+        "expect": [
+          0,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            3,
+            2,
+            4
+          ],
+          6
+        ],
+        "expect": [
+          1,
+          2
+        ]
+      },
+      {
+        "args": [
+          [
+            3,
+            3
+          ],
+          6
+        ],
+        "expect": [
+          0,
+          1
+        ]
+      }
+    ],
+    "clues": [
+      "For each number, work out which partner it needs: target - number.",
+      "Keep a dictionary of numbers you've seen and their positions.",
+      "If the partner was seen, return its position and the current one."
+    ]
+  },
+  "meaning": [
+    "Everything in the chest, all mixed up.",
+    "An empty set of labelled jars.",
+    "Take the next thing out of the chest.",
+    "Is there already a jar with this label?",
+    "Yes, so add 1 to that jar.",
+    "No jar yet.",
+    "Make a new jar with 1 in it.",
+    "Count how many jars there are.",
+    "Show how many kinds of loot we found."
+  ],
+  "lesson": [
+    {
+      "title": "A dictionary is a shelf of labelled jars",
+      "say": "The label is called a key. You find things by label, not by position.",
+      "code": "tally = {\"gem\": 2}\ntally[\"coin\"] = 5",
+      "ask": "What is tally[\"gem\"]?",
+      "choices": [
+        "2",
+        "5",
+        "gem"
+      ],
+      "why": "The jar labelled gem holds 2."
+    },
+    {
+      "title": "Change what's in a jar",
+      "say": "Use the label to pick the jar, then change it like any variable.",
+      "code": "tally = {\"gem\": 2}\ntally[\"gem\"] += 1",
+      "ask": "How many gems now?",
+      "choices": [
+        "3",
+        "1",
+        "2"
+      ],
+      "why": "The gem jar had 2, and += 1 made it 3."
+    },
+    {
+      "title": "Check before you add",
+      "say": "A new label has no jar yet, so ask with in first.",
+      "code": "tally = {}\nitem = \"gem\"\nif item in tally:\n    tally[item] += 1\nelse:\n    tally[item] = 1",
+      "ask": "Why do we check first?",
+      "choices": [
+        "You can't add to a missing jar",
+        "To sort the loot",
+        "To make it faster"
+      ],
+      "why": "tally[item] += 1 crashes if that key doesn't exist."
+    }
+  ]
+}

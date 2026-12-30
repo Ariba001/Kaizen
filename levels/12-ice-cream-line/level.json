@@ -1,0 +1,183 @@
+{
+  "chapter": "Data structures",
+  "title": "Ice cream line",
+  "skill": "queues",
+  "story": "It's a hot day. Whoever came first gets served first.",
+  "swap": [
+    {
+      "find": "[\"ana\", \"ben\"]",
+      "options": [
+        "[\"eva\", \"gus\"]",
+        "[\"ben\", \"eva\"]"
+      ]
+    },
+    {
+      "find": "\"cat\"",
+      "options": [
+        "\"kim\"",
+        "\"cat\""
+      ]
+    },
+    {
+      "find": "\"dan\"",
+      "options": [
+        "\"leo\"",
+        "\"dan\""
+      ]
+    }
+  ],
+  "fix": {
+    "task": "People are angry: the newest person is always served first. Return the names in a fair order.",
+    "function": "serve_all",
+    "tests": [
+      {
+        "args": [
+          [
+            "ana",
+            "ben",
+            "cat"
+          ]
+        ],
+        "expect": [
+          "ana",
+          "ben",
+          "cat"
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expect": []
+      },
+      {
+        "args": [
+          [
+            "x",
+            "y"
+          ]
+        ],
+        "expect": [
+          "x",
+          "y"
+        ]
+      }
+    ],
+    "clues": [
+      "pop() takes from the back. Which position is the front?"
+    ]
+  },
+  "write": {
+    "task": "Hot potato! Each round, the person at the front goes to the back, and this happens 'passes' times. Then whoever is at the front is out. Return the name of the last person left.",
+    "function": "last_one",
+    "tests": [
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          1
+        ],
+        "expect": "c"
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          0
+        ],
+        "expect": "c"
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b"
+          ],
+          1
+        ],
+        "expect": "a"
+      },
+      {
+        "args": [
+          [
+            "a"
+          ],
+          5
+        ],
+        "expect": "a"
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          2
+        ],
+        "expect": "a"
+      }
+    ],
+    "clues": [
+      "Keep going while more than one person is in the line.",
+      "To pass once: names.append(names.pop(0)). Repeat it with for i in range(passes).",
+      "After the passes, names.pop(0) puts the front person out. When the loop ends, return names[0]."
+    ]
+  },
+  "meaning": [
+    "Two people are already waiting.",
+    "Nobody has ice cream yet.",
+    "Someone new joins at the back.",
+    "Serve the person at the front. Position 0 is the front.",
+    "Count one ice cream.",
+    "Another person joins at the back.",
+    "Is more than one person still waiting?",
+    "Serve whoever is at the front now.",
+    "Count one more ice cream.",
+    "Show who was served last."
+  ],
+  "lesson": [
+    {
+      "title": "A queue is a waiting line",
+      "say": "New people join at the back with append.",
+      "code": "line = [\"ana\", \"ben\"]\nline.append(\"cat\")",
+      "ask": "Who will be served first?",
+      "choices": [
+        "ana",
+        "cat",
+        "ben"
+      ],
+      "why": "ana is at the front, at position 0."
+    },
+    {
+      "title": "Serve from the front",
+      "say": "pop(0) takes the person at position 0. People call this first in, first out.",
+      "code": "line = [\"ana\", \"ben\", \"cat\"]\nfirst = line.pop(0)",
+      "ask": "Who is at the front now?",
+      "choices": [
+        "ben",
+        "cat",
+        "ana"
+      ],
+      "why": "ana left, so everyone moved up one place."
+    },
+    {
+      "title": "Stack or queue?",
+      "say": "The only difference is which end you take from. pop() takes the newest. pop(0) takes the oldest.",
+      "code": "line = [\"ana\", \"ben\", \"cat\"]\nfirst = line.pop(0)\nfirst = line.pop(0)",
+      "ask": "A printer prints pages in the order they arrive. Which one is it?",
+      "choices": [
+        "A queue",
+        "A stack"
+      ],
+      "why": "The page that came first prints first, just like the ice cream line."
+    }
+  ]
+}

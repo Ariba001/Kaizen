@@ -1,0 +1,152 @@
+{
+  "chapter": "Python basics",
+  "title": "The shared backpack",
+  "skill": "lists",
+  "story": "Two friends think they each have a backpack. There is only one.",
+  "swap": [
+    {
+      "find": "[\"rope\", \"map\"]",
+      "options": [
+        "[\"torch\", \"key\"]",
+        "[\"bread\", \"coin\"]"
+      ]
+    },
+    {
+      "find": "\"lamp\"",
+      "options": [
+        "\"knife\"",
+        "\"flute\""
+      ]
+    }
+  ],
+  "fix": {
+    "task": "This should return a new list with the item added, but it also changes the original bag. Return the original bag and the new one.",
+    "function": "with_item",
+    "tests": [
+      {
+        "args": [
+          [
+            "rope"
+          ],
+          "map"
+        ],
+        "expect": [
+          [
+            "rope"
+          ],
+          [
+            "rope",
+            "map"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [],
+          "gem"
+        ],
+        "expect": [
+          [],
+          [
+            "gem"
+          ]
+        ]
+      }
+    ],
+    "clues": [
+      "new_bag = bag gives the same bag a second name. How did Cat get a separate one?"
+    ]
+  },
+  "write": {
+    "task": "Return a new list with the repeated items removed. Keep the order they first appeared in.",
+    "function": "unique",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            1,
+            3,
+            2
+          ]
+        ],
+        "expect": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "args": [
+          [
+            "a",
+            "a"
+          ]
+        ],
+        "expect": [
+          "a"
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expect": []
+      }
+    ],
+    "clues": [
+      "Start with an empty list called result.",
+      "For each item, ask: if item not in result.",
+      "If it isn't there, append it. Return result at the end."
+    ]
+  },
+  "meaning": [
+    "Ana packs a bag with two things.",
+    "Ben holds the SAME bag. No new bag is made.",
+    "Ben puts something in the bag they share.",
+    "Cat gets a separate bag, filled with copies.",
+    "Cat adds something to that separate bag only.",
+    "Look at the first thing in Ana's bag. Positions start at 0.",
+    "Count what is in Ana's bag.",
+    "Replace the second thing in Ana's bag.",
+    "Show Ben's bag. Remember, Ana shares it."
+  ],
+  "lesson": [
+    {
+      "title": "A list keeps things in order",
+      "say": "Each place has a number, and counting starts at 0.",
+      "code": "ana = [\"rope\", \"map\"]\nfirst = ana[0]",
+      "ask": "What is ana[1]?",
+      "choices": [
+        "map",
+        "rope",
+        "An error"
+      ],
+      "why": "Position 0 is rope, so position 1 is map."
+    },
+    {
+      "title": "= does not copy a list",
+      "say": "ben = ana gives the same bag a second name.",
+      "code": "ana = [\"rope\", \"map\"]\nben = ana\nben.append(\"lamp\")",
+      "ask": "How many things does Ana have now?",
+      "choices": [
+        "3",
+        "2",
+        "1"
+      ],
+      "why": "Ana and Ben hold the same bag, so Ana has the lamp too."
+    },
+    {
+      "title": "list() makes a real copy",
+      "say": "Now there are two bags, and changing one leaves the other alone.",
+      "code": "ana = [\"rope\"]\ncat = list(ana)\ncat.append(\"gem\")",
+      "ask": "Does Ana have the gem?",
+      "choices": [
+        "No, Cat has a separate bag",
+        "Yes, they share a bag"
+      ],
+      "why": "list(ana) made a new bag for Cat."
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "chapter": "Python basics",
+  "title": "The bouncer",
+  "skill": "conditions",
+  "story": "You run the door at a concert. Age and ticket type decide the price.",
+  "swap": [
+    {
+      "find": "age = 15",
+      "options": [
+        "age = 9",
+        "age = 30",
+        "age = 70",
+        "age = 18"
+      ]
+    },
+    {
+      "find": "vip = True",
+      "options": [
+        "vip = False"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "People who are exactly 18 should get in, but the bouncer turns them away.",
+    "function": "can_enter",
+    "tests": [
+      {
+        "args": [
+          18
+        ],
+        "expect": true
+      },
+      {
+        "args": [
+          17
+        ],
+        "expect": false
+      },
+      {
+        "args": [
+          40
+        ],
+        "expect": true
+      }
+    ],
+    "clues": [
+      "Try it with 18: is 18 > 18 True or False? Which sign includes 18 itself?"
+    ]
+  },
+  "write": {
+    "task": "Return the biggest of three numbers, without using max().",
+    "function": "biggest",
+    "tests": [
+      {
+        "args": [
+          1,
+          2,
+          3
+        ],
+        "expect": 3
+      },
+      {
+        "args": [
+          9,
+          2,
+          3
+        ],
+        "expect": 9
+      },
+      {
+        "args": [
+          4,
+          8,
+          5
+        ],
+        "expect": 8
+      },
+      {
+        "args": [
+          -3,
+          -1,
+          -2
+        ],
+        "expect": -1
+      },
+      {
+        "args": [
+          5,
+          5,
+          1
+        ],
+        "expect": 5
+      }
+    ],
+    "clues": [
+      "Start by guessing: best = a.",
+      "Then ask: is b bigger than best? If so, best gets b.",
+      "Do the same with c, then return best."
+    ]
+  },
+  "meaning": [
+    "A guest arrives. This is their age.",
+    "Do they have a VIP ticket? True means yes.",
+    "The normal price.",
+    "Question 1: is the guest under 12?",
+    "Yes, so take 30 off.",
+    "Only if question 1 was False: is the guest under 18?",
+    "Yes, so take 20 off.",
+    "Only if both were False: is the guest 65 or older?",
+    "Yes, so take 15 off.",
+    "A new, separate question: is this a VIP?",
+    "Yes, so the price doubles.",
+    "Ask if they are 18 or older, and keep the True or False.",
+    "Show the final price."
+  ],
+  "lesson": [
+    {
+      "title": "A condition is a yes or no question",
+      "say": "Python answers with True or False. The sign >= means \"this much or more\".",
+      "code": "age = 15\ncan_drink = age >= 18",
+      "ask": "The age is 15. What does age >= 18 give?",
+      "choices": [
+        "False",
+        "True",
+        "15"
+      ],
+      "why": "15 is less than 18, so the answer is False."
+    },
+    {
+      "title": "if opens a gate",
+      "say": "The indented line runs only when the answer is True.",
+      "code": "age = 9\nprice = 40\nif age < 12:\n    price = price - 30",
+      "ask": "What would happen if age was 20?",
+      "choices": [
+        "price stays 40",
+        "price becomes 10",
+        "The program stops"
+      ],
+      "why": "20 < 12 is False, so Python skips the indented line."
+    },
+    {
+      "title": "The first True wins",
+      "say": "elif means \"otherwise, if\". Python only looks at it when the question above was False.",
+      "code": "age = 9\nprice = 40\nif age < 12:\n    price = price - 30\nelif age < 18:\n    price = price - 20",
+      "ask": "9 is under 18 too. Why was there no second discount?",
+      "choices": [
+        "Only the first match runs",
+        "9 is not under 18",
+        "elif never runs"
+      ],
+      "why": "Once one gate opens, Python skips the rest of that group."
+    }
+  ]
+}
