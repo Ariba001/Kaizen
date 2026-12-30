@@ -1,4 +1,4 @@
-# How it works
+# Kaizen: how it works
 
 Start the game:
 

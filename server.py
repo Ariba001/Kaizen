@@ -213,7 +213,7 @@ def main():
     if not sandbox.box():
         print("Note: bwrap isn't available, so code runs without the locked box.")
         print("Only run code you trust.")
-    print(f"The game is running at {address}\nPress Ctrl+C to stop.")
+    print(f"Kaizen is running at {address}\nPress Ctrl+C to stop.")
     if "--no-browser" not in sys.argv:
         threading.Timer(0.5, webbrowser.open, [address]).start()
     try:
