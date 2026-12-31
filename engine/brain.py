@@ -40,6 +40,11 @@ SKILLS = {
     "grouping": ["filtering tables"],
     "joining tables": ["tables"],
     "cleaning data": ["missing data", "grouping"],
+    "line charts": ["lists", "functions"],
+    "chart labels": ["line charts"],
+    "kinds of chart": ["line charts"],
+    "honest charts": ["kinds of chart"],
+    "many charts": ["kinds of chart", "chart labels"],
     "folders": [],
     "new files": ["folders"],
     "copy and move": ["new files"],
@@ -53,7 +58,8 @@ SKILLS = {
 STRUCTURES = {"stacks", "queues", "linked lists", "trees", "graphs", "arrays", "slicing arrays",
               "masks", "array maths", "broadcasting", "axes", "reshaping", "images",
               "tables", "picking rows", "filtering tables", "new columns", "missing data",
-              "grouping", "joining tables", "cleaning data"}
+              "grouping", "joining tables", "cleaning data", "line charts", "chart labels",
+              "kinds of chart", "honest charts", "many charts"}
 START_SCORE = 25
 STEP = 10                # the most points one answer can move a score
 TARGET = 0.7             # aim for questions you'd get right 7 times out of 10

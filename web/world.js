@@ -389,6 +389,7 @@ function drawWorld(holder, id, state) {
 }
 
 function worldFromStep(holder, id, step) {
+  if (holder.images) return drawChart(holder, step);
   if (step.files || holder.map) return drawWorld(holder, id, step);
   const frames = step.frames.map((f) => ({ name: f.name,
     vars: Object.fromEntries(Object.entries(f.vars).map(([k, x]) => [k, plain(x, step.heap)])) }));
@@ -401,8 +402,9 @@ function worldFromStep(holder, id, step) {
 }
 
 // Call this once before drawing a recording.
-function setUpPicture(holder, id, steps) {
-  if (steps[0].files) holder.view = mapView(steps);
+function setUpPicture(holder, id, { steps, images }) {
+  if (images?.length) setUpChart(holder, images);
+  else if (steps[0].files) holder.view = mapView(steps);
   else if (usesArrays(steps)) {
     holder.photo = id === "31-photo-filter";
     setUpArrays(holder, steps);
@@ -415,6 +417,7 @@ function setUpPicture(holder, id, steps) {
 
 function worldSample(holder, id) {
   if (ARRAY_SAMPLES[id]) return drawArraySample(holder, id);
+  if (CHART_SAMPLES[id]) return drawChartSample(holder, id);
   if (TABLE_SAMPLES[id]) return drawTableSample(holder, id);
   if (FOLDER_SAMPLES[id]) {
     holder.view = sampleView(FOLDER_SAMPLES[id]);

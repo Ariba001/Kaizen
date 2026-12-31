@@ -14,10 +14,11 @@ import os
 import sys
 import types
 
-# Python starts this file on its own, so tell it where these two are.
+# Python starts this file on its own, so tell it where these three are.
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import arrays
+import charts
 import tables
 sys.path.remove(HERE)
 
@@ -61,6 +62,8 @@ class Snapshotter:
             return {"type": type(obj).__name__, "text": short(obj)}
         if isinstance(obj, HIDDEN):
             return {"type": "function", "text": getattr(obj, "__name__", "?")}
+        if charts.name_of(obj):
+            return {"type": "chart", "text": charts.name_of(obj)}
         if arrays.is_number(obj):
             kind = type(obj.item()).__name__
             return {"type": kind, "text": arrays.text(obj)}
@@ -98,7 +101,7 @@ class Snapshotter:
 
 def record(code, skip=()):
     """`skip` names functions to run without showing their steps."""
-    steps, snap, output = [], Snapshotter(), io.StringIO()
+    steps, snap, output, camera = [], Snapshotter(), io.StringIO(), charts.Camera()
     error = None
     stopped = False
     try:
@@ -129,6 +132,9 @@ def record(code, skip=()):
         if event == "return":
             step["returned"] = snap.value(arg, heap)
         step["heap"] = heap
+        view = camera.look(final=event == "return" and len(frames) == 1)
+        if view:
+            step["chart"] = view
         if event == "line" and frame.f_lineno in statements:
             names = {**frame.f_globals, **frame.f_locals}
             step.update(arrays.touched(statements[frame.f_lineno], names))
@@ -162,7 +168,7 @@ def record(code, skip=()):
     finally:
         sys.settrace(None)
         sys.stdout = real_out
-    return {"steps": steps, "error": error, "stopped": stopped,
+    return {"steps": steps, "error": error, "stopped": stopped, "images": camera.images,
             "output": output.getvalue()[:MAX_OUTPUT]}
 
 
@@ -183,7 +189,7 @@ def same(a, b):
 
 
 def check(code, function, tests, data=None):
-    """`data` says which kind of thing the tests hold: "arrays", "tables" or None."""
+    """`data` says which kind of thing the tests hold: "arrays", "tables", "charts" or None."""
     helper = {"arrays": arrays, "tables": tables}.get(data)
     results = []
     sys.stdout = io.StringIO()
@@ -201,7 +207,11 @@ def check(code, function, tests, data=None):
                "expected": short(test["expect"])}
         try:
             given = copy.deepcopy(test["args"])
-            if helper:
+            if data == "charts":
+                if charts.pyplot():
+                    charts.pyplot().close("all")
+                row.update(charts.compare(space[function](*given), test["expect"]))
+            elif helper:
                 given = [helper.as_input(a) for a in given]
                 row["args"] = [helper.shown(a) for a in given]
                 row.update(helper.compare(space[function](*given), test["expect"]))
@@ -224,6 +234,8 @@ if __name__ == "__main__":
             import numpy
         if job.get("data") == "tables" or "pandas" in job["code"]:
             import pandas
+        if job.get("data") == "charts" or "matplotlib" in job["code"]:
+            charts.get_ready(job["libs"])
     # Keep a private copy of the real output, so only we can write the answer.
     answer_pipe = os.fdopen(os.dup(1), "w")
     os.dup2(os.open(os.devnull, os.O_WRONLY), 1)

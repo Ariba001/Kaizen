@@ -85,8 +85,8 @@ function makePlayer(place, recording, { quiz = false, world = null, onEnd = () =
   const scene = el("div", { class: "scene" });
   const isShell = Boolean(steps[0].files); // Linux: show folders instead of variables
   const showRules = /chmod|ls -\w*l/.test(code);
-  const picture = world || isShell || usesArrays(steps) || usesTables(steps) ? el("div", { class: "world" }) : null;
-  if (picture) setUpPicture(picture, world, steps);
+  const picture = world || isShell || recording.images?.length || usesArrays(steps) || usesTables(steps) ? el("div", { class: "world" }) : null;
+  if (picture) setUpPicture(picture, world, recording);
   const bug = quiz ? art("bug", bugArt(questions.length, questions.length)) : null;
   const below = el("div", { class: "panel wide", "aria-live": "polite" });
   place.replaceChildren(el("div", { class: "player" },
@@ -445,7 +445,7 @@ async function learnStage(place, level, goTo, idea) {
         el("div", { class: "stack" }, el("div", { class: "code" }, ...lines), el("div", {}, go), output),
         el("div", {}, picture, news)),
       question);
-    setUpPicture(picture, level.id, recording.steps);
+    setUpPicture(picture, level.id, recording);
     worldFromStep(picture, level.id, recording.steps[0]);
 
     async function play() {
@@ -555,7 +555,7 @@ function codingStage(place, level, stage, goTo) {
       el("tr", {}, ...(level.language === "shell" ? ["Starts with", "Should end with", "Yours", ""] : ["Input", "Expected", "Yours", ""]).map((t) => el("th", {}, t))),
       ...r.results.map((row) => el("tr", {},
         el("td", {}, row.args.join(", ")), el("td", {}, row.expected),
-        el("td", {}, row.error ? row.error.type : row.got),
+        el("td", {}, row.error ? row.error.type : row.got, row.image ? chartImage(row.image, "Your chart") : null),
         el("td", { class: row.ok ? "good" : "bad" }, row.ok ? "Pass" : "Fail"))));
     if (r.passed) {
       const next = stage === "fix"

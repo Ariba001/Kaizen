@@ -24,6 +24,7 @@ PAGES = {
     "/world.js": ("world.js", "text/javascript"),
     "/arrays.js": ("arrays.js", "text/javascript"),
     "/tables.js": ("tables.js", "text/javascript"),
+    "/charts.js": ("charts.js", "text/javascript"),
     "/outline.js": ("outline.js", "text/javascript"),
     "/files.js": ("files.js", "text/javascript"),
     "/app.js": ("app.js", "text/javascript"),

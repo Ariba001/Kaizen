@@ -15,6 +15,13 @@ MISTAKES = {
     "wrong-rows": "Those aren't the rows this line keeps. Check each row against the line, one at a time.",
     "wrong-group": "Right groups, wrong sum. Check whether the line adds up, counts, averages or takes the biggest.",
     "wrong-join": "Think about the rows with no partner. A normal merge drops them, and how='left' keeps every row of the first table.",
+    "wrong-point": "That's the height somewhere else. Find the place in the first list, then take the same place in the second list.",
+    "wrong-way-round": "The first list goes along the bottom, and the second list goes up. You read the wrong one.",
+    "wrong-chart": "Look at the method name. plot joins points, scatter leaves them apart, bar needs names, and hist counts.",
+    "wrong-panel": "In axes[row, column] the row comes first. Row 0 is at the top, and column 0 is on the left.",
+    "wrong-count": "Go through the values one by one, and count only those inside this range. The end belongs to the next bar.",
+    "wrong-label": "Read the name: x goes along the bottom, y goes up the side, and label= goes in the legend.",
+    "wrong-start": "The first number in set_ylim is where the axis starts.",
     "wrong-branch": "Put the current values into the condition. True goes inside the block, False skips it.",
     "wrong-place": "That belongs to a different folder. Find where Byte is standing, then follow the path from there.",
     "wrong-lines": "Those aren't the lines this command picks. Check which end it reads, and what it keeps or drops.",
@@ -95,6 +102,8 @@ def hint_for_result(row):
     """Compare a wrong result with the expected one and spot the pattern."""
     if row.get("error"):
         return hint_for_error(row["error"])
+    if row.get("chart_hint"):
+        return row["chart_hint"]
     got, want = row["got"], row["expected"]
     if row.get("shapes") and row["shapes"][0] != row["shapes"][1]:
         mine, wanted = row["shapes"]

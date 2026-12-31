@@ -2,6 +2,7 @@
 import itertools
 import random
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from unittest import mock
 
 from engine import levels, questions, sandbox, shell, toolbox
@@ -20,16 +21,24 @@ def run_check(lv, code, task):
     return sandbox.check(code, task["function"], task["tests"], lv.get("data"))
 
 
+def at_once(work, jobs):
+    """Do several jobs at the same time, and give the results in order."""
+    with ThreadPoolExecutor(4) as workers:
+        return list(workers.map(work, jobs))
+
+
 class Levels(unittest.TestCase):
     def test_every_level_can_be_played(self):
+        jobs = [(lv, file, stage) for lv in levels.all_levels() for file, stage in (
+            ("broken", "fix"), ("fixed", "fix"), ("write", "write"), ("solution", "write"))]
+        checked = at_once(lambda job: run_check(job[0], levels.read_code(job[0], job[1]), job[0][job[2]]), jobs)
+        results = {(lv["id"], file): r for (lv, file, _), r in zip(jobs, checked)}
         for lv in levels.all_levels():
             with self.subTest(lv["id"]):
                 self.assertIn(lv["skill"], SKILLS)
-                for stage, bad, good in (("fix", "broken", "fixed"),
-                                         ("write", "write", "solution")):
-                    task = lv[stage]
+                for bad, good in (("broken", "fixed"), ("write", "solution")):
                     def passes(file):
-                        r = run_check(lv, levels.read_code(lv, file), task)
+                        r = results[lv["id"], file]
                         return bool(r["results"]) and all(x["ok"] for x in r["results"])
                     self.assertFalse(passes(bad), bad)
                     self.assertTrue(passes(good), good)
@@ -57,6 +66,7 @@ class Levels(unittest.TestCase):
                         self.assertNotIn(tool["does"], ("runs", "is something this value can do"))
 
     def test_every_variation_runs_and_gives_questions(self):
+        jobs = []
         for lv in levels.all_levels():
             original = levels.read_code(lv, "watch")
             for combo in itertools.product(*[s["options"] for s in lv["swap"]]):
@@ -68,7 +78,10 @@ class Levels(unittest.TestCase):
                     for swap, option in zip(lv["swap"], combo):
                         self.assertEqual(code.count(swap["find"]), 1, (lv["id"], swap["find"]))
                         code = code.replace(swap["find"], option)
-                rec = run_level(lv, code, files)
+                jobs.append((lv, code, files, is_shell, combo))
+        recordings = at_once(lambda job: run_level(*job[:3]), jobs)
+        for (lv, code, files, is_shell, combo), rec in zip(jobs, recordings):
+            with self.subTest((lv["id"], combo)):
                 self.assertIsNone(rec["error"])
                 self.assertFalse(rec["stopped"])
                 qs = shell.make_questions(rec) if is_shell else questions.make_questions(code, rec)
@@ -192,6 +205,56 @@ class Tables(unittest.TestCase):
         self.assertFalse(check("t['a']", {"a": [1, 2]}))        # a column is not a table
         self.assertFalse(check("t[::-1]", {"a": [1, 2]}))
         self.assertFalse(check("t", 3))
+
+
+@unittest.skipUnless(sandbox.LIBS, "run ./setup_libs.sh first")
+class Charts(unittest.TestCase):
+    START = "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\n"
+
+    def last(self, code):
+        rec = sandbox.record(self.START + code)
+        self.assertIsNone(rec["error"])
+        return rec, rec["steps"][-1]["chart"]
+
+    def test_the_facts_come_from_the_chart(self):
+        _, view = self.last("ax.plot([1, 2], [3, 5], label='a')\nax.legend()\nax.bar(['x', 'y'], [2, 4])")
+        panel = view["facts"]["panels"][0]
+        self.assertEqual(panel["lines"], [{"x": ["1", "2"], "y": ["3", "5"]}])
+        self.assertEqual(panel["legend"], ["a"])
+        self.assertEqual([b["height"] for b in panel["groups"][0]["bars"]], ["2", "4"])
+        self.assertFalse(panel["groups"][0]["histogram"])
+
+    def test_every_new_piece_gets_a_frame_inside_the_picture(self):
+        for line in ("ax.plot([1, 2], [3, 5])", "ax.scatter([1, 2], [3, 5])", "ax.hist([1, 2, 2])",
+                     "ax.bar(['a'], [1])", "ax.set_title('hi')", "ax.set_ylabel('hi')"):
+            _, view = self.last(line)
+            with self.subTest(line):
+                (x, y, wide, high), = view["fresh"]
+                self.assertTrue(0 <= x <= x + wide <= 1 and 0 <= y <= y + high <= 1)
+
+    def test_a_new_picture_only_after_a_change(self):
+        rec, _ = self.last("a = 1\nb = 2\nax.set_title('hi')\nc = 3")
+        self.assertEqual(len(rec["images"]), 2)
+
+    def test_many_changes_still_finish(self):
+        rec, view = self.last("for n in range(150):\n    ax.plot([0, 1], [n, n])")
+        self.assertFalse(rec["stopped"])
+        self.assertEqual(len(view["facts"]["panels"][0]["lines"]), 150)
+
+    def test_the_place_in_the_figure(self):
+        _, view = self.last("fig, axes = plt.subplots(2, 2)\naxes[1, 0].plot([1, 2])")
+        panels = view["facts"]["panels"]
+        self.assertEqual([p["place"] for p in panels if p["lines"]], ["bottom left"])
+
+    def test_checking(self):
+        def check(body, want):
+            code = f"import matplotlib.pyplot as plt\ndef f(a):\n    {body}"
+            return sandbox.check(code, "f", [{"args": [[1, 2]], "expect": want}], "charts")["results"][0]
+        line = [{"lines": [[[1, 2], [1, 2]]]}]
+        self.assertTrue(check("fig, ax = plt.subplots(); ax.plot(a, a); return ax", line)["ok"])
+        self.assertTrue(check("plt.plot(a, a)", line)["ok"])           # nothing returned is fine too
+        self.assertFalse(check("fig, ax = plt.subplots(); return ax", line)["ok"])
+        self.assertIn("no chart", check("pass", line)["got"])
 
 
 class Shell(unittest.TestCase):

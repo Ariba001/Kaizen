@@ -1,0 +1,218 @@
+{
+  "chapter": "Matplotlib",
+  "data": "charts",
+  "title": "The coffee chart",
+  "skill": "line charts",
+  "story": "How much coffee did you drink this week? A list of numbers is hard to read, so draw it.",
+  "swap": [
+    {
+      "find": "[2, 3, 1, 5, 4]",
+      "options": [
+        "[4, 1, 3, 2, 6]",
+        "[1, 4, 6, 3, 2]"
+      ]
+    },
+    {
+      "find": "\"cups\"",
+      "options": [
+        "\"cups\"",
+        "\"mugs\""
+      ]
+    }
+  ],
+  "fix": {
+    "task": "The days should go along the bottom and the steps should go up. They are the wrong way round.",
+    "function": "steps_chart",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4000,
+            7500,
+            6000
+          ]
+        ],
+        "expect": [
+          {
+            "lines": [
+              [
+                [
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  4000,
+                  7500,
+                  6000
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          [
+            900,
+            300
+          ]
+        ],
+        "expect": [
+          {
+            "lines": [
+              [
+                [
+                  1,
+                  2
+                ],
+                [
+                  900,
+                  300
+                ]
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "clues": [
+      "plot takes x first, then y.",
+      "x is what goes along the bottom."
+    ]
+  },
+  "write": {
+    "task": "Draw a line of the temperatures for each hour. Give it the title \"Today\", and write \"degrees\" beside the upright axis.",
+    "function": "heat_chart",
+    "tests": [
+      {
+        "args": [
+          [
+            8,
+            12,
+            16
+          ],
+          [
+            11,
+            19,
+            17
+          ]
+        ],
+        "expect": [
+          {
+            "lines": [
+              [
+                [
+                  8,
+                  12,
+                  16
+                ],
+                [
+                  11,
+                  19,
+                  17
+                ]
+              ]
+            ],
+            "title": "Today",
+            "ylabel": "degrees"
+          }
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            4
+          ]
+        ],
+        "expect": [
+          {
+            "lines": [
+              [
+                [
+                  1,
+                  2
+                ],
+                [
+                  5,
+                  4
+                ]
+              ]
+            ],
+            "title": "Today",
+            "ylabel": "degrees"
+          }
+        ]
+      }
+    ],
+    "clues": [
+      "The hours go along the bottom, so they come first.",
+      "ax.set_title(...) writes above the chart.",
+      "The upright axis is y, so use ax.set_ylabel(...)."
+    ]
+  },
+  "meaning": [
+    "Load the part of Matplotlib that makes charts. Everyone calls it plt.",
+    "These will go along the bottom. That's called x.",
+    "These will go up. That's called y. Each number belongs to the day in the same place.",
+    "Make a figure (the page) and an ax (the drawing area on it). You'll write this line for almost every chart.",
+    "Draw a line. First x, then y. The first point is day 1 with its cups, and so on.",
+    "A title says what the chart is about.",
+    "Say what the bottom axis counts.",
+    "Say what the upright axis counts. Without this, nobody knows what the numbers mean.",
+    "Faint lines make the heights easier to read.",
+    "On your own computer, this opens a window with the chart."
+  ],
+  "lesson": [
+    {
+      "title": "A page and a drawing area",
+      "say": "fig is the whole page. ax is the area with the two axes, and you draw on that.",
+      "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()",
+      "ask": "Which one do you draw on?",
+      "choices": [
+        "ax",
+        "fig",
+        "plt"
+      ],
+      "why": "Nearly every drawing method starts with ax."
+    },
+    {
+      "title": "Along, then up",
+      "say": "plot takes two lists. The first goes along the bottom and the second goes up.",
+      "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.plot([1, 2, 3], [5, 2, 4])",
+      "ask": "How high is the line at 2?",
+      "choices": [
+        "2",
+        "5",
+        "4"
+      ],
+      "why": "2 is in second place in the first list, and the second list has a 2 in second place."
+    },
+    {
+      "title": "Say what it shows",
+      "say": "A chart without words is a puzzle. Label it.",
+      "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.plot([1, 2, 3], [5, 2, 4])\nax.set_title(\"Rain\")\nax.set_ylabel(\"millimetres\")",
+      "ask": "Where does set_ylabel write?",
+      "choices": [
+        "Beside the upright axis",
+        "Under the chart",
+        "Above the chart"
+      ],
+      "why": "y is the direction that goes up."
+    }
+  ]
+}

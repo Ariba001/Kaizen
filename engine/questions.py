@@ -8,6 +8,8 @@ import ast
 import random
 import re
 
+from engine import chart_questions
+
 BLOCKS = (ast.If, ast.For, ast.While, ast.FunctionDef, ast.ClassDef, ast.With, ast.Try)
 
 
@@ -556,6 +558,8 @@ def make_questions(code, recording, rng=random):
             if simple:
                 break           # "x = 5, what is x?" is not a real question
             now, heap = after["frames"][-1]["vars"][name], after["heap"]
+            if now.get("type") == "chart":
+                continue        # the questions below ask about the chart itself
             if is_object(now, heap):
                 ask_about_object(i, j, name, now, step, after)
                 continue
@@ -575,6 +579,8 @@ def make_questions(code, recording, rng=random):
             add("value", i, j, f"After this line runs, what will {name} be?",
                 new[name], neighbours(node, step, new[name]) + wrong_values(new[name], old.get(name), others), 15,
                 skill_for(code_map, step["line"], new[name]))
+        for prompt, right, wrong, hard in chart_questions.questions(step, after, ast.unparse(node)):
+            add("chart", i, j, prompt, right, wrong, hard, skill_for(code_map, step["line"]))
         printed = after["output"][len(step["output"]):]
         if printed.strip() and "print" in code_map.calls(node):
             answer = printed.strip("\n")
@@ -623,6 +629,8 @@ def tell_story(code, recording):
                         old, new = variables(steps[j]), variables(step)
                         changed = " ".join(f"Some cells in {n} changed." for n in new
                                            if n in old and old[n] != new[n])
+                    drawn = chart_questions.news(steps[j], step)
+                    changed = " ".join(filter(None, [changed, drawn]))
                     break
         node = code_map.statement.get(step["line"])
         if step["event"] == "return":

@@ -7,6 +7,7 @@ import ast
 import re
 
 from engine import levels, shell
+from engine.charts import told
 
 PYTHON = {
     "print()": "shows something on the screen",
@@ -73,6 +74,21 @@ PYTHON = {
     ".value_counts()": "counts how often each value appears",
     ".dt": "takes a part of a date, such as the month",
     ".pivot_table()": "groups by two things: one for the rows, one for the columns",
+    "plt.subplots()": "makes a figure (the page) and the charts on it",
+    "plt.show()": "shows the finished chart",
+    ".plot()": "draws a line through points",
+    ".scatter()": "draws separate dots",
+    ".bar()": "draws one bar for each name",
+    ".hist()": "sorts values into ranges and counts them",
+    ".set_title()": "writes above the chart",
+    ".set_xlabel()": "writes under the chart",
+    ".set_ylabel()": "writes beside the upright axis",
+    ".set_ylim()": "sets where the upright axis starts and ends",
+    ".legend()": "shows which line is which, using the labels",
+    ".grid()": "draws faint lines behind the chart",
+    ".axhline()": "draws a straight line right across",
+    ".bar_label()": "writes the number on every bar",
+    ".suptitle()": "gives the whole figure a title",
     "[ : ]": "takes a slice, from one position up to another",
     "@": "multiplies row by column and adds up",
     "for": "repeats once for each item",
@@ -128,7 +144,7 @@ def python_tools(code):
             found[f".{node.attr}"] = PYTHON[f".{node.attr}"]
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
             whole = ast.unparse(node.func)
-            name = f"{whole}()" if whole.startswith(("np.", "pd.", "io.")) else f".{node.func.attr}()"
+            name = f"{whole}()" if whole.startswith(("np.", "pd.", "io.", "plt.")) else f".{node.func.attr}()"
             found[name] = PYTHON.get(name, "is something this value can do")
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             name = node.func.id + "()"
@@ -194,6 +210,8 @@ def in_words(want):
 def test_asks(info, stage):
     """What the tests will try, in words."""
     task = info[stage]
+    if info.get("data") == "charts":
+        return [f"{call(info, stage, t)} should have\n{told(t['expect'])}" for t in task["tests"]]
     if info.get("data") == "tables":
         return [f"{task['function']}(...) should give {in_words(t['expect'])}" for t in task["tests"]]
     if info["language"] != "shell":
