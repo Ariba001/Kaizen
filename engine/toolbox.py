@@ -23,6 +23,28 @@ PYTHON = {
     ".pop()": "takes an item out of a list. pop(0) takes the first one",
     ".upper()": "makes text all capitals",
     ".get()": "looks up a key, with a spare answer if it's missing",
+    "np.array()": "makes an array from a list",
+    "np.zeros()": "makes an array full of zeros",
+    "np.arange()": "makes an array that counts up, like range",
+    "np.where()": "picks one of two values for every cell",
+    "np.clip()": "keeps every cell between a lowest and a highest value",
+    "np.random.default_rng()": "makes a random number machine. The same seed gives the same numbers",
+    ".integers()": "gives random whole numbers",
+    ".sum()": "adds the cells up. For True and False, it counts the True ones",
+    ".mean()": "works out the average",
+    ".max()": "finds the biggest cell",
+    ".argmax()": "says where the biggest cell is",
+    ".all()": "is True if every cell is True",
+    ".copy()": "makes a separate copy, so the first one stays safe",
+    ".reshape()": "puts the same cells into new rows and columns. -1 means 'work it out'",
+    ".ravel()": "flattens everything into one row",
+    ".astype()": "changes the kind of number inside",
+    ".shape": "how many rows and columns there are",
+    ".size": "how many cells there are",
+    ".dtype": "the kind of number inside",
+    ".T": "flips rows and columns",
+    "[ : ]": "takes a slice, from one position up to another",
+    "@": "multiplies row by column and adds up",
     "for": "repeats once for each item",
     "while": "repeats as long as its condition is true",
     "if": "runs lines only when its condition is true",
@@ -63,12 +85,19 @@ def python_tools(code):
     made_here = {n.name: type(n) for n in ast.walk(tree)
                  if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
     nodes = [n for n in ast.walk(tree) if hasattr(n, "lineno")]
+    if any(isinstance(n, ast.Slice) for n in nodes):
+        found["[ : ]"] = PYTHON["[ : ]"]
     for node in sorted(nodes, key=lambda n: (n.lineno, n.col_offset)):
         if type(node) in KEYWORDS:
             name = KEYWORDS[type(node)]
             found[name] = PYTHON[name]
+        elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.MatMult):
+            found["@"] = PYTHON["@"]
+        elif isinstance(node, ast.Attribute) and f".{node.attr}" in PYTHON:
+            found[f".{node.attr}"] = PYTHON[f".{node.attr}"]
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-            name = f".{node.func.attr}()"
+            whole = ast.unparse(node.func)
+            name = f"{whole}()" if whole.startswith("np.") else f".{node.func.attr}()"
             found[name] = PYTHON.get(name, "is something this value can do")
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             name = node.func.id + "()"
@@ -110,12 +139,18 @@ def tools(language, *codes):
     return [{"name": name, "does": does} for name, does in found.items()]
 
 
+def call(info, stage, test):
+    """The line of Python that runs one test, such as undo(['a', 'b'])."""
+    def write(value):
+        return f"np.array({value!r})" if info.get("arrays") and isinstance(value, list) else repr(value)
+    return f"{info[stage]['function']}({', '.join(write(a) for a in test['args'])})"
+
+
 def test_asks(info, stage):
     """What the tests will try, in words."""
     task = info[stage]
     if info["language"] != "shell":
-        return [f"{task['function']}({', '.join(repr(a) for a in t['args'])})"
-                f" should give {t['expect']!r}" for t in task["tests"]]
+        return [f"{call(info, stage, t)} should give {t['expect']!r}" for t in task["tests"]]
     asks = []
     for test in task["tests"]:
         start = shell.listing(sorted(test["files"]))

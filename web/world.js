@@ -369,7 +369,8 @@ function plain(value, heap, made = new Map()) {
 }
 
 function drawWorld(holder, id, state) {
-  const things = (WORLDS[id] || folderMap)(state); // Linux levels use files.js
+  // NumPy levels use arrays.js, and Linux levels use files.js.
+  const things = holder.arrays ? arrayMap(state, holder) : (WORLDS[id] || folderMap)(state);
   const before = holder.places || new Map();
   holder.places = new Map(things.map((t) => [t.key, t]));
   const spot = (t) => `translate(${t.x}px, ${t.y}px) scale(${t.scale})`;
@@ -377,7 +378,7 @@ function drawWorld(holder, id, state) {
     `<g style="transform:${spot(t)}">${t.art}</g>`).join("")}</svg>`;
   if (calm.matches || !holder.drawn) { holder.drawn = true; return; }
   [...holder.firstChild.children].forEach((node, i) => {
-    const now = things[i], old = before.get(now.key);
+    const now = things[i], old = before.get(now.key) ?? before.get(now.from);
     if (!old) {
       node.animate([{ transform: `translate(${now.x}px, ${now.y - 24}px) scale(${now.scale * 0.6})`, opacity: 0 },
         { transform: spot(now), opacity: 1 }], { duration: 350, easing: "cubic-bezier(.3,1.6,.6,1)" });
@@ -388,7 +389,7 @@ function drawWorld(holder, id, state) {
 }
 
 function worldFromStep(holder, id, step) {
-  if (step.files) return drawWorld(holder, id, step);
+  if (step.files || holder.arrays) return drawWorld(holder, id, step);
   const frames = step.frames.map((f) => ({ name: f.name,
     vars: Object.fromEntries(Object.entries(f.vars).map(([k, x]) => [k, plain(x, step.heap)])) }));
   const running = step.frames.at(-1);
@@ -399,7 +400,18 @@ function worldFromStep(holder, id, step) {
   });
 }
 
+// Call this once before drawing a recording.
+function setUpPicture(holder, id, steps) {
+  if (steps[0].files) holder.view = mapView(steps);
+  else if (usesArrays(steps)) {
+    holder.photo = id === "31-photo-filter";
+    setUpArrays(holder, steps);
+    holder.classList.add("arrays");
+  }
+}
+
 function worldSample(holder, id) {
+  if (ARRAY_SAMPLES[id]) return drawArraySample(holder, id);
   if (FOLDER_SAMPLES[id]) {
     holder.view = sampleView(FOLDER_SAMPLES[id]);
     return drawWorld(holder, id, FOLDER_SAMPLES[id]);

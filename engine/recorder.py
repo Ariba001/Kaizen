@@ -14,6 +14,12 @@ import os
 import sys
 import types
 
+# Python starts this file on its own, so tell it where arrays.py is.
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import arrays
+sys.path.remove(HERE)
+
 MAX_STEPS = 600      # stop recording here, so endless loops still give a result
 MAX_ITEMS = 40       # show at most this many items of a list
 MAX_OUTPUT = 5000    # characters of print() output we keep
@@ -54,7 +60,14 @@ class Snapshotter:
             return {"type": type(obj).__name__, "text": short(obj)}
         if isinstance(obj, HIDDEN):
             return {"type": "function", "text": getattr(obj, "__name__", "?")}
+        if arrays.is_number(obj):
+            kind = type(obj.item()).__name__
+            return {"type": kind, "text": arrays.text(obj)}
+        if type(obj).__module__.startswith("numpy.random"):
+            return {"type": "function", "text": "random numbers"}
         number = self.number(obj)
+        if arrays.is_array(obj):
+            heap[number] = arrays.picture_of(obj)
         if number not in heap:
             entry = heap[number] = {"type": type(obj).__name__, "items": []}
             if isinstance(obj, dict):
@@ -80,6 +93,10 @@ def record(code, skip=()):
     steps, snap, output = [], Snapshotter(), io.StringIO()
     error = None
     stopped = False
+    try:
+        statements = arrays.statements(code)
+    except SyntaxError:
+        statements = {}           # compile() below reports it properly
 
     def take_snapshot(frame, event, arg):
         heap, frames = {}, []
@@ -104,6 +121,9 @@ def record(code, skip=()):
         if event == "return":
             step["returned"] = snap.value(arg, heap)
         step["heap"] = heap
+        if event == "line" and frame.f_lineno in statements:
+            names = {**frame.f_globals, **frame.f_locals}
+            step.update(arrays.touched(statements[frame.f_lineno], names))
         steps.append(step)
 
     def watcher(frame, event, arg):
@@ -153,7 +173,7 @@ def same(a, b):
     return a == b and isinstance(a, bool) == isinstance(b, bool)
 
 
-def check(code, function, tests):
+def check(code, function, tests, use_arrays=False):
     results = []
     sys.stdout = io.StringIO()
     try:
@@ -169,8 +189,15 @@ def check(code, function, tests):
         row = {"args": [short(a) for a in test["args"]],
                "expected": short(test["expect"])}
         try:
-            got = space[function](*copy.deepcopy(test["args"]))
-            row.update(ok=bool(same(got, test["expect"])), got=short(got))
+            given = copy.deepcopy(test["args"])
+            if use_arrays:
+                given = [arrays.as_input(a) for a in given]
+                row["args"] = [arrays.shown(a) for a in given]
+                row["expected"] = arrays.shown(arrays.as_input(test["expect"]))
+                row.update(arrays.compare(space[function](*given), test["expect"]))
+            else:
+                got = space[function](*given)
+                row.update(ok=bool(same(got, test["expect"])), got=short(got))
         except BaseException as e:
             row.update(ok=False, got=None, error=describe_error(e))
         results.append(row)
@@ -179,13 +206,18 @@ def check(code, function, tests):
 
 if __name__ == "__main__":
     job = json.loads(sys.stdin.read())
+    if job["libs"]:
+        sys.path.append(job["libs"])          # NumPy and friends
+        os.environ.update(OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2")
+        if job.get("arrays"):
+            import numpy
     # Keep a private copy of the real output, so only we can write the answer.
     answer_pipe = os.fdopen(os.dup(1), "w")
     os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
     if job["mode"] == "record":
         answer = record(job["code"], job.get("skip", ()))
     else:
-        answer = check(job["code"], job["function"], job["tests"])
+        answer = check(job["code"], job["function"], job["tests"], job.get("arrays"))
     answer_pipe.write(json.dumps(answer))
     answer_pipe.flush()
     os._exit(0)

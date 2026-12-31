@@ -5,6 +5,7 @@ home folder. Without it we still limit time and memory, but the Linux levels
 are switched off: a real 'rm' must never run next to your real files.
 """
 import functools
+import glob
 import json
 import os
 import resource
@@ -14,6 +15,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SECONDS = 5
+# The libraries that setup_libs.sh installed, or None.
+LIBS = next(iter(glob.glob(os.path.join(os.path.dirname(HERE), "libs", "lib", "python3*", "site-packages"))), None)
 
 
 def limits():
@@ -33,7 +36,8 @@ def box():
                "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
                "--symlink", "usr/lib64", "/lib64",
                "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--tmpfs", "/home",
-               "--ro-bind", HERE, "/engine", "--chdir", "/tmp"]
+               "--ro-bind", HERE, "/engine",
+               *(["--ro-bind", LIBS, "/libs"] if LIBS else []), "--chdir", "/tmp"]
     works = subprocess.run(command + ["/usr/bin/true"], capture_output=True)
     return command if works.returncode == 0 else []
 
@@ -41,6 +45,7 @@ def box():
 def run(job, recorder="recorder.py"):
     inside = box()
     script = "/engine/" + recorder if inside else os.path.join(HERE, recorder)
+    job = {**job, "libs": LIBS and ("/libs" if inside else LIBS)}
     try:
         done = subprocess.run(
             inside + [sys.executable, "-I", script],
@@ -57,8 +62,8 @@ def record(code, skip=()):
     return run({"mode": "record", "code": code, "skip": list(skip)})
 
 
-def check(code, function, tests):
-    return run({"mode": "check", "code": code, "function": function, "tests": tests})
+def check(code, function, tests, arrays=False):
+    return run({"mode": "check", "code": code, "function": function, "tests": tests, "arrays": arrays})
 
 
 def record_shell(code, files):

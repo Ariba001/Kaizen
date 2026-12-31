@@ -22,6 +22,7 @@ PAGES = {
     "/style.css": ("style.css", "text/css"),
     "/draw.js": ("draw.js", "text/javascript"),
     "/world.js": ("world.js", "text/javascript"),
+    "/arrays.js": ("arrays.js", "text/javascript"),
     "/outline.js": ("outline.js", "text/javascript"),
     "/files.js": ("files.js", "text/javascript"),
     "/app.js": ("app.js", "text/javascript"),
@@ -39,7 +40,8 @@ def home(brain, ask):
     done = brain.finished()
     return {
         "xp": brain.xp(), "combo": brain.combo(), "stages": STAGES,
-        "levels": [{"id": lv["id"], "title": lv["title"], "chapter": lv["chapter"], "skill": lv["skill"],
+        "levels": [{"id": lv["id"], "title": lv["title"], "chapter": lv["chapter"],
+                    "section": lv["section"], "skill": lv["skill"],
                     "ideas": [card["title"] for card in lv["lesson"]], "done": done.get(lv["id"], [])} for lv in all_levels],
         "skills": [{"name": s, "score": round(brain.skill(s)["score"]),
                     "seen": brain.skill(s)["due"] is not None} for s in SKILLS],
@@ -135,7 +137,7 @@ def check(brain, ask):
     info = levels.load(level)
     task, is_shell = info[stage], info["language"] == "shell"
     result = (shell.check(ask["code"], task["tests"]) if is_shell else
-              sandbox.check(ask["code"], task["function"], task["tests"]))
+              sandbox.check(ask["code"], task["function"], task["tests"], bool(info.get("arrays"))))
     if result["error"]:
         result["error"]["hint"] = hints.hint_for_error(result["error"])
     failed = next(((row, test) for row, test in zip(result["results"], task["tests"])
@@ -148,10 +150,9 @@ def check(brain, ask):
     elif failed:
         row, test = failed
         row["hint"] = hints.hint_for_result(row)
-        arguments = ", ".join(repr(a) for a in test["args"])
         # The player's own code plus one line that runs the failing test.
         result["rerun"] = {"code": ask["code"].rstrip() +
-                           f"\n\nresult = {task['function']}({arguments})\n"}
+                           f"\n\nresult = {toolbox.call(info, stage, test)}\n"}
     if result["passed"]:
         result["xp"] = brain.finish(level, stage)
         if result["xp"]:

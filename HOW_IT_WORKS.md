@@ -40,6 +40,17 @@ every run. The box needs a program called `bwrap`. If it's missing, the Linux
 levels refuse to run, because a real `rm` must never get near your real files.
 To install it: `sudo apt install bubblewrap`.
 
+## The NumPy levels
+
+These need extra libraries. Run `./setup_libs.sh` once. It puts them in `libs/`
+(about 3 GB) and changes nothing else. Delete that folder to remove them.
+
+The recorder also notes what the next line will do to an array, so the picture
+can show it: which cells it picks, which arrays stretch, and which way an axis
+goes. To find the picked cells it uses a trick: it makes a second array holding
+0, 1, 2, 3... and slices that one in the same way. The numbers that come out are
+the cells that were picked. All of this is in `engine/arrays.py`.
+
 ## The five stages
 
 1. **Learn:** Byte explains one idea at a time, and you run each one.
@@ -56,6 +67,7 @@ variables, so if you see the monster shrink, `size` really did get smaller.
 | File | Its job |
 |---|---|
 | `engine/recorder.py` | Runs code and takes snapshots |
+| `engine/arrays.py` | Describes NumPy arrays, and what a line does to them |
 | `engine/questions.py` | Makes questions, wrong answers and sentences |
 | `engine/shell_recorder.py` | Runs Linux commands and takes snapshots of the folders |
 | `engine/shell.py` | Questions, sentences and checks for Linux commands |
@@ -67,6 +79,7 @@ variables, so if you see the monster shrink, `size` really did get smaller.
 | `server.py` | Connects the browser to all of the above |
 | `web/draw.js` | Draws the memory boxes and arrows |
 | `web/world.js` | Draws the story picture for each level, plus Byte and the bug |
+| `web/arrays.js` | Draws NumPy arrays as coloured cells |
 | `web/files.js` | Draws the folder map and the files for the Linux levels |
 | `web/outline.js` | The list on the left: chapters, levels and the ideas they teach |
 | `web/app.js` | Screens, buttons and keys |
@@ -97,6 +110,10 @@ Copy a folder in `levels/` and change its files:
 | `write.py`, `solution.py` | The Write stage and its answer |
 
 Add a picture for it in `web/world.js`, in both `WORLDS` and `SAMPLES`.
+
+A NumPy level has `"arrays": true`, which turns the lists in its tests into arrays.
+Its small picture goes in `ARRAY_SAMPLES` in `web/arrays.js`. A new chapter must
+be added to `SECTIONS` in `engine/levels.py`.
 
 A Linux level has `"language": "shell"`, its programs end in `.sh`, and each line
 is one command. `level.json` also has `files` (what the home folder starts with;

@@ -7,6 +7,12 @@ import re
 FOLDER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "levels")
 
 
+# The big sections of the course, and the chapters inside them.
+SECTIONS = {
+    "Foundations": ["Python basics", "Data structures", "Linux"],
+    "Python for data and AI": ["NumPy"],
+}
+
 # Levels hide the steps that build an object, so the story stays short.
 HIDE = ("__init__",)
 
@@ -20,6 +26,7 @@ def load(level):
     info = json.loads(read(level, "level.json"))
     info.setdefault("language", "python")
     info["id"] = level
+    info["section"] = next(s for s, chapters in SECTIONS.items() if info["chapter"] in chapters)
     return info
 
 

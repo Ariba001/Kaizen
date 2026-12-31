@@ -17,7 +17,7 @@ def run_level(lv, code, files):
 def run_check(lv, code, task):
     if lv["language"] == "shell":
         return shell.check(code, task["tests"])
-    return sandbox.check(code, task["function"], task["tests"])
+    return sandbox.check(code, task["function"], task["tests"], bool(lv.get("arrays")))
 
 
 class Levels(unittest.TestCase):
@@ -105,6 +105,45 @@ class Recorder(unittest.TestCase):
     def test_no_question_about_a_crash(self):
         code = "def f(x):\n    return x / 0\ny = f(3)\n"
         self.assertEqual(questions.make_questions(code, sandbox.record(code)), [])
+
+
+@unittest.skipUnless(sandbox.LIBS, "run ./setup_libs.sh first")
+class Arrays(unittest.TestCase):
+    START = "import numpy as np\ngrid = np.array([[1, 2, 3], [4, 5, 6]])\n"
+
+    def run_it(self, line):
+        rec = sandbox.record(self.START + line)
+        self.assertIsNone(rec["error"])
+        return rec["steps"][3]          # just before `line` runs
+
+    def test_picked_cells(self):
+        self.assertEqual(self.run_it("a = grid[1:, :2]")["picks"], {"grid": [3, 4]})
+        self.assertEqual(self.run_it("a = grid[grid > 4]")["picks"], {"grid": [4, 5]})
+        self.assertEqual(self.run_it("a = grid.T")["picks"], {"grid": [0, 3, 1, 4, 2, 5]})
+
+    def test_axis_and_stretch(self):
+        self.assertEqual(self.run_it("a = grid.sum(axis=1)")["axis"], {"name": "grid", "axis": 1})
+        rec = sandbox.record(self.START + "row = np.array([1, 2, 3])\na = grid + row")
+        self.assertEqual(rec["steps"][4]["stretch"], {"row": [2, 3]})
+
+    def test_looking_never_runs_the_players_code_twice(self):
+        rec = sandbox.record(self.START + "def f():\n    print('hi')\n    return 0\na = grid[f()]")
+        self.assertEqual(rec["output"], "hi\n")
+
+    def test_the_other_axis_is_offered_as_a_wrong_answer(self):
+        code = self.START + "a = grid.sum(axis=0)\n"
+        found = questions.make_questions(code, sandbox.record(code))
+        choices = {c["text"]: c["mistake"] for q in found if q["kind"] == "value" for c in q["choices"]}
+        self.assertEqual(choices["[5, 7, 9]"], None)
+        self.assertEqual(choices["[6, 15]"], "wrong-axis")
+
+    def test_checking(self):
+        def check(line, want):
+            code = f"import numpy as np\ndef f(a):\n    return {line}"
+            return sandbox.check(code, "f", [{"args": [[1, 2]], "expect": want}], True)["results"][0]["ok"]
+        self.assertTrue(check("a * 1.1", [1.1, 2.2]))
+        self.assertFalse(check("a.reshape(2, 1)", [1, 2]))
+        self.assertFalse(check("a > 1", [0, 1]))
 
 
 class Shell(unittest.TestCase):

@@ -9,6 +9,9 @@ MISTAKES = {
     "wrong-type": "Check what kind of value this line makes.",
     "wrong-order": "The right items, in the wrong order. Check which end is used.",
     "wrong-arrow": "That's a different one. Start where you are now and follow only the arrow this line names.",
+    "wrong-shape": "Count rows first, then columns. (2, 3) means 2 rows with 3 numbers in each.",
+    "wrong-axis": "That goes along the other direction. axis=0 squashes the rows together, and axis=1 squashes the columns.",
+    "wrong-cells": "Those are different cells. Rows come first, counting starts at 0, and the end of a slice is left out.",
     "wrong-branch": "Put the current values into the condition. True goes inside the block, False skips it.",
     "wrong-place": "That belongs to a different folder. Find where Byte is standing, then follow the path from there.",
     "wrong-lines": "Those aren't the lines this command picks. Check which end it reads, and what it keeps or drops.",
@@ -29,6 +32,8 @@ ERRORS = {
     "ZeroDivisionError": "Something is being divided by zero.",
     "AttributeError": "This value doesn't have that method. Check what type it is.",
     "RecursionError": "The function never stops calling itself. It needs a case that returns directly.",
+    "ModuleNotFoundError": "That library isn't installed. For NumPy and the other data libraries, run ./setup_libs.sh once.",
+    "ValueError": "The value has the right type, but it doesn't fit here.",
     "EOFError": "input() isn't available here. Put the value in a variable instead.",
     "TimeUp": "This probably loops forever. Check that something in the loop moves it towards its end.",
     "ShellSyntax": "Bash can't read this. Look for a missing quote, or a | with nothing after it.",
@@ -54,6 +59,18 @@ SHELL = {
 }
 
 
+# What NumPy says, and what it means.
+ARRAYS = {
+    "could not be broadcast": "These shapes don't fit together. Line them up from the right: each pair must be equal, or one of them must be 1.",
+    "cannot reshape": "The new shape needs a different number of cells. Rows times columns must stay the same.",
+    "matmul": "For @, the columns on the left must match the rows on the right.",
+    "too many indices": "You gave more positions than this array has directions.",
+    "truth value of an array": "An array has many True and False values, so 'if' can't choose. Use .any() or .all(). To join conditions, use & and |, with brackets around each side.",
+    "out of bounds": "That position is past the end. Counting starts at 0.",
+    "only 0-dimensional arrays": "This wants one number, but you gave it a whole array.",
+}
+
+
 def hint_for_shell(printed):
     for words, meaning in SHELL.items():
         if words in printed:
@@ -64,6 +81,9 @@ def hint_for_shell(printed):
 def hint_for_error(error):
     if error["type"] == "AttributeError" and "NoneType" in error["message"]:
         return "You followed an arrow that points to nothing (None). Check for None first."
+    for words, meaning in ARRAYS.items():
+        if words in error["message"]:
+            return meaning
     return ERRORS.get(error["type"], "Look closely at the line in the error message.")
 
 
@@ -72,6 +92,11 @@ def hint_for_result(row):
     if row.get("error"):
         return hint_for_error(row["error"])
     got, want = row["got"], row["expected"]
+    if row.get("shapes") and row["shapes"][0] != row["shapes"][1]:
+        mine, wanted = row["shapes"]
+        if got != "None":
+            return (f"Your answer has the shape {mine}, but it should be {wanted}." if mine
+                    else f"Return an array with the shape {wanted}, not a single value or a list.")
     if got == "None":
         return "Your function returned nothing. Did you forget 'return'?"
     try:

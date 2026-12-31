@@ -85,8 +85,8 @@ function makePlayer(place, recording, { quiz = false, world = null, onEnd = () =
   const scene = el("div", { class: "scene" });
   const isShell = Boolean(steps[0].files); // Linux: show folders instead of variables
   const showRules = /chmod|ls -\w*l/.test(code);
-  const picture = world || isShell ? el("div", { class: "world" }) : null;
-  if (isShell) picture.view = mapView(steps);
+  const picture = world || isShell || usesArrays(steps) ? el("div", { class: "world" }) : null;
+  if (picture) setUpPicture(picture, world, steps);
   const bug = quiz ? art("bug", bugArt(questions.length, questions.length)) : null;
   const below = el("div", { class: "panel wide", "aria-live": "polite" });
   place.replaceChildren(el("div", { class: "player" },
@@ -298,6 +298,7 @@ async function homeScreen() {
   showScore(home.xp, home.combo);
   const isNew = home.levels.every((lv) => !lv.done.length);
   const next = home.levels.find((lv) => lv.id === home.next.level);
+  const sectionOf = (chapter) => home.levels.find((lv) => lv.chapter === chapter)?.section;
   app.replaceChildren(el("div", { class: "stack" },
     el("section", { class: "next" },
       el("div", {},
@@ -307,7 +308,8 @@ async function homeScreen() {
         location.hash = `#/level/${next.id}/${home.next.stage}`;
       } }, "Play")),
     el("div", { class: isNew ? "" : "home" },
-      el("div", { class: "stack" }, ...[...new Set(home.levels.map((lv) => lv.chapter))].map((chapter) => el("section", { class: "chapter" },
+      el("div", { class: "stack" }, ...[...new Set(home.levels.map((lv) => lv.chapter))].map((chapter, n, all) => el("section", { class: "chapter" },
+        sectionOf(chapter) !== sectionOf(all[n - 1]) ? el("p", { class: "section" }, sectionOf(chapter)) : null,
         el("h2", {}, chapter), el("ol", { class: "levels" }, ...home.levels.map((lv, i) => lv.chapter !== chapter ? null :
         el("li", {}, el("a", { href: `#/level/${lv.id}/learn` },
           thumbnail(lv.id),
@@ -443,7 +445,7 @@ async function learnStage(place, level, goTo, idea) {
         el("div", { class: "stack" }, el("div", { class: "code" }, ...lines), el("div", {}, go), output),
         el("div", {}, picture, news)),
       question);
-    if (recording.steps[0].files) picture.view = mapView(recording.steps);
+    setUpPicture(picture, level.id, recording.steps);
     worldFromStep(picture, level.id, recording.steps[0]);
 
     async function play() {

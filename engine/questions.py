@@ -6,6 +6,7 @@ The wrong answers are built from common mistakes, and each one carries a label
 """
 import ast
 import random
+import re
 
 BLOCKS = (ast.If, ast.For, ast.While, ast.FunctionDef, ast.ClassDef, ast.With, ast.Try)
 
@@ -111,6 +112,8 @@ def show(value, heap, depth=0):
     thing = heap.get(value["ref"]) or heap.get(str(value["ref"]))
     if thing is None or depth > 3:
         return "..."
+    if thing["kind"] == "array":
+        return show_array(thing)
     items = [(k, show(v, heap, depth + 1)) for k, v in thing["items"]]
     if thing["kind"] == "dict":
         return "{" + ", ".join(f"{k}: {v}" for k, v in items) + "}"
@@ -122,6 +125,31 @@ def show(value, heap, depth=0):
     if thing["kind"] == "list":
         return f"[{inside}]"
     return thing["type"] + "(" + ", ".join(f"{k}={v}" for k, v in items) + ")"
+
+
+def show_rows(rows):
+    """[[1, 2], [3, 4]] with one row on each line, in tidy columns."""
+    wide = max((len(c) for row in rows for c in row), default=0)
+    return "[" + ",\n ".join("[" + ", ".join(c.rjust(wide) for c in row) + "]" for row in rows) + "]"
+
+
+def rows_of(array):
+    """The cells of a 2D array, row by row."""
+    wide = array["shape"][1]
+    return [array["cells"][i * wide:(i + 1) * wide] for i in range(array["shape"][0])]
+
+
+def show_array(array):
+    if array["cells"] is None or array["size"] > 25:
+        return f"an array of shape {show_shape(array)}..."    # too big to ask about
+    if len(array["shape"]) == 2:
+        return show_rows(rows_of(array))
+    return "[" + ", ".join(array["cells"]) + "]"
+
+
+def show_shape(array):
+    sizes = ", ".join(map(str, array["shape"]))
+    return f"({sizes},)" if len(array["shape"]) == 1 else f"({sizes})"
 
 
 def variables(step):
@@ -142,7 +170,8 @@ def is_object(value, heap):
 def brief(value, heap):
     """A short name for an object, such as: Clue 'tree'."""
     if not is_object(value, heap):
-        return show(value, heap)
+        return re.sub(r"\[ +", "[", show(value, heap).replace("\n", "")).removesuffix("...") if (
+            "ref" in value and look_up(value, heap)["kind"] == "array") else show(value, heap)
     thing = look_up(value, heap)
     first = thing["items"][0][1] if thing["items"] else None
     return thing["type"] + (f" {first['text']}" if first and "text" in first else "")
@@ -237,6 +266,60 @@ def wrong_values(answer, before, others):
     return wrong
 
 
+def wrong_shapes(array, others):
+    """Shapes that people mix up with this one."""
+    shape, size = array["shape"], array["size"]
+    options = [shape[::-1], [size], [1, *shape], [*shape, 1], [n + 1 for n in shape]]
+    wrong = [(show_shape(o), "mixed-up") for o in others]
+    return wrong + [(show_shape({"shape": o}), "wrong-shape") for o in options]
+
+
+def wrong_arrays(node, name, step, after):
+    """Believable wrong arrays: the other direction, the cells next door..."""
+    array = look_up(after["frames"][-1]["vars"][name], after["heap"])
+    before = {n: look_up(v, step["heap"]) for n, v in step["frames"][-1]["vars"].items() if "ref" in v}
+    before = {n: a for n, a in before.items() if a["kind"] == "array" and a["cells"]}
+    wrong = []
+    if name in before:
+        wrong.append((show_array(before[name]), "stale"))
+    # sum(axis=0) and sum(axis=1) are easy to mix up, so offer the other one.
+    axis = step.get("axis")
+    if axis and axis["name"] in before and len(before[axis["name"]]["shape"]) == 2:
+        rows = [[float(c) for c in row] for row in rows_of(before[axis["name"]])]
+        other = rows if axis["axis"] == 0 else list(zip(*rows))
+        method = next((n.func.attr for n in ast.walk(node) if isinstance(n, ast.Call)
+                       and isinstance(n.func, ast.Attribute)), "")
+        work = {"sum": sum, "max": max, "min": min, "mean": lambda r: sum(r) / len(r)}.get(method)
+        if work:
+            whole = all("." not in c for c in array["cells"])
+            wrong.append(("[" + ", ".join(repr(int(work(r)) if whole else round(work(r), 4))
+                                          for r in other) + "]", "wrong-axis"))
+    # Slices: the cells one step further on.
+    for source, picked in step.get("picks", {}).items():
+        if source in before and len(picked) == array["size"] < before[source]["size"]:
+            cells, total = before[source]["cells"], before[source]["size"]
+            for move in (1, -1, before[source]["shape"][-1]):
+                wrong.append((show_array({**array, "cells": [cells[(c + move) % total] for c in picked]}),
+                              "wrong-cells"))
+    cells = array["cells"] or []
+    if len(array["shape"]) == 2:
+        rows = rows_of(array)
+        wrong += [(show_rows([list(r) for r in zip(*rows)]), "wrong-shape"),
+                  (show_rows(rows[::-1]), "wrong-order"), (show_rows([r[::-1] for r in rows]), "wrong-order")]
+    elif set(cells) <= {"True", "False"}:
+        flip = {"True": "False", "False": "True"}
+        wrong += [(show_array({**array, "cells": [flip[c] for c in cells]}), "flipped"),
+                  (show_array({**array, "cells": cells[::-1]}), "wrong-order"),
+                  (show_array({**array, "cells": cells[:-1] + [flip[c] for c in cells[-1:]]}), "flipped")]
+    else:
+        wrong += [(show_array({**array, "cells": cells[::-1]}), "wrong-order"),
+                  (show_array({**array, "cells": cells[:-1]}), "off-by-one"),
+                  (show_array({**array, "cells": cells[1:]}), "off-by-one")]
+        if cells:
+            wrong.append((show_array({**array, "cells": cells[:-1] + [repr(as_number(cells[-1]) + 1)]}), "wrong-math"))
+    return wrong + [(show_array(a), "mixed-up") for a in before.values()]
+
+
 def make_choices(answer, wrong, rng):
     """Mix the answer with up to three different wrong ones."""
     if "..." in answer:          # shortened on screen, so not fair to ask
@@ -284,6 +367,21 @@ def make_questions(code, recording, rng=random):
         add("value", i, j, f"After this line runs, what will {name}.{key} be?",
             first["text"], wrong, 25, skill_for(code_map, step["line"]))
 
+    def ask_about_array(i, j, name, node, step, after):
+        array = look_up(after["frames"][-1]["vars"][name], after["heap"])
+        arrays = [look_up(v, step["heap"]) for v in step["frames"][-1]["vars"].values() if "ref" in v]
+        shapes = [a for a in arrays if a["kind"] == "array"]
+        skill = skill_for(code_map, step["line"])
+        if name not in step["frames"][-1]["vars"] and array["shape"] not in [a["shape"] for a in shapes]:
+            add("shape", i, j, f"What shape will {name} have?", show_shape(array),
+                wrong_shapes(array, shapes), 22, skill)
+        # Values typed into the line, or picked at random, are not real questions.
+        source = ast.unparse(node)
+        typed = re.fullmatch(r"\w+ = np\.array\([\[\]\d., \-]*(, dtype=[\w.]+)?\)", source)
+        if not typed and "rng" not in source and array["size"]:
+            add("value", i, j, f"After this line runs, what will {name} be?", show_array(array),
+                wrong_arrays(node, name, step, after), 26, skill)
+
     for i, step in enumerate(steps):
         node = code_map.statement.get(step["line"])
         if step["event"] != "line" or node is None:
@@ -327,6 +425,9 @@ def make_questions(code, recording, rng=random):
                 continue
             if "(" in new[name] and any(t["kind"] == "object" for t in heap.values()):
                 continue        # a list full of objects is too long to ask about
+            if look_up(now, heap) and look_up(now, heap)["kind"] == "array":
+                ask_about_array(i, j, name, node, step, after)
+                continue
             others = [v for n, v in old.items() if n != name]
             # Other items from the lists make believable wrong answers too.
             others += [item["text"] for thing in step["heap"].values()
@@ -341,6 +442,14 @@ def make_questions(code, recording, rng=random):
             wrong = [(v.strip("'\""), "mixed-up") for v in old.values()]
             if as_number(answer) is not None:
                 wrong = wrong_values(answer, None, []) + wrong
+            sizes = re.fullmatch(r"\((\d+(?:, \d+)*),?\)", answer)
+            if sizes:                   # it printed a shape
+                shape = [int(n) for n in sizes[1].split(", ")]
+                size = 1
+                for n in shape:
+                    size *= n
+                wrong = wrong_shapes({"shape": shape, "size": size}, []) + wrong
+            wrong = [(text, why) for text, why in wrong if "random" not in text]
             add("output", i, j, "What will this line print?", answer, wrong, 18,
                 skill_for(code_map, step["line"]))
     return found

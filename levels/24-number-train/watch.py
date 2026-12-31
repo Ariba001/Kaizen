@@ -1,0 +1,10 @@
+import numpy as np
+speeds = np.array([4, 7, 2, 9])
+print(speeds.shape)
+seats = np.array([[1, 2, 3], [4, 5, 6]])
+print(seats.shape)
+print(seats.size)
+zeros = np.zeros((2, 3))
+steps = np.arange(0, 10, 2)
+half = np.array([1, 2.5, 3])
+print(half.dtype)

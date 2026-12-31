@@ -1,0 +1,167 @@
+{
+  "chapter": "NumPy",
+  "arrays": true,
+  "title": "The gold sieve",
+  "skill": "masks",
+  "story": "Shake the sieve: small stones fall through and the gold stays.",
+  "swap": [
+    {
+      "find": "[3, 12, 7, 20, 5, 15]",
+      "options": [
+        "[14, 2, 9, 11, 5, 30]",
+        "[8, 13, 4, 6, 25, 11]"
+      ]
+    },
+    {
+      "find": "big = stones > 10",
+      "options": [
+        "big = stones > 8",
+        "big = stones > 12"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "passed(scores) should return the scores of 50 or more. Someone with exactly 50 gets left out.",
+    "function": "passed",
+    "tests": [
+      {
+        "args": [
+          [
+            40,
+            50,
+            80
+          ]
+        ],
+        "expect": [
+          50,
+          80
+        ]
+      },
+      {
+        "args": [
+          [
+            50,
+            49,
+            51
+          ]
+        ],
+        "expect": [
+          50,
+          51
+        ]
+      },
+      {
+        "args": [
+          [
+            90,
+            10
+          ]
+        ],
+        "expect": [
+          90
+        ]
+      }
+    ],
+    "clues": [
+      "Is 50 > 50 True or False?"
+    ]
+  },
+  "write": {
+    "task": "Return the numbers with every negative one replaced by 0.",
+    "function": "no_negatives",
+    "tests": [
+      {
+        "args": [
+          [
+            3,
+            -2,
+            5
+          ]
+        ],
+        "expect": [
+          3,
+          0,
+          5
+        ]
+      },
+      {
+        "args": [
+          [
+            -1,
+            -4
+          ]
+        ],
+        "expect": [
+          0,
+          0
+        ]
+      },
+      {
+        "args": [
+          [
+            7,
+            0
+          ]
+        ],
+        "expect": [
+          7,
+          0
+        ]
+      }
+    ],
+    "clues": [
+      "The question for each cell is: numbers < 0",
+      "np.where(question, value if True, value if False)",
+      "If it's True use 0. If it's False keep numbers."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. Everyone gives it the short name np.",
+    "The weight of each stone.",
+    "Ask every stone the same question at once. You get a True or False for each. This is called a mask.",
+    "Put the mask in the brackets, and only the True ones stay.",
+    "True counts as 1 and False as 0, so the sum counts the True ones.",
+    "You can write the question straight into the brackets. % gives what is left after dividing.",
+    "& means both must be true. Each question needs its own brackets.",
+    "A mask can also choose which cells to change.",
+    "where picks for every cell: the first value if it's True, the second if it's False."
+  ],
+  "lesson": [
+    {
+      "title": "One question, many answers",
+      "say": "Compare an array with a number and every cell answers.",
+      "code": "import numpy as np\nstones = np.array([3, 12, 7, 20])\nbig = stones > 10",
+      "ask": "How many answers did we get?",
+      "choices": [
+        "4",
+        "1",
+        "2"
+      ],
+      "why": "One for each stone, even the small ones."
+    },
+    {
+      "title": "Keep only the True ones",
+      "say": "The mask goes inside the square brackets.",
+      "code": "import numpy as np\nstones = np.array([3, 12, 7, 20])\nbig = stones > 10\ngold = stones[big]",
+      "ask": "Why does gold have only 2 numbers?",
+      "choices": [
+        "Only 2 answers were True",
+        "The array is broken",
+        "It takes the last 2"
+      ],
+      "why": "Cells with False fell through the sieve."
+    },
+    {
+      "title": "Change some cells",
+      "say": "A mask on the left of = changes only the True cells.",
+      "code": "import numpy as np\nstones = np.array([3, 12, 7, 20])\nstones[stones < 10] = 0",
+      "ask": "What happened to 12?",
+      "choices": [
+        "It stayed 12",
+        "It became 0",
+        "It was removed"
+      ],
+      "why": "12 < 10 is False, so it was left alone."
+    }
+  ]
+}

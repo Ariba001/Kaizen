@@ -24,6 +24,14 @@ SKILLS = {
     "linked lists": ["lists", "functions"],
     "trees": ["linked lists", "recursion"],
     "graphs": ["queues", "dictionaries"],
+    "arrays": ["lists"],
+    "slicing arrays": ["arrays"],
+    "masks": ["slicing arrays", "conditions"],
+    "array maths": ["arrays"],
+    "broadcasting": ["array maths"],
+    "axes": ["array maths"],
+    "reshaping": ["arrays"],
+    "images": ["masks", "broadcasting"],
     "folders": [],
     "new files": ["folders"],
     "copy and move": ["new files"],
@@ -34,7 +42,8 @@ SKILLS = {
     "permissions": ["copy and move"],
 }
 # In these levels, questions about values count towards the level's own skill.
-STRUCTURES = {"stacks", "queues", "linked lists", "trees", "graphs"}
+STRUCTURES = {"stacks", "queues", "linked lists", "trees", "graphs", "arrays", "slicing arrays",
+              "masks", "array maths", "broadcasting", "axes", "reshaping", "images"}
 START_SCORE = 25
 STEP = 10                # the most points one answer can move a score
 TARGET = 0.7             # aim for questions you'd get right 7 times out of 10

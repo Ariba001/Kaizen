@@ -1,0 +1,192 @@
+{
+  "chapter": "NumPy",
+  "arrays": true,
+  "title": "Project: the photo filter",
+  "skill": "images",
+  "story": "A photo is just an array: 0 is black and 255 is white. Use everything you learned to build filters.",
+  "swap": [
+    {
+      "find": "[[200, 0, 0, 0], [200, 0, 0, 0], [200, 0, 0, 0], [200, 200, 200, 0]]",
+      "options": [
+        "[[0, 200, 200, 200], [0, 200, 0, 0], [0, 200, 200, 0], [0, 200, 0, 0]]",
+        "[[200, 0, 0, 0], [0, 200, 0, 0], [0, 0, 200, 0], [0, 200, 0, 0]]"
+      ]
+    },
+    {
+      "find": "photo + 80",
+      "options": [
+        "photo + 40",
+        "photo + 100"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "brighten(photo) should make every dot 100 lighter, but the lightest dots turn dark. This kind of number (uint8) can only hold 0 to 255, and after 255 it starts again at 0.",
+    "function": "brighten",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              0,
+              100
+            ],
+            [
+              200,
+              250
+            ]
+          ]
+        ],
+        "expect": [
+          [
+            100,
+            200
+          ],
+          [
+            255,
+            255
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              155,
+              156
+            ]
+          ]
+        ],
+        "expect": [
+          [
+            255,
+            255
+          ]
+        ]
+      }
+    ],
+    "clues": [
+      "Change the photo to a kind with more room before you add: int instead of np.uint8.",
+      "Then use np.clip(..., 0, 255), so nothing goes above 255."
+    ]
+  },
+  "write": {
+    "task": "Turn a grey photo into pure black and white. A dot that is lighter than the photo's average becomes 255. Every other dot becomes 0.",
+    "function": "black_and_white",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              10,
+              200
+            ],
+            [
+              30,
+              240
+            ]
+          ]
+        ],
+        "expect": [
+          [
+            0,
+            255
+          ],
+          [
+            0,
+            255
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              0,
+              90
+            ]
+          ]
+        ],
+        "expect": [
+          [
+            0,
+            0,
+            255
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              50,
+              50
+            ]
+          ]
+        ],
+        "expect": [
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "clues": [
+      "photo.mean() is the average of all the dots.",
+      "Compare the whole photo with that average.",
+      "np.where(question, 255, 0) picks the colour of each dot."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. Everyone gives it the short name np.",
+    "A tiny photo of 4 by 4 dots. 0 is black and 200 is light grey.",
+    "Swap light and dark. The 255 stretches over every dot.",
+    "Take every row, but read the columns backwards. ::-1 means go in reverse.",
+    "Make it brighter. clip stops any dot going above 255.",
+    "A machine for random numbers. The 7 is the seed: the same seed gives the same numbers every time.",
+    "One random number for each dot. This is the crackle you see in a photo taken in the dark.",
+    "Spoil the photo with the noise.",
+    "Repair it: dots that are nearly light become light, and the others become black.",
+    "Compare every dot. all() is True only if every single one matches."
+  ],
+  "lesson": [
+    {
+      "title": "A photo is an array",
+      "say": "Each number is one dot. 0 is black, 255 is white, and grey is in between.",
+      "code": "import numpy as np\nphoto = np.array([[0, 255], [255, 100]])\nnegative = 255 - photo",
+      "ask": "What does a black dot become in the negative?",
+      "choices": [
+        "White",
+        "Black",
+        "Grey"
+      ],
+      "why": "255 - 0 is 255, and that's white."
+    },
+    {
+      "title": "Mirror it",
+      "say": "::-1 reads backwards. Used on the columns, it swaps left and right.",
+      "code": "import numpy as np\nphoto = np.array([[0, 100, 255], [0, 0, 255]])\nmirror = photo[:, ::-1]",
+      "ask": "How would you turn it upside down?",
+      "choices": [
+        "photo[::-1]",
+        "photo[:, ::-1]",
+        "photo.sum()"
+      ],
+      "why": "Reading the rows backwards puts the bottom row on top."
+    },
+    {
+      "title": "Random, but the same every time",
+      "say": "The seed fixes the random numbers, so you can repeat an experiment. AI training uses this a lot.",
+      "code": "import numpy as np\nrng = np.random.default_rng(7)\nfirst = rng.integers(0, 50, size=4)\nrng = np.random.default_rng(7)\nagain = rng.integers(0, 50, size=4)",
+      "ask": "Why are first and again the same?",
+      "choices": [
+        "They used the same seed",
+        "It was luck",
+        "Random numbers never change"
+      ],
+      "why": "Both machines started from seed 7."
+    }
+  ]
+}
