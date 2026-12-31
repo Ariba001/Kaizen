@@ -1,0 +1,158 @@
+{
+  "language": "shell",
+  "chapter": "Linux",
+  "title": "Sticker sort",
+  "skill": "wildcards",
+  "story": "Your stickers and notes are in one messy pile. Sort them all with a few short commands.",
+  "files": {
+    "sun.png": "a sun\n",
+    "moon.png": "a moon\n",
+    "star.txt": "about stars\n",
+    "notes.txt": "buy glue\n",
+    "pics/": null,
+    "texts/": null
+  },
+  "swap": [
+    {
+      "find": "sun",
+      "options": [
+        "sky",
+        "sea"
+      ]
+    },
+    {
+      "find": "moon",
+      "options": [
+        "mars",
+        "mouse"
+      ]
+    },
+    {
+      "find": "notes",
+      "options": [
+        "ideas",
+        "jokes"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "Only the .tmp files should be deleted, but this deletes the photo too.",
+    "tests": [
+      {
+        "files": {
+          "a.tmp": "1\n",
+          "b.tmp": "2\n",
+          "photo.png": "me\n"
+        },
+        "want": {
+          "files": {
+            "photo.png": "me\n"
+          }
+        }
+      },
+      {
+        "files": {
+          "x.tmp": "1\n",
+          "tmp.txt": "keep\n"
+        },
+        "want": {
+          "files": {
+            "tmp.txt": "keep\n"
+          }
+        }
+      }
+    ],
+    "clues": [
+      "* on its own matches every file. What do the names you want to delete end in?"
+    ]
+  },
+  "write": {
+    "task": "Move every .jpg file into photos and delete every .log file. Leave everything else where it is.",
+    "tests": [
+      {
+        "files": {
+          "cat.jpg": "meow\n",
+          "dog.jpg": "woof\n",
+          "a.log": "x\n",
+          "todo.txt": "nap\n",
+          "photos/": null
+        },
+        "want": {
+          "files": {
+            "photos/cat.jpg": "meow\n",
+            "photos/dog.jpg": "woof\n",
+            "todo.txt": "nap\n"
+          }
+        }
+      },
+      {
+        "files": {
+          "hat.jpg": "red\n",
+          "b.log": "x\n",
+          "c.log": "y\n",
+          "jpg.txt": "keep\n",
+          "photos/": null
+        },
+        "want": {
+          "files": {
+            "photos/hat.jpg": "red\n",
+            "jpg.txt": "keep\n"
+          }
+        }
+      }
+    ],
+    "clues": [
+      "*.jpg means every name that ends in .jpg.",
+      "mv can take many files, if the last name is a folder.",
+      "Use rm with a star for the .log files."
+    ]
+  },
+  "meaning": [
+    "Look at the mess.",
+    "* stands for any letters. Bash swaps *.png for every name that ends in .png, before echo runs.",
+    "Move all of those into pics at once.",
+    "See what arrived.",
+    "Copy every file that ends in .txt.",
+    "See what arrived.",
+    "Delete every name here that starts with s and ends in .txt. The copies in texts are safe.",
+    "See what is left here."
+  ],
+  "lesson": [
+    {
+      "title": "The star means anything",
+      "say": "*.png matches every name that ends in .png.",
+      "code": "echo *.png",
+      "ask": "Which name does *.png match?",
+      "choices": [
+        "moon.png",
+        "notes.txt",
+        "pics"
+      ],
+      "why": "moon.png ends in .png. The star stands for 'moon'."
+    },
+    {
+      "title": "One command, many files",
+      "say": "You don't have to move files one by one.",
+      "code": "mv *.png pics",
+      "ask": "How many files moved?",
+      "choices": [
+        "2",
+        "1",
+        "4"
+      ],
+      "why": "sun.png and moon.png both matched."
+    },
+    {
+      "title": "Look before you delete",
+      "say": "Put echo in front of a star command and it only shows the names. Then run the real one.",
+      "code": "echo rm *.txt\nrm *.txt",
+      "ask": "Why run the echo line first?",
+      "choices": [
+        "To see what would be deleted",
+        "To make rm faster",
+        "To save a copy"
+      ],
+      "why": "echo printed the full command without running it."
+    }
+  ]
+}

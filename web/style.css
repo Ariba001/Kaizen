@@ -32,7 +32,23 @@ header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px;
 header a { color: #fff; }
 .logo { font-weight: 700; font-size: 1.15rem; text-decoration: none; }
 .score { margin-left: auto; font-variant-numeric: tabular-nums; }
-main { max-width: 1280px; margin: 0 auto; padding: 28px; }
+.page { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: 1560px; margin: 0 auto; }
+main { min-width: 0; padding: 28px; }
+
+/* ---------- the list on the left ---------- */
+#outline { scrollbar-width: thin; scrollbar-color: var(--line) var(--page); position: sticky; top: 0; align-self: start; max-height: 100vh; overflow: auto;
+  padding: 28px 0 28px 20px; font-size: 1rem; line-height: 1.4; }
+#outline summary { cursor: pointer; padding: 5px 8px; border-radius: 6px; }
+#outline summary:hover, #outline a:hover { background: #c9d6ea; }
+#outline .all > summary { font-weight: 700; font-size: 1.1rem; }
+#outline .part-of > summary { font-weight: 700; margin-top: 8px; }
+#outline ul { list-style: none; margin: 0; padding: 0 0 0 14px; }
+#outline li li { border-left: 2px solid var(--line); }
+#outline a { display: block; padding: 4px 10px; color: var(--ink); text-decoration: none; border-radius: 0 6px 6px 0; }
+#outline .here > summary { background: var(--ink); color: #fff; }
+#outline a[aria-current] { background: var(--number); font-weight: 500; }
+#outline .tick { color: var(--good); font-weight: 700; }
+#outline .here .tick { color: var(--truth); }
 
 button { font: inherit; font-weight: 500; padding: 9px 18px; border: 2px solid var(--ink);
   border-radius: 8px; background: #fff; color: var(--ink); cursor: pointer; }
@@ -110,7 +126,7 @@ select { font: inherit; padding: 8px 10px; border: 2px solid var(--ink); border-
 .story { min-height: 1.6em; font-size: 1.15rem; font-weight: 500; }
 
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 14px 0; }
-.choices button { text-align: left; font-family: var(--mono); font-size: 1.05rem; overflow-wrap: anywhere; }
+.choices button { text-align: left; font-family: var(--mono); font-size: 1.05rem; overflow-wrap: anywhere; white-space: pre-wrap; }
 .choices button:disabled { opacity: 1; }
 .choices .right { background: var(--truth); }
 .choices .wrong { background: #ffd0cb; }
@@ -144,6 +160,33 @@ button.quiet { margin-left: auto; padding: 4px 12px; background: transparent; bo
 button.quiet:hover:not(:disabled) { background: #33466f; }
 .quiet + .score { margin-left: 0; }
 
+/* ---------- what's in this part ---------- */
+.part { padding: 12px 20px; }
+.part summary { font-weight: 700; cursor: pointer; }
+.part-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px 40px; margin-top: 10px; }
+.part h3 { font-size: 1rem; margin-bottom: 4px; }
+.part dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 4px 24px; margin: 0; }
+.part dl div { display: flex; gap: 10px; align-items: baseline; }
+.part dt { flex: none; font: 700 1rem/1.5 var(--mono); }
+.part dd { margin: 0; }
+.part ol { margin: 0; padding-left: 24px; }
+.part li { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---------- Linux levels ---------- */
+.scene.files { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; min-height: 120px; }
+.file { border: 2px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.file.changed { border-color: var(--ink); background: var(--truth); }
+.file h3 { font: 700 .95rem var(--mono); overflow-wrap: anywhere; }
+.file p { font: .95rem var(--mono); }
+.file pre { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.printed pre { max-height: 300px; overflow: auto; }
+.tests td { white-space: pre-wrap; vertical-align: top; }
+
+@media (max-width: 1000px) {
+  .page { grid-template-columns: minmax(0, 1fr); }
+  #outline { position: static; max-height: 60vh; padding: 16px 16px 0; }
+}
+@media (max-width: 1300px) { .home { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) {
   .lesson { grid-template-columns: minmax(0, 1fr); }
   .player > .wide { position: static; }

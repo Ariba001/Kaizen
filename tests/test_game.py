@@ -2,9 +2,22 @@
 import itertools
 import random
 import unittest
+from unittest import mock
 
-from engine import levels, questions, sandbox
+from engine import levels, questions, sandbox, shell, toolbox
 from engine.brain import SKILLS, Brain, chance
+
+
+def run_level(lv, code, files):
+    if lv["language"] == "shell":
+        return sandbox.record_shell(code, files)
+    return sandbox.record(code, levels.HIDE)
+
+
+def run_check(lv, code, task):
+    if lv["language"] == "shell":
+        return shell.check(code, task["tests"])
+    return sandbox.check(code, task["function"], task["tests"])
 
 
 class Levels(unittest.TestCase):
@@ -12,40 +25,53 @@ class Levels(unittest.TestCase):
         for lv in levels.all_levels():
             with self.subTest(lv["id"]):
                 self.assertIn(lv["skill"], SKILLS)
-                for stage, bad, good in (("fix", "broken.py", "fixed.py"),
-                                         ("write", "write.py", "solution.py")):
+                for stage, bad, good in (("fix", "broken", "fixed"),
+                                         ("write", "write", "solution")):
                     task = lv[stage]
                     def passes(file):
-                        r = sandbox.check(levels.read(lv["id"], file), task["function"], task["tests"])
+                        r = run_check(lv, levels.read_code(lv, file), task)
                         return bool(r["results"]) and all(x["ok"] for x in r["results"])
                     self.assertFalse(passes(bad), bad)
                     self.assertTrue(passes(good), good)
 
     def test_every_line_is_explained_and_every_lesson_runs(self):
         for lv in levels.all_levels():
-            code = levels.read(lv["id"], "watch.py").rstrip("\n").split("\n")
+            code = levels.read_code(lv, "watch").rstrip("\n").split("\n")
             self.assertEqual(len(code), len(lv["meaning"]), lv["id"])
             for line, meaning in zip(code, lv["meaning"]):
                 self.assertEqual(bool(line.strip()), bool(meaning), (lv["id"], line))
             self.assertTrue(lv["fix"]["clues"] and lv["write"]["clues"])
             for card in lv["lesson"]:
-                rec = sandbox.record(card["code"], levels.HIDE)
+                rec = run_level(lv, card["code"], card.get("files", lv.get("files")))
                 self.assertIsNone(rec["error"], (lv["id"], card["title"]))
                 self.assertFalse(rec["stopped"])
                 self.assertGreaterEqual(len(set(card["choices"])), 2)
 
+    def test_every_part_lists_its_tools(self):
+        for lv in levels.all_levels():
+            for stage, part in toolbox.parts(lv).items():
+                with self.subTest((lv["id"], stage)):
+                    self.assertTrue(part["asks"] or stage in ("watch", "predict"))
+                    for tool in part["tools"]:
+                        # These two are the "I don't know this one" answers.
+                        self.assertNotIn(tool["does"], ("runs", "is something this value can do"))
+
     def test_every_variation_runs_and_gives_questions(self):
         for lv in levels.all_levels():
-            original = levels.read(lv["id"], "watch.py")
+            original = levels.read_code(lv, "watch")
             for combo in itertools.product(*[s["options"] for s in lv["swap"]]):
-                code = original
-                for swap, option in zip(lv["swap"], combo):
-                    self.assertEqual(code.count(swap["find"]), 1, (lv["id"], swap["find"]))
-                    code = code.replace(swap["find"], option)
-                rec = sandbox.record(code, levels.HIDE)
+                code, files, is_shell = original, None, lv["language"] == "shell"
+                if is_shell:
+                    chosen = [(s["find"], o) for s, o in zip(lv["swap"], combo)]
+                    code, files, _ = levels.swap_shell(code, lv["files"], lv["meaning"], chosen)
+                else:
+                    for swap, option in zip(lv["swap"], combo):
+                        self.assertEqual(code.count(swap["find"]), 1, (lv["id"], swap["find"]))
+                        code = code.replace(swap["find"], option)
+                rec = run_level(lv, code, files)
                 self.assertIsNone(rec["error"])
                 self.assertFalse(rec["stopped"])
-                qs = questions.make_questions(code, rec)
+                qs = shell.make_questions(rec) if is_shell else questions.make_questions(code, rec)
                 self.assertGreaterEqual(len(qs), 4, (lv["id"], combo))
                 for q in qs:
                     self.assertIn(q["skill"], SKILLS)
@@ -79,6 +105,41 @@ class Recorder(unittest.TestCase):
     def test_no_question_about_a_crash(self):
         code = "def f(x):\n    return x / 0\ny = f(3)\n"
         self.assertEqual(questions.make_questions(code, sandbox.record(code)), [])
+
+
+class Shell(unittest.TestCase):
+    def run_it(self, code, files=None):
+        return sandbox.record_shell(code, files or {"a.txt": "hi\n"})
+
+    def test_cd_is_remembered(self):
+        steps = self.run_it("mkdir box\ncd box\npwd")["steps"]
+        self.assertEqual(steps[-1]["folder"], "~/box")
+        self.assertEqual(steps[-1]["output"], "/home/you/box\n")
+
+    def test_a_moved_file_keeps_its_id(self):
+        steps = self.run_it("mv a.txt b.txt")["steps"]
+        self.assertEqual(steps[0]["files"][0]["id"], steps[1]["files"][0]["id"])
+        self.assertEqual(shell.tell_story({"steps": steps})[1]["changed"], "a.txt is now b.txt.")
+
+    def test_a_loop_is_one_step(self):
+        steps = self.run_it("for n in 1 2\ndo\n  echo $n\ndone\nls")["steps"]
+        self.assertEqual([s["line"] for s in steps], [1, 5, 5])
+
+    def test_nothing_outside_the_box_can_be_reached(self):
+        output = self.run_it("ls /home\nrm -rf ~\nls /home")["output"]
+        self.assertEqual(output, "you\n")
+
+    def test_trouble_is_reported(self):
+        self.assertEqual(self.run_it("echo 'oops")["error"]["type"], "ShellSyntax")
+        self.assertTrue(self.run_it("echo hi\nwhile true; do :; done")["stopped"])
+        self.assertEqual(shell.check("# nothing", [{"files": {}, "want": {}}])["error"]["type"], "NoCommands")
+
+    def test_no_question_about_a_failed_command(self):
+        self.assertEqual(shell.make_questions(self.run_it("cat nope.txt")), [])
+
+    def test_commands_never_run_without_the_box(self):
+        with mock.patch.object(sandbox, "box", lambda: []):
+            self.assertEqual(self.run_it("ls")["error"]["type"], "NoBox")
 
 
 class Learning(unittest.TestCase):

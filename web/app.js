@@ -31,6 +31,7 @@ function showScore(xp, combo) {
 
 async function refreshScore() {
   const home = await api("home");
+  showOutline(home.levels);
   showScore(home.xp, home.combo);
 }
 
@@ -82,14 +83,17 @@ function makePlayer(place, recording, { quiz = false, world = null, onEnd = () =
     el("div", { "data-line": i + 1 }, text || " "));
   const printed = el("pre");
   const scene = el("div", { class: "scene" });
-  const picture = world ? el("div", { class: "world" }) : null;
+  const isShell = Boolean(steps[0].files); // Linux: show folders instead of variables
+  const showRules = /chmod|ls -\w*l/.test(code);
+  const picture = world || isShell ? el("div", { class: "world" }) : null;
+  if (isShell) picture.view = mapView(steps);
   const bug = quiz ? art("bug", bugArt(questions.length, questions.length)) : null;
   const below = el("div", { class: "panel wide", "aria-live": "polite" });
   place.replaceChildren(el("div", { class: "player" },
     el("div", {},
       el("div", { class: "code" }, ...lines),
-      el("div", { class: "printed" }, el("p", { class: "soft" }, "What the program prints"), printed)),
-    el("div", {}, picture, el("p", { class: "label" }, "What the computer remembers"), scene), below));
+      el("div", { class: "printed" }, el("p", { class: "soft" }, isShell ? "The terminal" : "What the program prints"), printed)),
+    el("div", {}, picture, el("p", { class: "label" }, isShell ? "What the files say" : "What the computer remembers"), scene), below));
 
   // The parts below the picture
   const changed = el("p", { class: "soft" });
@@ -111,14 +115,16 @@ function makePlayer(place, recording, { quiz = false, world = null, onEnd = () =
     at = Math.max(0, Math.min(steps.length - 1, to));
     const step = steps[at];
     const last = at === steps.length - 1;
-    drawStep(scene, step, drawn, pointers);
+    if (isShell) drawFiles(scene, step, drawn, showRules);
+    else drawStep(scene, step, drawn, pointers);
     if (picture) worldFromStep(picture, world, step);
     drawn = step;
     lines.forEach((line, i) => {
       line.classList.toggle("now", i + 1 === step.line && step.event !== "call");
       line.classList.toggle("broken", last && error?.line === i + 1);
     });
-    printed.textContent = step.output;
+    printed.textContent = step.screen ?? step.output;
+    printed.scrollTop = printed.scrollHeight; // the newest line is at the bottom
     // Keep the running line visible above the panel that sticks to the bottom.
     const line = lines[step.line - 1];
     if (line && getComputedStyle(below).position === "sticky") {
@@ -169,7 +175,7 @@ function makePlayer(place, recording, { quiz = false, world = null, onEnd = () =
     pause();
     asking = { question, buttons: [], next: null };
     asking.buttons = question.choices.map((choice, i) =>
-      el("button", { onclick: () => reply(i) }, `${i + 1}  ${choice.text}`));
+      el("button", { onclick: () => reply(i) }, `${i + 1}${choice.text.includes("\n") ? "\n" : "  "}${choice.text}`));
     const number = questions.length - waiting.length;
     below.replaceChildren(el("div", { class: "talk" }, bug, el("div", { class: "grow" },
       el("p", { class: "soft" }, `Question ${number} of ${questions.length}. Line ${question.line} is about to run.`),
@@ -256,7 +262,8 @@ function showRecording(place, recording, options) {
       el("p", {}, e.hint)));
   } else if (options?.quiz && !recording.questions.length) {
     place.replaceChildren(el("p", { class: "panel" },
-      "There's nothing to predict in this code yet. Add some variables that change, a loop or a condition."));
+      recording.steps[0].files ? "There's nothing to predict yet. Add some commands that print or change something."
+        : "There's nothing to predict in this code yet. Add some variables that change, a loop or a condition."));
   } else {
     leaveScreen = makePlayer(place, recording, options);
   }
@@ -328,21 +335,45 @@ function meter(score) {
   return el("span", { class: "meter" }, bar);
 }
 
-async function levelScreen(id, stage) {
+// "What's in this part": the commands or functions it uses, and what it asks.
+function partList(level, stage) {
+  const { tools, asks } = level.parts[stage];
+  const isShell = level.language === "shell", tests = stage === "fix" || stage === "write";
+  const askList = el("ol");
+  const askBox = el("div", {}, el("h3", {}, tests ? "What the tests check" : "What you'll be asked"), askList);
+  const showAsks = (list) => {
+    askList.replaceChildren(...list.map((text) => el("li", {}, text)));
+    askBox.hidden = !list.length;
+  };
+  showAsks(asks);
+  const things = isShell ? "Commands" : "Functions and keywords";
+  const box = el("details", { class: "panel part", open: localStorage.getItem("part") !== "closed" },
+    el("summary", {}, "What's in this part"),
+    el("div", { class: "part-lists" },
+      el("div", {}, el("h3", {}, stage === "write" ? `${things} from this level` : things),
+        tools.length ? el("dl", {}, ...tools.map(({ name, does }) => el("div", {}, el("dt", {}, name), el("dd", {}, does))))
+          : el("p", {}, "None. This part only uses variables and values.")),
+      askBox));
+  box.addEventListener("toggle", () => localStorage.setItem("part", box.open ? "open" : "closed"));
+  return { box, showAsks };
+}
+
+async function levelScreen(id, stage, idea) {
   const address = location.hash;
   const level = await api("level", { level: id });
   if (location.hash !== address) return;
   const place = el("div", { class: "stack" });
+  const part = partList(level, stage);
   const goTo = (s) => { location.hash = `#/level/${id}/${s}`; };
   app.replaceChildren(el("div", { class: "stack" },
     el("div", {}, el("h1", {}, level.title), el("p", {}, level.story)),
     el("nav", { class: "tabs", "aria-label": "Stages" }, ...Object.entries(STAGE_NAMES).map(([s, name]) =>
       el("a", { href: `#/level/${id}/${s}`, "aria-current": s === stage ? "page" : null },
         name + (level.done.includes(s) ? " ✓" : "")))),
-    place));
+    part.box, place));
 
   if (stage === "learn") {
-    learnStage(place, level, goTo);
+    learnStage(place, level, goTo, idea);
   } else if (stage === "watch") {
     const player = el("div"), end = el("div", { class: "row" });
     place.append(el("p", { class: "idea" }, "Here is the whole program. Press Play, or use Next step to go at your own speed."), player, end);
@@ -356,17 +387,19 @@ async function levelScreen(id, stage) {
     });
   } else if (stage === "predict") {
     const player = el("div"), end = el("div");
-    place.append(el("p", { class: "idea" }, "A bug got into the program, and the numbers have changed. Each right prediction hits it."), player, end);
+    place.append(el("p", { class: "idea" }, "A bug got into the program, and some values have changed. Each right prediction hits it."), player, end);
     const round = async () => {
       end.replaceChildren();
-      showRecording(player, await api("record", { level: id, fresh: true, quiz: true }), {
+      const recording = await api("record", { level: id, fresh: true, quiz: true });
+      part.showAsks(recording.questions.map((q) => `Line ${q.line}: ${q.prompt}`)); // new ones every round
+      showRecording(player, recording, {
         quiz: true, world: id,
         onEnd: async (score, total) => {
           const passed = score / total >= 0.6;
           end.replaceChildren(el("div", { class: "panel stack" },
             el("h2", {}, `${passed ? "Bug squashed!" : "The bug got away."} You got ${score} of ${total}`),
-            el("p", {}, passed ? "The numbers change every round, so you can play it again."
-              : "Hit it with 60% of your predictions to win. The next round has new numbers."),
+            el("p", {}, passed ? "The values change every round, so you can play it again."
+              : "Hit it with 60% of your predictions to win. The next round has new values."),
             el("div", { class: "row" },
               el("button", { class: passed ? "" : "main", onclick: round }, "Play another round"),
               passed ? el("button", { class: "main", onclick: () => goTo("fix") }, "Go to Fix") : null)));
@@ -383,7 +416,7 @@ async function levelScreen(id, stage) {
 }
 
 // Learn: one idea at a time. Read it, run it, answer one small question.
-async function learnStage(place, level, goTo) {
+async function learnStage(place, level, goTo, idea) {
   let run = 0; // goes up when the card changes, so an old animation stops
   leaveScreen = () => { run = -1; };
 
@@ -392,6 +425,10 @@ async function learnStage(place, level, goTo) {
     const lesson = level.lesson[n], isLast = n === level.lesson.length - 1;
     const recording = await api("record", { level: level.id, card: n });
     if (run !== mine) return;
+    // Keep the address and the list on the left in step with this card.
+    history.replaceState(null, "", `#/level/${level.id}/learn/${n + 1}`);
+    markOutline(level.id, n + 1);
+    if (!recording.steps.length) return showRecording(place, recording);
     const picture = el("div", { class: "world" });
     const lines = lesson.code.split("\n").map((t, i) => el("div", { "data-line": i + 1 }, t || " "));
     const news = el("p", { class: "story" }, "Press Run it and watch the picture.");
@@ -406,6 +443,7 @@ async function learnStage(place, level, goTo) {
         el("div", { class: "stack" }, el("div", { class: "code" }, ...lines), el("div", {}, go), output),
         el("div", {}, picture, news)),
       question);
+    if (recording.steps[0].files) picture.view = mapView(recording.steps);
     worldFromStep(picture, level.id, recording.steps[0]);
 
     async function play() {
@@ -414,7 +452,7 @@ async function learnStage(place, level, goTo) {
       for (const [i, step] of recording.steps.entries()) {
         worldFromStep(picture, level.id, step);
         lines.forEach((line, k) => line.classList.toggle("now", step.event === "line" && k + 1 === step.line));
-        output.textContent = step.output;
+        output.textContent = step.screen ?? step.output;
         const finished = i === recording.steps.length - 1;
         if (recording.stories[i].changed && i) news.textContent = recording.stories[i].changed;
         else if (step.event === "line") news.textContent = `Running line ${step.line}.`;
@@ -456,7 +494,7 @@ async function learnStage(place, level, goTo) {
       question.scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
     }
   }
-  await card(0);
+  await card(level.lesson[idea - 1] ? idea - 1 : 0);
 }
 
 function codingStage(place, level, stage, goTo) {
@@ -512,7 +550,7 @@ function codingStage(place, level, stage, goTo) {
         el("p", {}, r.error.hint))];
     }
     const table = el("table", { class: "tests" },
-      el("tr", {}, ...["Input", "Expected", "Yours", ""].map((t) => el("th", {}, t))),
+      el("tr", {}, ...(level.language === "shell" ? ["Starts with", "Should end with", "Yours", ""] : ["Input", "Expected", "Yours", ""]).map((t) => el("th", {}, t))),
       ...r.results.map((row) => el("tr", {},
         el("td", {}, row.args.join(", ")), el("td", {}, row.expected),
         el("td", {}, row.error ? row.error.type : row.got),
@@ -527,19 +565,34 @@ function codingStage(place, level, stage, goTo) {
     const failed = r.results.find((row) => !row.ok);
     return [el("div", { class: "panel stack" }, el("p", {}, failed.hint), table,
       el("div", {}, el("button", { class: "main", onclick: async () => {
-        showRecording(player, await api("record", { code: r.rerun }));
+        showRecording(player, await api("record", r.rerun));
         player.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" });
       } }, "Watch it run")))];
   }
 }
 
 async function labScreen() {
-  const example = "numbers = [4, 8, 1]\nbest = numbers[0]\nfor n in numbers:\n    if n > best:\n        best = n\nprint(best)\n";
-  const editor = makeEditor(localStorage.getItem("draft:lab") ?? example, "Your code");
-  editor.addEventListener("input", () => localStorage.setItem("draft:lab", editor.value));
+  const languages = { python: "Python", shell: "Linux commands" };
+  const examples = {
+    shell: "ls\nmkdir backup\ncp notes.txt backup\nsort notes.txt | uniq -c\n",
+    python: "numbers = [4, 8, 1]\nbest = numbers[0]\nfor n in numbers:\n    if n > best:\n        best = n\nprint(best)\n",
+  };
+  let language = languages[localStorage.getItem("lab")] ? localStorage.getItem("lab") : "python";
+  const draft = () => (language === "python" ? "draft:lab" : `draft:lab:${language}`);
+  const load = () => localStorage.getItem(draft()) ?? examples[language];
+  const editor = makeEditor(load(), "Your code");
+  editor.addEventListener("input", () => localStorage.setItem(draft(), editor.value));
+  const choose = el("select", { "aria-label": "Language", onchange: () => {
+    language = choose.value;
+    localStorage.setItem("lab", language);
+    editor.value = load();
+    leaveScreen();
+    leaveScreen = () => {};
+    player.replaceChildren();
+  } }, ...Object.entries(languages).map(([value, name]) => el("option", { value, selected: value === language }, name)));
   const player = el("div");
   const run = (quiz) => async () => {
-    showRecording(player, await api("record", { code: editor.value, quiz }), {
+    showRecording(player, await api("record", { code: editor.value, language, quiz }), {
       quiz,
       onEnd: (score, total) => quiz && player.append(
         el("p", { class: "panel", style: "margin-top:16px" }, `You got ${score} of ${total}.`)),
@@ -548,9 +601,9 @@ async function labScreen() {
   };
   app.replaceChildren(el("div", { class: "stack" },
     el("div", {}, el("h1", {}, "Try your own code"),
-      el("p", {}, "Paste any short Python program. Watch it run, or get quizzed on it.")),
+      el("p", {}, "Write some Python or some Linux commands. Watch them run, or get quizzed on them. Linux commands run in a pretend home folder, so your real files are safe.")),
     editor,
-    el("div", { class: "row" },
+    el("div", { class: "row" }, choose,
       el("button", { class: "main", onclick: run(false) }, "Watch it run"),
       el("button", { onclick: run(true) }, "Quiz me on it")),
     player));
@@ -561,9 +614,10 @@ async function labScreen() {
 async function route() {
   leaveScreen();
   leaveScreen = () => {};
-  const [, screen, id, stage] = location.hash.split("/");
+  const [, screen, id, stage, idea] = location.hash.split("/");
   window.scrollTo(0, 0);
-  if (screen === "level") await levelScreen(id, STAGE_NAMES[stage] ? stage : "learn");
+  markOutline(screen === "level" ? id : null);
+  if (screen === "level") await levelScreen(id, STAGE_NAMES[stage] ? stage : "learn", Number(idea));
   else if (screen === "lab") await labScreen();
   else await homeScreen();
 }
@@ -574,5 +628,4 @@ function showProblem(problem) {
 }
 window.addEventListener("unhandledrejection", (event) => showProblem(event.reason));
 window.addEventListener("hashchange", route);
-api("home").then((home) => showScore(home.xp, home.combo));
-route();
+refreshScore().then(route);

@@ -1,0 +1,124 @@
+{
+  "language": "shell",
+  "chapter": "Linux",
+  "title": "The locked chest",
+  "skill": "permissions",
+  "story": "The chest won't open, because Linux says you aren't allowed. Change the rules.",
+  "files": {
+    "open.sh": "#!/bin/bash\necho \"The chest opens!\"\n",
+    "treasure.txt": "100 gold coins\n"
+  },
+  "swap": [
+    {
+      "find": "chest",
+      "options": [
+        "vault",
+        "gate"
+      ]
+    },
+    {
+      "find": "gold coins",
+      "options": [
+        "rubies",
+        "silver rings"
+      ]
+    },
+    {
+      "find": "100",
+      "options": [
+        "50",
+        "700"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "hello.sh should run and say hello, but Linux refuses to run it.",
+    "tests": [
+      {
+        "files": {
+          "hello.sh": "#!/bin/bash\necho \"Hello!\"\n"
+        },
+        "want": {
+          "prints": "Hello!",
+          "modes": {
+            "hello.sh": "rwxr-xr-x"
+          }
+        }
+      }
+    ],
+    "clues": [
+      "The file has no x permission. Which command can add it?",
+      "Add a line before the one that runs it: chmod +x and the file's name."
+    ]
+  },
+  "write": {
+    "task": "Make diary.txt readable and writable by you, and closed to everyone else. Make start.sh something everyone can run.",
+    "tests": [
+      {
+        "files": {
+          "diary.txt": "I like Ben\n",
+          "start.sh": "#!/bin/bash\necho \"Go!\"\n"
+        },
+        "want": {
+          "modes": {
+            "diary.txt": "rw-------",
+            "start.sh": "rwxr-xr-x"
+          }
+        }
+      }
+    ],
+    "clues": [
+      "Read is 4 and write is 2, so read and write together is 6.",
+      "Three numbers: you, your group, everyone else. Nothing is 0.",
+      "chmod +x lets everyone run a file."
+    ]
+  },
+  "meaning": [
+    "-l shows the long list. The letters at the start are the permissions: r is read, w is write, x is run.",
+    "Try to run the program. ./ means 'the one in this folder'. There is no x yet, so it's refused.",
+    "Add x, so that it may be run. chmod is short for 'change mode'.",
+    "Try again. Now it works.",
+    "Read the treasure note.",
+    "Take reading away from u, the user who owns it. That's you.",
+    "Now even you can't read it.",
+    "Numbers set everything at once: r is 4, w is 2, x is 1. 600 means you get 4+2, and nobody else gets anything.",
+    "You can read it again."
+  ],
+  "lesson": [
+    {
+      "title": "Every file has rules",
+      "say": "ls -l shows them as letters: r for read, w for write, x for run. A dash means 'not allowed'.",
+      "code": "ls -l",
+      "ask": "open.sh starts with -rw-r--r--. Can you run it?",
+      "choices": [
+        "No, there is no x",
+        "Yes"
+      ],
+      "why": "Running a file needs an x."
+    },
+    {
+      "title": "Letters in threes",
+      "say": "After the first dash come three groups of three: you, your group, and everyone else.",
+      "code": "chmod 644 treasure.txt\nchmod 600 treasure.txt",
+      "ask": "With rw-------, who can read the file?",
+      "choices": [
+        "Only you",
+        "Everyone",
+        "Nobody"
+      ],
+      "why": "The first three letters are yours. The other six are all dashes."
+    },
+    {
+      "title": "chmod changes the rules",
+      "say": "+x adds the right to run, and -x takes it away.",
+      "code": "./open.sh\nchmod +x open.sh\n./open.sh",
+      "ask": "Why did the first line fail?",
+      "choices": [
+        "The file had no x yet",
+        "The file was empty",
+        "The name was wrong"
+      ],
+      "why": "After chmod +x, the same command worked."
+    }
+  ]
+}

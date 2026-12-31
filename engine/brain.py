@@ -24,6 +24,14 @@ SKILLS = {
     "linked lists": ["lists", "functions"],
     "trees": ["linked lists", "recursion"],
     "graphs": ["queues", "dictionaries"],
+    "folders": [],
+    "new files": ["folders"],
+    "copy and move": ["new files"],
+    "wildcards": ["copy and move"],
+    "reading files": ["folders"],
+    "searching": ["reading files"],
+    "pipes": ["searching"],
+    "permissions": ["copy and move"],
 }
 # In these levels, questions about values count towards the level's own skill.
 STRUCTURES = {"stacks", "queues", "linked lists", "trees", "graphs"}

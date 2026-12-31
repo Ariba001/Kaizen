@@ -22,6 +22,24 @@ next snapshot, so no AI is needed.
 5. `engine/brain.py` picks the questions that suit you.
 6. `web/draw.js` draws the steps, one after another.
 
+## The Linux levels
+
+They use the same idea. The only change is what a snapshot holds:
+
+| | Python | Linux |
+|---|---|---|
+| One step is | one line of code | one command |
+| A snapshot holds | your variables | your folders, your files, and where you are |
+| Recorded by | `recorder.py` | `shell_recorder.py` |
+| Questions made by | `questions.py` | `shell.py` |
+| Picture drawn by | `draw.js` and `world.js` | `files.js` |
+
+The commands are real. `rm` really deletes, but only inside the locked box,
+which has its own pretend home folder (`/home/you`) and is thrown away after
+every run. The box needs a program called `bwrap`. If it's missing, the Linux
+levels refuse to run, because a real `rm` must never get near your real files.
+To install it: `sudo apt install bubblewrap`.
+
 ## The five stages
 
 1. **Learn:** Byte explains one idea at a time, and you run each one.
@@ -39,6 +57,9 @@ variables, so if you see the monster shrink, `size` really did get smaller.
 |---|---|
 | `engine/recorder.py` | Runs code and takes snapshots |
 | `engine/questions.py` | Makes questions, wrong answers and sentences |
+| `engine/shell_recorder.py` | Runs Linux commands and takes snapshots of the folders |
+| `engine/shell.py` | Questions, sentences and checks for Linux commands |
+| `engine/toolbox.py` | Lists the commands or functions in each stage, and what it asks |
 | `engine/hints.py` | One explanation for each known mistake |
 | `engine/brain.py` | Skill scores, reviews, what to play next |
 | `engine/levels.py` | Loads the level folders |
@@ -46,6 +67,8 @@ variables, so if you see the monster shrink, `size` really did get smaller.
 | `server.py` | Connects the browser to all of the above |
 | `web/draw.js` | Draws the memory boxes and arrows |
 | `web/world.js` | Draws the story picture for each level, plus Byte and the bug |
+| `web/files.js` | Draws the folder map and the files for the Linux levels |
+| `web/outline.js` | The list on the left: chapters, levels and the ideas they teach |
 | `web/app.js` | Screens, buttons and keys |
 | `web/style.css` | Colours and layout |
 | `tests/test_game.py` | Checks that all of it is right |
@@ -74,6 +97,13 @@ Copy a folder in `levels/` and change its files:
 | `write.py`, `solution.py` | The Write stage and its answer |
 
 Add a picture for it in `web/world.js`, in both `WORLDS` and `SAMPLES`.
+
+A Linux level has `"language": "shell"`, its programs end in `.sh`, and each line
+is one command. `level.json` also has `files` (what the home folder starts with;
+a name ending in `/` is a folder). Each test has `files` to start with and what it
+should `want` at the end: `files`, `folder`, `prints` or `modes` (permissions).
+Its small picture goes in `FOLDER_SAMPLES` in `web/files.js`.
+
 Then run `python3 -m unittest`, which checks that your level can be won.
 
 ## Good to know
@@ -83,3 +113,5 @@ Then run `python3 -m unittest`, which checks that your level can be won.
   "Try your own code" you see all of them.
 - Recording stops after 600 steps, so use small examples.
 - `input()` doesn't work here. Put the value in a variable.
+- Linux commands get 3 seconds, and there is no internet. Programs that wait for
+  keys, like `nano` and `top`, don't work.

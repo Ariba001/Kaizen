@@ -1,0 +1,147 @@
+{
+  "language": "shell",
+  "chapter": "Linux",
+  "title": "Clue hunter",
+  "skill": "searching",
+  "story": "Someone took the crown. Search the witness notes for the clues that matter.",
+  "files": {
+    "clues.txt": "red car at noon\nblue hat\nRed scarf\nred door open\n",
+    "suspects/ana.txt": "green boots\n",
+    "suspects/ben.txt": "red shoes\n"
+  },
+  "swap": [
+    {
+      "find": "hat",
+      "options": [
+        "bag",
+        "cup"
+      ]
+    },
+    {
+      "find": "noon",
+      "options": [
+        "dawn",
+        "midnight"
+      ]
+    },
+    {
+      "find": "door",
+      "options": [
+        "gate",
+        "boat"
+      ]
+    },
+    {
+      "find": "shoes",
+      "options": [
+        "gloves",
+        "socks"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "Print how many lines mention an error. Some say 'error' and some say 'ERROR', and the capital ones are being missed.",
+    "tests": [
+      {
+        "files": {
+          "log.txt": "error: no milk\nall good\nERROR: no tea\n"
+        },
+        "want": {
+          "prints": "2"
+        }
+      },
+      {
+        "files": {
+          "log.txt": "Error one\nerror two\nERROR three\nfine\n"
+        },
+        "want": {
+          "prints": "3"
+        }
+      }
+    ],
+    "clues": [
+      "One of grep's options ignores capital letters.",
+      "You can join options together, like -ci."
+    ]
+  },
+  "write": {
+    "task": "Save every line of house.txt that mentions a key, with or without capitals, in keys.txt. Then print the lines that don't mention one.",
+    "tests": [
+      {
+        "files": {
+          "house.txt": "key under mat\nold sofa\nBrass KEY in jar\n"
+        },
+        "want": {
+          "files": {
+            "house.txt": "key under mat\nold sofa\nBrass KEY in jar\n",
+            "keys.txt": "key under mat\nBrass KEY in jar\n"
+          },
+          "prints": "old sofa"
+        }
+      },
+      {
+        "files": {
+          "house.txt": "lamp\nKey on hook\nrug\n"
+        },
+        "want": {
+          "files": {
+            "house.txt": "lamp\nKey on hook\nrug\n",
+            "keys.txt": "Key on hook\n"
+          },
+          "prints": "lamp\nrug"
+        }
+      }
+    ],
+    "clues": [
+      "grep -i finds the word with any capitals.",
+      "Send the lines into a file with >.",
+      "Add v to the options to get the lines that don't match."
+    ]
+  },
+  "meaning": [
+    "Read all the clues.",
+    "Show only the lines with 'red' in them. Capital letters count, so 'Red' is left out.",
+    "-i ignores capitals, so 'Red' matches too.",
+    "-c counts the matching lines instead of showing them.",
+    "-v turns it round: show the lines that don't match.",
+    "-n puts the line number in front.",
+    "-r searches every file in a folder, and says which file each line came from."
+  ],
+  "lesson": [
+    {
+      "title": "grep keeps matching lines",
+      "say": "Give it a word and a file. It shows each line that has the word.",
+      "code": "grep red clues.txt",
+      "ask": "Why isn't 'Red scarf' in the answer?",
+      "choices": [
+        "It has a capital R",
+        "It has no colour",
+        "It is too short"
+      ],
+      "why": "To grep, R and r are different letters."
+    },
+    {
+      "title": "Options change what it does",
+      "say": "-i ignores capitals. -v shows the lines that don't match.",
+      "code": "grep -i red clues.txt\ngrep -v red clues.txt",
+      "ask": "Which option means 'not matching'?",
+      "choices": [
+        "-v",
+        "-i"
+      ],
+      "why": "'Red scarf' showed up both times, because -v on its own still cares about capitals."
+    },
+    {
+      "title": "Search a whole folder",
+      "say": "-r looks through every file inside.",
+      "code": "grep -r red suspects",
+      "ask": "What is before the : in the answer?",
+      "choices": [
+        "The file it was found in",
+        "The line number",
+        "The word"
+      ],
+      "why": "That's how you find which of a hundred files has the word."
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 """THE SANDBOX: runs the recorder in a locked box, away from your files.
 
 If 'bwrap' works on this computer, the code gets no network and cannot see your
-home folder. Without it we still limit time and memory.
+home folder. Without it we still limit time and memory, but the Linux levels
+are switched off: a real 'rm' must never run next to your real files.
 """
 import functools
 import json
@@ -31,15 +32,15 @@ def box():
                "--ro-bind", "/usr", "/usr",
                "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
                "--symlink", "usr/lib64", "/lib64",
-               "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+               "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--tmpfs", "/home",
                "--ro-bind", HERE, "/engine", "--chdir", "/tmp"]
     works = subprocess.run(command + ["/usr/bin/true"], capture_output=True)
     return command if works.returncode == 0 else []
 
 
-def run(job):
+def run(job, recorder="recorder.py"):
     inside = box()
-    script = "/engine/recorder.py" if inside else os.path.join(HERE, "recorder.py")
+    script = "/engine/" + recorder if inside else os.path.join(HERE, recorder)
     try:
         done = subprocess.run(
             inside + [sys.executable, "-I", script],
@@ -58,3 +59,12 @@ def record(code, skip=()):
 
 def check(code, function, tests):
     return run({"mode": "check", "code": code, "function": function, "tests": tests})
+
+
+def record_shell(code, files):
+    """Run Linux commands in a pretend home folder that holds `files`."""
+    if not box():
+        return {"steps": [], "output": "", "stopped": False,
+                "error": {"type": "NoBox", "line": None,
+                          "message": "Linux commands only run inside the locked box"}}
+    return run({"code": code, "files": files}, "shell_recorder.py")
