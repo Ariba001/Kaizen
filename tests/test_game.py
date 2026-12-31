@@ -363,6 +363,23 @@ class Tensors(unittest.TestCase):
             for c in q["choices"]:
                 self.assertTrue(c["correct"] or c["mistake"] in hints.MISTAKES)
 
+    def test_slopes_of_many_weights(self):
+        code = ("import torch\nw = torch.tensor([1.0, -2.0], requires_grad=True)\n"
+                "loss = (w ** 2).sum()\nloss.backward()\nloss = (w ** 2).sum()\nloss.backward()\n")
+        asked = [q for q in questions.make_questions(code, sandbox.record(code)) if ".grad" in q["prompt"]]
+        right = [next(c["text"] for c in q["choices"] if c["correct"]) for q in asked]
+        self.assertEqual(right, ["[2.0, -4.0]", "[4.0, -8.0]"])
+        self.assertIn("adds-up", [c["mistake"] for c in asked[1]["choices"]])
+
+    def test_unusual_tensors_do_not_stop_the_recording(self):
+        for line in ("torch.ones(2, dtype=torch.bfloat16)", "torch.eye(3).to_sparse()", "torch.tensor([])", "torch.tensor([1+2j]).conj()"):
+            with self.subTest(line):
+                self.assertIsNone(sandbox.record(f"import torch\na = {line}\nb = 1\n")["error"])
+
+    def test_broken_slopes_are_not_asked(self):
+        self.assertFalse(questions.fair_slope("nan"))
+        self.assertTrue(questions.fair_slope("-2.0"))
+
     def test_a_tensor_is_drawn_like_an_array(self):
         code = "import torch\na = torch.tensor([[1, 2], [3, 4]])\nb = a[1]\nc = a.sum(dim=0)\n"
         steps = sandbox.record(code)["steps"]

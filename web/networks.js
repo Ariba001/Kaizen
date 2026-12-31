@@ -79,7 +79,7 @@ function drawTeam(step) {
   const { x, w1, total, hidden, w2, out } = numbersIn(step), things = [];
   const inY = (i) => 95 + i * 120, midY = (i) => 54 + i * 102;
   // The weight stands on its wire, close to the neuron that owns it.
-  const label = (key, x1, y1, x2, y2, weight, part) => put(key, x1 + (x2 - x1) * part, y1 + (y2 - y1) * part + 5, outlined(say(0, 0, neat(weight), 15, weight < 0 ? NO : YES)));
+  const label = (key, x1, y1, x2, y2, weight, part) => put(key, x1 + (x2 - x1) * part, y1 + (y2 - y1) * part + 5, outlined(say(0, 0, neat(weight), 19, weight < 0 ? NO : YES)));
   const words = [];
   (w1 ?? []).forEach((row, r) => row.forEach((weight, c) => {
     const quiet = hidden && hidden[r] === 0;
@@ -132,6 +132,14 @@ function drawBlame(step) {
     if (share === undefined) continue;
     const text = v[`d_${name}`] !== undefined ? `d_${name} = ${neat(share)}` : `${name}.grad = ${neat(share)}`;
     things.push(put(`share-${name}`, (spots[a] + spots[b]) / 2, 252, `<rect x="-78" y="-22" width="156" height="36" rx="18" fill="${share ? "#ffe3d1" : "#e6eaf2"}" stroke="${BLAME}" stroke-width="2.5"/>${say(0, 3, text, 17, BLAME)}`));
+  }
+  // With PyTorch, one arrow runs all the way back. Twice the true slope means it piled up.
+  if (slopes.w2) {
+    const path = (to) => `<path d="M${to},${y + 40} l-9,15 h18 Z" fill="${BLAME}"/>`;
+    things.push(put("tape-back", 0, 0, `<g opacity="${later ? 0.35 : 1}"><path d="M${spots.loss},${y + 44} V${y + 84} H${spots.x}" fill="none" stroke="${BLAME}" stroke-width="5" stroke-linejoin="round"/>` +
+      ["x", "h", "guess"].map((n) => mline(spots[n], y + 84, spots[n], y + 56, BLAME, 5) + path(spots[n])).join("") + "</g>"));
+    const real = 2 * (v.guess - 10) * v.w1 * v.x;
+    if (!later && fresh && near(slopes.w2, 2 * real)) things.push(put("pile", 235, 290, say(0, 0, "Piled up: old slope + new slope", 17, "#c2255c")));
   }
   if (Object.keys(slopes).length) things.push(put("tape", spots.loss - 20, 256, say(0, 0, "found by backward()", 14, GREY)));
   return things;

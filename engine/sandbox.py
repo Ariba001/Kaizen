@@ -15,6 +15,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SECONDS = 5
+# The real Python, even if you started the game with the copy inside libs/.
+PYTHON = os.path.realpath(sys.executable)
 # The libraries that setup_libs.sh installed, or None.
 LIBS = next(iter(glob.glob(os.path.join(os.path.dirname(HERE), "libs", "lib", "python3*", "site-packages"))), None)
 
@@ -28,7 +30,7 @@ def limits():
 @functools.cache
 def box():
     """The command that builds the locked box, or [] if we can't have one."""
-    if not shutil.which("bwrap") or not sys.executable.startswith("/usr/"):
+    if not shutil.which("bwrap") or not PYTHON.startswith("/usr/"):
         return []
     command = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session",
                "--clearenv", "--setenv", "PYTHONHASHSEED", "0",
@@ -48,7 +50,7 @@ def run(job, recorder="recorder.py"):
     job = {**job, "libs": LIBS and ("/libs" if inside else LIBS)}
     try:
         done = subprocess.run(
-            inside + [sys.executable, "-I", script],
+            inside + [PYTHON, "-I", script],
             input=json.dumps(job), capture_output=True, text=True,
             timeout=SECONDS, preexec_fn=limits)
         return json.loads(done.stdout)

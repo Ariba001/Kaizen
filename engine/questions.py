@@ -5,6 +5,7 @@ The wrong answers are built from common mistakes, and each one carries a label
 (like "off-by-one"), so a wrong click tells us what was misunderstood.
 """
 import ast
+import json
 import random
 import re
 
@@ -312,8 +313,19 @@ def wrong_values(answer, before, others):
     return wrong
 
 
+def fair_slope(slope):
+    """Not None, not broken (nan or inf), and not too long to read."""
+    return slope != "None" and not re.search(r"nan|inf|\.\.\.", slope, re.I) and slope.count(",") < 6
+
+
 def wrong_slopes(name, slope, old):
     """Believable wrong slopes. The usual surprise: a new slope is added to the old one."""
+    if slope.startswith("["):
+        new, was = json.loads(slope), old.get(name)
+        each = lambda work: json.dumps(slips.pair_up(lambda a, _: round(work(a), 4) + 0.0, new, 0))
+        wrong = [(json.dumps(slips.pair_up(lambda a, b: round(a - b, 4) + 0.0, new, json.loads(was))), "adds-up"),
+                 (was, "stale")] if was.startswith("[") else [("None", "stale")]
+        return wrong + [(each(lambda a: -a), "flipped"), (each(lambda a: a / 2), "wrong-math"), (each(lambda a: a + 1), "wrong-math")]
     number, before = as_number(slope), as_number(old.get(name))
     text = lambda n: repr(round(float(n), 4))
     wrong = []
@@ -669,7 +681,7 @@ def make_questions(code, recording, rng=random):
                 skill_for(code_map, step["line"], new[name]))
         was = slopes(step)
         for name, slope in slopes(after).items():
-            if name in was and was[name] != slope and as_number(slope) is not None:
+            if name in was and was[name] != slope and fair_slope(slope):
                 add("value", i, j, f"After this line runs, what will {name}.grad be?", slope,
                     wrong_slopes(name, slope, was), 24, skill_for(code_map, step["line"]))
         for prompt, right, wrong, hard in chart_questions.questions(step, after, source):

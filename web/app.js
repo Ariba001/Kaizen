@@ -7,6 +7,7 @@ const STAGE_NAMES = { learn: "Learn", watch: "Watch", predict: "Predict", fix: "
 let leaveScreen = () => {}; // stops timers and key presses of the old screen
 
 async function api(action, data = {}) {
+  if (window.demoApi) return demoApi(action, data); // the website demo has no server, see demo/
   let response;
   try {
     response = await fetch(`/api/${action}`, {

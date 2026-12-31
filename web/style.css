@@ -219,3 +219,7 @@ button.quiet:hover:not(:disabled) { background: #33466f; }
   .home, .player { grid-template-columns: minmax(0, 1fr); }
   .scene { gap: 20px 32px; min-height: 260px; }
 }
+
+/* The bar on top of the website demo */
+#demo-bar { margin: 0; padding: 8px 20px; background: #ffe9ae; color: var(--ink); text-align: center; }
+#demo-bar a { color: inherit; font-weight: 700; }

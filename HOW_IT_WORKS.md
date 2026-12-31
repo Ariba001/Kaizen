@@ -167,6 +167,20 @@ variables, so if you see the monster shrink, `size` really did get smaller.
 
 It adapts to you, but it does not write new lessons.
 
+## The website demo
+
+https://ariba001.github.io/Kaizen/ is a copy of the game that needs no server.
+
+- `demo/build.py` plays every level once, with every set of values, and saves the
+  recordings in `site/`. So Learn, Watch and Predict only show saved recordings.
+- `demo/demo.js` does the job of `server.py`. It keeps your score in the browser.
+- `demo/worker.js` and `demo/in_browser.py` run the code you write. They use Pyodide,
+  which is Python for browsers. It's downloaded the first time you need it.
+
+Linux commands and PyTorch can't run in a browser, so Fix and Write for those levels
+only work in the full game. If you change a rule in `engine/brain.py`, change it in
+`demo/demo.js` too. To update the website, run `./demo/publish.sh`.
+
 ## Add your own level
 
 Copy a folder in `levels/` and change its files:

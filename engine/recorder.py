@@ -250,7 +250,9 @@ if __name__ == "__main__":
             import pandas
         try:
             models.load_first(ast.parse(job["code"]))
-        except (SyntaxError, ValueError):
+            if "torch.optim" in job["code"]:
+                import torch._dynamo      # the first optimiser needs this, and it's big
+        except (SyntaxError, ValueError, ImportError):
             pass                  # compile() reports it properly later
         if job.get("data") == "charts" or "matplotlib" in job["code"]:
             charts.get_ready(job["libs"])

@@ -4,6 +4,7 @@ It runs inside the locked box. A tensor is an array that can also remember its
 slope (PyTorch calls it .grad). So we turn each tensor into a normal array, let
 arrays.py describe it, and add the slope.
 """
+import json
 import sys
 
 import arrays
@@ -31,7 +32,11 @@ def name_of(tool):
 
 
 def as_array(tensor):
-    return tensor.detach().numpy()
+    lib = torch()
+    tensor = tensor.detach().to_dense()              # some tensors store only the cells that aren't 0
+    if tensor.dtype == lib.bfloat16:                 # a small number type that NumPy doesn't have
+        tensor = tensor.float()
+    return tensor.resolve_conj().resolve_neg().numpy()
 
 
 def slope(tensor):
@@ -41,7 +46,11 @@ def slope(tensor):
     if tensor.grad is None:
         return "None"
     cells = as_array(tensor.grad)
-    return arrays.text(cells[()]) if cells.ndim == 0 else arrays.shown(cells.round(4))
+    if cells.ndim == 0:
+        return arrays.text(cells[()])
+    if cells.size > arrays.MAX_CELLS:
+        return "[...]"
+    return json.dumps((cells.astype(float).round(4) + 0.0).tolist())
 
 
 def picture_of(tensor):

@@ -77,6 +77,8 @@ ARRAYS = {
     "is not fitted yet": "This model hasn't learned anything yet. Call .fit(...) first, and then .predict(...).",
     "inconsistent numbers of samples": "There must be one answer for each row. Check that both have the same length.",
     "does not require grad": "PyTorch wasn't watching these numbers. Make the weight with requires_grad=True.",
+    "can require gradients": "PyTorch can only learn with decimal numbers. Write 1.0, not 1.",
+    "Can't call numpy() on Tensor": "PyTorch is still watching this tensor. Use .detach().numpy() instead.",
     "leaf Variable that requires grad": "PyTorch is still watching this weight. Change it inside: with torch.no_grad():",
     "backward through the graph a second time": "The path back is thrown away after one backward(). Work out the loss again first.",
     "grad can be implicitly created only for scalar": "backward() needs one number. Turn the losses into one with .mean() or .sum().",

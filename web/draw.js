@@ -41,8 +41,10 @@ const inPicture = (thing) => thing?.kind === "array" || thing?.kind === "table";
 // The maths pictures don't show every cell, so there the label holds the numbers.
 function varBox(value, heap, changed, showCells) {
   const thing = heap[value.ref];
-  if (value.grad) { // a PyTorch tensor that collects its slope
-    return el("span", { class: "with-slope" }, valueBox(value, changed), el("small", {}, `.grad ${value.grad}`));
+  const grad = value.grad ?? thing?.grad;
+  if (grad) { // a PyTorch tensor that collects its slope
+    const inside = value.grad ? value : { ...value, ref: undefined, type: "array", text: `[${thing.cells?.join(", ") ?? "..."}]` };
+    return el("span", { class: "with-slope" }, valueBox(inside, changed), el("small", {}, `.grad ${grad}`));
   }
   if (!inPicture(thing)) return valueBox(value, changed);
   if (thing.kind === "table") {
