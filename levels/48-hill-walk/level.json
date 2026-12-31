@@ -1,0 +1,134 @@
+{
+  "chapter": "The maths you need",
+  "data": "arrays",
+  "title": "The hill walk",
+  "skill": "slopes",
+  "story": "A ball sits on a hill, and it's foggy. How can it find the way down? It feels the slope under it. That's exactly how AI learns.",
+  "swap": [
+    {
+      "find": "x = 3",
+      "options": [
+        "x = 2",
+        "x = 4",
+        "x = -3"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "slope_at(x) should return the slope of x times x. It returns only how far the hill went up.",
+    "function": "slope_at",
+    "tests": [
+      {
+        "args": [
+          3
+        ],
+        "expect": 6
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0
+      },
+      {
+        "args": [
+          -2
+        ],
+        "expect": -4
+      }
+    ],
+    "clues": [
+      "A slope is how far up divided by how far along.",
+      "Divide by step before you round."
+    ]
+  },
+  "write": {
+    "task": "Start at x and take some steps down the hill x times x. In each step, the slope is 2 * x, and x goes down by 0.1 * slope. Return the last x.",
+    "function": "roll_down",
+    "tests": [
+      {
+        "args": [
+          10,
+          1
+        ],
+        "expect": 8
+      },
+      {
+        "args": [
+          10,
+          2
+        ],
+        "expect": 6.4
+      },
+      {
+        "args": [
+          -5,
+          1
+        ],
+        "expect": -4
+      },
+      {
+        "args": [
+          7,
+          0
+        ],
+        "expect": 7
+      }
+    ],
+    "clues": [
+      "Repeat with: for _ in range(steps).",
+      "Inside the loop, work out the slope first.",
+      "Then x = x - 0.1 * slope."
+    ]
+  },
+  "meaning": [
+    "Where the ball is. The hill has the shape x times x, so the lowest place is at 0.",
+    "How high the ball is now.",
+    "To feel the slope, look a little to the right.",
+    "How high the hill is over there.",
+    "How far up, divided by how far along. That's the slope.",
+    "A smaller step gives a better answer, because the hill bends.",
+    "Very close now. round cuts off the long decimals.",
+    "Almost exactly 2 times x.",
+    "And that's the rule for this hill. It's called the derivative: the slope at one exact point.",
+    "Go against the slope, and you go down. A plus slope means go left, and a minus slope means go right.",
+    "Lower than before! Do this again and again, and you reach the bottom."
+  ],
+  "lesson": [
+    {
+      "title": "How steep is it?",
+      "say": "Look a little ahead. Slope is how far up, divided by how far along.",
+      "code": "x = 1\nhere = x ** 2\nstep = 1\nthere = (x + step) ** 2\nslope = (there - here) / step",
+      "ask": "A road goes up 6 while you go 2 along. What is the slope?",
+      "choices": [
+        "3",
+        "12",
+        "4"
+      ],
+      "why": "6 divided by 2."
+    },
+    {
+      "title": "Smaller steps are better",
+      "say": "The hill bends, so a big step misses. Make the step tiny.",
+      "code": "x = 2\nhere = x ** 2\nstep = 1\nslope = ((x + step) ** 2 - here) / step\nstep = 0.01\nslope = round(((x + step) ** 2 - here) / step, 2)",
+      "ask": "The real slope at 2 is 4. Which step got closer?",
+      "choices": [
+        "0.01",
+        "1"
+      ],
+      "why": "The small step gave 4.01, and the big one gave 5."
+    },
+    {
+      "title": "Go against the slope",
+      "say": "The slope points uphill. Take it away from x, and you go down.",
+      "code": "x = 3\nslope = 2 * x\nx = round(x - 0.1 * slope, 2)\nslope = 2 * x\nx = round(x - 0.1 * slope, 2)",
+      "ask": "The slope is -4. Which way is down?",
+      "choices": [
+        "Right",
+        "Left",
+        "You're at the bottom"
+      ],
+      "why": "A minus slope means the hill drops as you go right."
+    }
+  ]
+}

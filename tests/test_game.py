@@ -1,11 +1,12 @@
 """Checks that the game itself is correct. Run:  python3 -m unittest"""
+import ast
 import itertools
 import random
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from unittest import mock
 
-from engine import levels, questions, sandbox, shell, toolbox
+from engine import levels, questions, sandbox, shell, slips, toolbox
 from engine.brain import SKILLS, Brain, chance
 
 
@@ -255,6 +256,44 @@ class Charts(unittest.TestCase):
         self.assertTrue(check("plt.plot(a, a)", line)["ok"])           # nothing returned is fine too
         self.assertFalse(check("fig, ax = plt.subplots(); return ax", line)["ok"])
         self.assertIn("no chart", check("pass", line)["got"])
+
+
+class Slips(unittest.TestCase):
+    def step(self, **values):
+        names, heap = {}, {}
+        for i, (name, value) in enumerate(values.items()):
+            if isinstance(value, list):
+                grid = isinstance(value[0], list)
+                cells = [str(c) for row in value for c in row] if grid else [str(c) for c in value]
+                heap[str(i)] = {"kind": "array", "cells": cells,
+                                "shape": [len(value), len(value[0])] if grid else [len(value)]}
+                names[name] = {"ref": i}
+            else:
+                names[name] = {"type": "float", "text": str(value)}
+        return {"frames": [{"vars": names}], "heap": heap}
+
+    def slips(self, line, **values):
+        return slips.slips(ast.parse(line).body[0], self.step(**values))
+
+    def test_a_swapped_sign(self):
+        self.assertIn([2, -1], self.slips("c = a + b", a=[3, 1], b=[1, 2]))
+        self.assertIn(6, self.slips("c = a ** 2", a=3))
+
+    def test_dot_product_and_matrix_mistakes(self):
+        self.assertIn(12, self.slips("c = a @ b", a=[4, 1], b=[3, 3]))              # only the first pair
+        self.assertIn([0, -2], self.slips("c = m @ p", m=[[0, -1], [1, 0]], p=[2, 0]))  # rows and columns mixed up
+        self.assertIn(7, self.slips("c = np.linalg.norm(a)", a=[3, 4]))
+
+    def test_it_never_runs_code_it_does_not_know(self):
+        self.assertEqual(self.slips("c = open('x') + a", a=1), [])
+        self.assertEqual(self.slips("c = a / b", a=1, b=0), [0])
+        self.assertEqual(self.slips("c = 9 ** 9 ** 9 + a", a=1), [])
+
+    def test_the_real_maths_agrees(self):
+        """With no mistake in it, the small calculator gives Python's answer."""
+        names = {"a": 7.0, "b": 2.0}
+        for sum_ in ("a + b * 3", "-(a - b) / 4", "round(a / 3, 2)", "a // b ** 2"):
+            self.assertAlmostEqual(slips.work_out(ast.parse(sum_, mode="eval").body, names), eval(sum_, dict(names)))
 
 
 class Shell(unittest.TestCase):

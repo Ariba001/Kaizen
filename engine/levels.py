@@ -11,6 +11,7 @@ FOLDER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 SECTIONS = {
     "Foundations": ["Python basics", "Data structures", "Linux"],
     "Python for data and AI": ["NumPy", "pandas", "Matplotlib"],
+    "AI, machine learning and reinforcement learning": ["The maths you need"],
 }
 
 # Levels hide the steps that build an object, so the story stays short.

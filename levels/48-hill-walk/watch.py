@@ -1,0 +1,11 @@
+x = 3
+here = x ** 2
+step = 0.5
+there = (x + step) ** 2
+slope = (there - here) / step
+step = 0.01
+there = round((x + step) ** 2, 4)
+slope = round((there - here) / step, 2)
+slope = 2 * x
+x = round(x - 0.1 * slope, 2)
+here = round(x ** 2, 4)

@@ -1,0 +1,167 @@
+{
+  "chapter": "The maths you need",
+  "data": "arrays",
+  "title": "The treasure walk",
+  "skill": "vectors",
+  "story": "A treasure map says: walk this way, then swim that way. Each move is an arrow, and AI stores everything it knows as arrows.",
+  "swap": [
+    {
+      "find": "[3, 1]",
+      "options": [
+        "[2, 3]",
+        "[4, 1]"
+      ]
+    },
+    {
+      "find": "[1, 2]",
+      "options": [
+        "[-1, 2]",
+        "[2, -1]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "distance(v) should measure the arrow in a straight line, like a bird. It walks round the corner instead.",
+    "function": "distance",
+    "tests": [
+      {
+        "args": [
+          [
+            3,
+            4
+          ]
+        ],
+        "expect": 5
+      },
+      {
+        "args": [
+          [
+            6,
+            8
+          ]
+        ],
+        "expect": 10
+      },
+      {
+        "args": [
+          [
+            0,
+            -2
+          ]
+        ],
+        "expect": 2
+      }
+    ],
+    "clues": [
+      "Adding the numbers gives the long way round.",
+      "np.linalg.norm measures the straight line."
+    ]
+  },
+  "write": {
+    "task": "Return the place exactly halfway between a and b.",
+    "function": "halfway",
+    "tests": [
+      {
+        "args": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "expect": [
+          2,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            5
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "expect": [
+          2,
+          3
+        ]
+      },
+      {
+        "args": [
+          [
+            -2,
+            0
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "expect": [
+          0,
+          1
+        ]
+      }
+    ],
+    "clues": [
+      "Add the two places together.",
+      "Then make the result half as long."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "A vector is a list of numbers that makes an arrow. The first says how far right, and the second says how far up.",
+    "A second arrow. A minus sign would mean left, or down.",
+    "Follow one arrow, then the other. Add the first numbers together, then the second numbers.",
+    "The same arrow turned round. It takes you home.",
+    "Twice as long, in the same direction.",
+    "From the end of walk to the treasure. Taking away gives the arrow between two places.",
+    "How long the arrow is. Square both numbers, add them, then take the square root.",
+    "Divide by the length, and you get an arrow of length 1. Only the direction is left."
+  ],
+  "lesson": [
+    {
+      "title": "An arrow is two numbers",
+      "say": "The first says how far right, and the second says how far up.",
+      "code": "import numpy as np\nwalk = np.array([3, 1])\nswim = np.array([-1, 2])",
+      "ask": "Which way does [-2, 0] go?",
+      "choices": [
+        "Left",
+        "Right",
+        "Down"
+      ],
+      "why": "Minus means left for the first number, and 0 means no up or down."
+    },
+    {
+      "title": "Add arrows",
+      "say": "Put the second arrow where the first one ends. The sum goes straight to the end.",
+      "code": "import numpy as np\nwalk = np.array([3, 1])\nswim = np.array([1, 2])\nplace = walk + swim",
+      "ask": "What is [2, 0] + [1, 5]?",
+      "choices": [
+        "[3, 5]",
+        "[2, 5]",
+        "[7, 1]"
+      ],
+      "why": "2 + 1 is 3, and 0 + 5 is 5."
+    },
+    {
+      "title": "Make it longer",
+      "say": "Multiply by a number and the arrow grows, but it keeps its direction.",
+      "code": "import numpy as np\nwalk = np.array([2, 1])\ntwice = 2 * walk\nback = -walk",
+      "ask": "What does -1 * walk do?",
+      "choices": [
+        "Turns it round",
+        "Makes it shorter",
+        "Nothing"
+      ],
+      "why": "The same length, the opposite way."
+    }
+  ]
+}

@@ -8,7 +8,7 @@ import ast
 import random
 import re
 
-from engine import chart_questions
+from engine import chart_questions, slips
 
 BLOCKS = (ast.If, ast.For, ast.While, ast.FunctionDef, ast.ClassDef, ast.With, ast.Try)
 
@@ -259,7 +259,10 @@ def wrong_values(answer, before, others):
         wrong.append((before, "stale"))
     number = as_number(answer)
     if number is not None:
-        wrong += [(repr(number + 1), "off-by-one"), (repr(number - 1), "off-by-one")]
+        if isinstance(number, float) and 0 < number < 1:      # a chance, or a part of something
+            wrong += [(repr(round(1 - number, 4)), "flipped"), (repr(round(number / 2, 4)), "wrong-math")]
+        else:
+            wrong += [(repr(round(n, 6)), "off-by-one") for n in (number + 1, number - 1)]
         wrong += [(o, "mixed-up") for o in others if as_number(o) is not None]
         old = as_number(before)
         if old is not None:
@@ -425,6 +428,31 @@ def neighbours(node, step, answer):
             if quoted == (as_number(text) is None)]
 
 
+def slip_numbers(node, step):
+    """One number came out of a sum, so offer the results of small mistakes."""
+    whole = lambda v: isinstance(v, float) and v == int(v)
+    return [(repr(int(v)) if whole(v) else repr(round(v, 4)), "wrong-math")
+            for v in slips.slips(node, step) if not isinstance(v, list)]
+
+
+def same_kind(answer, wrong):
+    """If the answer is 6.0, a wrong answer of 5 should say 5.0."""
+    if as_number(answer) is None:
+        return []
+    return [(repr(float(text)) if "." in answer else text, why) for text, why in wrong]
+
+
+def slip_arrays(node, step, array):
+    """The same for arrays. A wrong answer has the same shape as the right one."""
+    dots, found = any("." in c for c in array["cells"] or []), []
+    for value in slips.slips(node, step):
+        cells = slips.flat(value)
+        if isinstance(value, list) and len(cells) == array["size"]:
+            texts = [repr(round(c, 4)) if dots or c != int(c) else repr(int(c)) for c in cells]
+            found.append((show_array({**array, "cells": texts}), "wrong-math"))
+    return found
+
+
 def make_choices(answer, wrong, rng):
     """Mix the answer with up to three different wrong ones."""
     if "..." in answer:          # shortened on screen, so not fair to ask
@@ -485,7 +513,7 @@ def make_questions(code, recording, rng=random):
         typed = re.fullmatch(r"\w+ = np\.array\([\[\]\d., \-]*(, dtype=[\w.]+)?\)", source)
         if not typed and "rng" not in source and array["size"]:
             add("value", i, j, f"After this line runs, what will {name} be?", show_array(array),
-                wrong_arrays(node, name, step, after), 26, skill)
+                slip_arrays(node, step, array) + wrong_arrays(node, name, step, after), 26, skill)
 
     def ask_about_table(i, j, name, node, step, after):
         table = look_up(after["frames"][-1]["vars"][name], after["heap"])
@@ -577,7 +605,8 @@ def make_questions(code, recording, rng=random):
                        if thing["kind"] == "list" for _, item in thing["items"]
                        if item.get("type") == "str"]
             add("value", i, j, f"After this line runs, what will {name} be?",
-                new[name], neighbours(node, step, new[name]) + wrong_values(new[name], old.get(name), others), 15,
+                new[name], neighbours(node, step, new[name]) + same_kind(
+                    new[name], slip_numbers(node, step)) + wrong_values(new[name], old.get(name), others), 15,
                 skill_for(code_map, step["line"], new[name]))
         for prompt, right, wrong, hard in chart_questions.questions(step, after, ast.unparse(node)):
             add("chart", i, j, prompt, right, wrong, hard, skill_for(code_map, step["line"]))

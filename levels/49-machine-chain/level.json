@@ -1,0 +1,142 @@
+{
+  "chapter": "The maths you need",
+  "data": "arrays",
+  "title": "The chain of machines",
+  "skill": "chain rule",
+  "story": "A number goes through three machines in a row. If you turn the first knob a little, how much does the end change? Neural networks learn by asking this.",
+  "swap": [
+    {
+      "find": "x = 2",
+      "options": [
+        "x = 1",
+        "x = 3",
+        "x = 4"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "Here c = (3 * x + 1) ** 2. total_slope(x) should say how fast c changes with x, but it forgets one machine.",
+    "function": "total_slope",
+    "tests": [
+      {
+        "args": [
+          2
+        ],
+        "expect": 42
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 6
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 24
+      }
+    ],
+    "clues": [
+      "There are two machines that change the speed: times 3, and the square.",
+      "Multiply by the slope of the first machine too."
+    ]
+  },
+  "write": {
+    "task": "You get a list with the slope of every machine in a row. Return the slope of the whole chain.",
+    "function": "chain",
+    "tests": [
+      {
+        "args": [
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "expect": 24
+      },
+      {
+        "args": [
+          [
+            5,
+            -1
+          ]
+        ],
+        "expect": -5
+      },
+      {
+        "args": [
+          [
+            7
+          ]
+        ],
+        "expect": 7
+      },
+      {
+        "args": [
+          [
+            3,
+            0,
+            9
+          ]
+        ],
+        "expect": 0
+      }
+    ],
+    "clues": [
+      "Slopes in a chain are multiplied.",
+      "Start with total = 1, and multiply it by each slope in a loop."
+    ]
+  },
+  "meaning": [
+    "The number that goes in. This is the knob we can turn.",
+    "Machine 1 multiplies by 3.",
+    "Machine 2 adds a little.",
+    "Machine 3 squares it. This is what comes out.",
+    "Now go backwards. If b goes up by 1, how fast does c go up? That's the slope of a square: 2 times b.",
+    "Adding doesn't change the speed. If a goes up by 1, so does b.",
+    "Machine 1 makes everything 3 times faster.",
+    "The chain rule: multiply the slopes along the chain. That's all there is to it.",
+    "Check it! Turn the knob by a tiny 0.001 and run the machines again.",
+    "How much c changed for each step of x. It's the same number."
+  ],
+  "lesson": [
+    {
+      "title": "Machines in a row",
+      "say": "What comes out of one machine goes into the next.",
+      "code": "x = 2\na = 3 * x\nb = a + 1",
+      "ask": "If x were 5, what would b be?",
+      "choices": [
+        "16",
+        "15",
+        "8"
+      ],
+      "why": "3 times 5 is 15, plus 1."
+    },
+    {
+      "title": "Each machine has a speed",
+      "say": "Turn x up by 1, and a goes up by 3. That's the slope of this machine.",
+      "code": "x = 2\na = 3 * x\na_per_x = 3\nb = 5 * a\nb_per_a = 5",
+      "ask": "x goes up by 1. How much does a go up?",
+      "choices": [
+        "3",
+        "1",
+        "6"
+      ],
+      "why": "Machine 1 multiplies every change by 3."
+    },
+    {
+      "title": "Multiply the speeds",
+      "say": "3 times faster, then 5 times faster, makes 15 times faster.",
+      "code": "x = 2\na = 3 * x\nb = 5 * a\nb_per_a = 5\na_per_x = 3\nb_per_x = b_per_a * a_per_x",
+      "ask": "Two machines have the slopes 2 and 10. What is the whole slope?",
+      "choices": [
+        "20",
+        "12",
+        "5"
+      ],
+      "why": "Multiply them. Adding is the usual mistake."
+    }
+  ]
+}

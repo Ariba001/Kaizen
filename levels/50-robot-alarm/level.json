@@ -1,0 +1,135 @@
+{
+  "chapter": "The maths you need",
+  "data": "arrays",
+  "title": "The robot alarm",
+  "skill": "chances",
+  "story": "An alarm rings when it thinks a robot is broken. It's right most of the time. So when it rings, is the robot really broken? The answer surprises almost everyone.",
+  "swap": [
+    {
+      "find": "broken = 10",
+      "options": [
+        "broken = 20",
+        "broken = 5"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "The alarm rings. Return the chance that the robot is really broken: the ones it caught, out of every time it rang.",
+    "function": "really_broken",
+    "tests": [
+      {
+        "args": [
+          8,
+          8
+        ],
+        "expect": 0.5
+      },
+      {
+        "args": [
+          9,
+          27
+        ],
+        "expect": 0.25
+      },
+      {
+        "args": [
+          5,
+          0
+        ],
+        "expect": 1
+      }
+    ],
+    "clues": [
+      "The alarm rings for the caught ones and for the mistakes.",
+      "Divide by caught + mistakes."
+    ]
+  },
+  "write": {
+    "task": "Something happens with this chance every time you try. Return the chance that it happens at least once in all your tries.",
+    "function": "at_least_once",
+    "tests": [
+      {
+        "args": [
+          0.5,
+          2
+        ],
+        "expect": 0.75
+      },
+      {
+        "args": [
+          0.5,
+          1
+        ],
+        "expect": 0.5
+      },
+      {
+        "args": [
+          0.1,
+          3
+        ],
+        "expect": 0.271
+      },
+      {
+        "args": [
+          0.3,
+          0
+        ],
+        "expect": 0
+      }
+    ],
+    "clues": [
+      "Turn it round: what is the chance that it never happens?",
+      "It misses once with the chance 1 - chance. For all tries, multiply that by itself: ** tries.",
+      "At least once is 1 minus never."
+    ]
+  },
+  "meaning": [
+    "A factory with 100 robots.",
+    "Only a few of them are broken.",
+    "All the others work well.",
+    "The alarm is good: it finds 8 out of every 10 broken robots.",
+    "But it also rings for 1 out of every 10 good robots.",
+    "Every time the alarm rings, for whatever reason.",
+    "A chance is a part of the whole: how many you want, divided by how many there are. 0 is never and 1 is always.",
+    "The alarm rings. Now look only at the robots with a light. How many of those are broken? Fewer than 8 out of 10!",
+    "This is Bayes' rule. When something is rare, even a good alarm is often wrong."
+  ],
+  "lesson": [
+    {
+      "title": "A chance is a part",
+      "say": "Divide the ones you want by all of them. The answer is always between 0 and 1.",
+      "code": "robots = 100\nbroken = 20\nchance = broken / robots",
+      "ask": "What is the chance of picking a good robot?",
+      "choices": [
+        "0.8",
+        "0.2",
+        "80"
+      ],
+      "why": "80 out of 100 are good. You can also do 1 - 0.2."
+    },
+    {
+      "title": "And means multiply",
+      "say": "Half are red, and 4 in 10 are tall. The robots that are both sit where the two groups cross.",
+      "code": "red = 0.5\ntall = 0.4\nboth = red * tall",
+      "ask": "Why is both smaller than red?",
+      "choices": [
+        "Fewer robots pass both tests",
+        "Tall robots are rare",
+        "It should be bigger"
+      ],
+      "why": "Every extra 'and' makes it harder to pass."
+    },
+    {
+      "title": "Look only at the lights",
+      "say": "The alarm rang, so forget every robot without a light. Now count the broken ones.",
+      "code": "robots = 100\nbroken = 10\ncaught = 8\nmistakes = 9\nrings = caught + mistakes\nreally = round(caught / rings, 2)",
+      "ask": "Why is it less than half?",
+      "choices": [
+        "There are more false alarms than real ones",
+        "The alarm never works",
+        "Most robots are broken"
+      ],
+      "why": "There are so many good robots that even a few mistakes add up."
+    }
+  ]
+}

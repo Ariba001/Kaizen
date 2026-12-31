@@ -402,9 +402,12 @@ function worldFromStep(holder, id, step) {
 }
 
 // Call this once before drawing a recording.
-function setUpPicture(holder, id, { steps, images }) {
+function setUpPicture(holder, id, { steps, images, code }) {
   if (images?.length) setUpChart(holder, images);
-  else if (steps[0].files) holder.view = mapView(steps);
+  else if (MATHS[id]) {
+    setUpMaths(holder, id, { steps, code });
+    holder.classList.add("arrays");
+  } else if (steps[0].files) holder.view = mapView(steps);
   else if (usesArrays(steps)) {
     holder.photo = id === "31-photo-filter";
     setUpArrays(holder, steps);
@@ -417,6 +420,7 @@ function setUpPicture(holder, id, { steps, images }) {
 
 function worldSample(holder, id) {
   if (ARRAY_SAMPLES[id]) return drawArraySample(holder, id);
+  if (MATHS_SAMPLES[id]) return drawMathsSample(holder, id);
   if (CHART_SAMPLES[id]) return drawChartSample(holder, id);
   if (TABLE_SAMPLES[id]) return drawTableSample(holder, id);
   if (FOLDER_SAMPLES[id]) {

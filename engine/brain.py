@@ -45,6 +45,13 @@ SKILLS = {
     "kinds of chart": ["line charts"],
     "honest charts": ["kinds of chart"],
     "many charts": ["kinds of chart", "chart labels"],
+    "vectors": ["array maths"],
+    "dot product": ["vectors"],
+    "matrices": ["dot product", "reshaping"],
+    "slopes": ["functions"],
+    "chain rule": ["slopes"],
+    "chances": ["variables"],
+    "spread": ["masks", "array maths"],
     "folders": [],
     "new files": ["folders"],
     "copy and move": ["new files"],
@@ -59,7 +66,8 @@ STRUCTURES = {"stacks", "queues", "linked lists", "trees", "graphs", "arrays", "
               "masks", "array maths", "broadcasting", "axes", "reshaping", "images",
               "tables", "picking rows", "filtering tables", "new columns", "missing data",
               "grouping", "joining tables", "cleaning data", "line charts", "chart labels",
-              "kinds of chart", "honest charts", "many charts"}
+              "kinds of chart", "honest charts", "many charts", "vectors", "dot product",
+              "matrices", "slopes", "chain rule", "chances", "spread"}
 START_SCORE = 25
 STEP = 10                # the most points one answer can move a score
 TARGET = 0.7             # aim for questions you'd get right 7 times out of 10

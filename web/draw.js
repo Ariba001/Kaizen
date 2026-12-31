@@ -38,12 +38,19 @@ function cameFrom(before, now, i) {
 
 // Arrays and tables are drawn in the picture above, so here they are only a short label.
 const inPicture = (thing) => thing?.kind === "array" || thing?.kind === "table";
-function varBox(value, heap, changed) {
+// The maths pictures don't show every cell, so there the label holds the numbers.
+function varBox(value, heap, changed, showCells) {
   const thing = heap[value.ref];
   if (!inPicture(thing)) return valueBox(value, changed);
   if (thing.kind === "table") {
     return el("span", { class: `value array${changed ? " changed" : ""}` },
       `${thing.shape.length === 1 ? "column" : "table"} ${shapeText(thing.shape)}`);
+  }
+  if (showCells && thing.cells) {
+    const wide = thing.shape[1] ?? thing.cells.length, rows = [];
+    for (let i = 0; i < thing.cells.length; i += wide) rows.push(`[${thing.cells.slice(i, i + wide).join(", ")}]`);
+    return el("span", { class: `value array${changed ? " changed" : ""}` },
+      thing.shape.length === 2 ? `[${rows.join(", ")}]` : rows[0] ?? "[]");
   }
   return el("span", { class: `value array${changed ? " changed" : ""}` },
     `array (${thing.shape.join(", ")}${thing.shape.length === 1 ? "," : ""}) ${thing.dtype}`);
@@ -118,7 +125,7 @@ function drawArrows(scene) {
 }
 
 // Draw `step`. `before` is the snapshot shown just before it (or null).
-function drawStep(scene, step, before, pointers) {
+function drawStep(scene, step, before, pointers, showCells = false) {
   // 1. Note where every box is now.
   const places = new Map();
   for (const box of scene.querySelectorAll("[data-key]")) {
@@ -135,7 +142,7 @@ function drawStep(scene, step, before, pointers) {
     box.dataset.key = `frame-${frame.id}`;
     for (const [name, value] of Object.entries(frame.vars)) {
       box.append(el("div", { class: "var" }, el("span", {}, name),
-        varBox(value, step.heap, before && !sameValue(old?.vars[name], value))));
+        varBox(value, step.heap, before && !sameValue(old?.vars[name], value), showCells)));
     }
     left.append(box);
   }

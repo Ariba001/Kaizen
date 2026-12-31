@@ -116,7 +116,7 @@ function makePlayer(place, recording, { quiz = false, world = null, onEnd = () =
     const step = steps[at];
     const last = at === steps.length - 1;
     if (isShell) drawFiles(scene, step, drawn, showRules);
-    else drawStep(scene, step, drawn, pointers);
+    else drawStep(scene, step, drawn, pointers, Boolean(MATHS[world]));
     if (picture) worldFromStep(picture, world, step);
     drawn = step;
     lines.forEach((line, i) => {

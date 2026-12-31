@@ -3,7 +3,7 @@
 Goal: go from zero to **AI engineering and software engineering**, with every
 idea shown as a moving picture of real code.
 
-Status: section 1 and the NumPy, pandas and Matplotlib chapters are built. Everything else is planned.
+Status: section 1 and the NumPy, pandas, Matplotlib and maths chapters are built. Everything else is planned.
 
 Every level keeps the same five stages: Learn, Watch, Predict, Fix, Write.
 Every chapter ends with a **project** that joins its levels together.
@@ -26,11 +26,11 @@ Python basics, data structures, Linux.
 
 This section teaches the **tools**. Section 3 explains **why they work**.
 
-## Section 3. AI, machine learning and reinforcement learning (43)
+## Section 3. AI, machine learning and reinforcement learning (44)
 
 | Chapter | What it teaches | The picture |
 |---|---|---|
-| **The maths you need** (6) | vectors and dot product; matrices as movements; slopes; the chain rule; probability; Bayes, mean and spread | arrows that stretch and turn; a ball on a slope |
+| **The maths you need** (7) | vectors and dot product; matrices as movements; slopes; the chain rule; probability; Bayes, mean and spread | arrows that stretch and turn; a ball on a slope |
 | **Machine learning** (10) | linear regression; gradient descent; logistic regression; overfitting and regularisation; k-nearest neighbours; naive Bayes; trees; forests and boosting; support vector machines; k-means and PCA | each one learning live on the same dots |
 | **Deep learning** (9) | one neuron; layers; backpropagation by hand; activations; optimisers; dropout and normalisation; CNNs; RNNs; embeddings | a network whose wires get thicker as it learns |
 | **LLMs and AI engineering** (10) | tokens; attention; a tiny transformer from scratch; sampling and temperature; prompts and structured output; RAG and vector search; tools and agents; evals; fine-tuning with LoRA; cost, speed, safety and guardrails | the attention heat map; an agent choosing its next step |

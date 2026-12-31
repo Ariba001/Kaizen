@@ -1,0 +1,199 @@
+{
+  "chapter": "The maths you need",
+  "data": "arrays",
+  "title": "The taste match",
+  "skill": "dot product",
+  "story": "Which friend has the same taste in food as you? Turn each person into an arrow and compare. This is how films and songs get suggested to you.",
+  "swap": [
+    {
+      "find": "[4, 1]",
+      "options": [
+        "[3, 2]",
+        "[1, 4]"
+      ]
+    },
+    {
+      "find": "[-2, 3]",
+      "options": [
+        "[-3, 1]",
+        "[2, -3]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "taste_score should return one number, the dot product. It returns an array.",
+    "function": "taste_score",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "expect": 11
+      },
+      {
+        "args": [
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "expect": 0
+      },
+      {
+        "args": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            2,
+            -1,
+            4
+          ]
+        ],
+        "expect": 5
+      }
+    ],
+    "clues": [
+      "The multiplying is right, but the adding up is missing.",
+      "@ multiplies and adds up in one go."
+    ]
+  },
+  "write": {
+    "task": "Each row of people is one person. Return the row number of the person with the biggest dot product with you.",
+    "function": "best_friend",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            0
+          ],
+          [
+            [
+              0,
+              5
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              2,
+              9
+            ]
+          ]
+        ],
+        "expect": 1
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        ],
+        "expect": 2
+      },
+      {
+        "args": [
+          [
+            -1,
+            0
+          ],
+          [
+            [
+              3,
+              0
+            ],
+            [
+              -2,
+              0
+            ]
+          ]
+        ],
+        "expect": 1
+      }
+    ],
+    "clues": [
+      "people @ you gives one score for each row.",
+      ".argmax() says where the biggest one is."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "How much you like sweet food, and how much you like spicy food. A minus would mean you don't like it.",
+    "Ana likes both.",
+    "Ben is different.",
+    "Multiply the matching numbers: sweet with sweet, and spicy with spicy.",
+    "Add them up. A big number means a similar taste.",
+    "@ does both steps at once. This is the dot product, the most used sum in all of AI.",
+    "Look at the angle. Arrows that point the same way give a big number, and opposite ones go below zero.",
+    "Long arrows give big scores too, which isn't fair. So work out how long they both are.",
+    "Divide by the lengths. Now 1 means the same direction, 0 means nothing in common, and -1 means opposite."
+  ],
+  "lesson": [
+    {
+      "title": "Multiply, then add",
+      "say": "Multiply the matching numbers and add up the results.",
+      "code": "import numpy as np\nyou = np.array([4, 1])\nana = np.array([2, 3])\nscore = you @ ana",
+      "ask": "What is [1, 2] @ [3, 1]?",
+      "choices": [
+        "5",
+        "7",
+        "[3, 2]"
+      ],
+      "why": "1 times 3 is 3, and 2 times 1 is 2. Together that's 5."
+    },
+    {
+      "title": "It measures agreement",
+      "say": "Same direction gives a big number, a square corner gives 0, and opposite gives a minus.",
+      "code": "import numpy as np\nyou = np.array([3, 0])\nana = np.array([0, 2])\nben = np.array([-2, 0])\nfirst = you @ ana\nsecond = you @ ben",
+      "ask": "What does 0 mean?",
+      "choices": [
+        "Nothing in common",
+        "The same taste",
+        "Opposite taste"
+      ],
+      "why": "The arrows make a square corner."
+    },
+    {
+      "title": "Make it fair",
+      "say": "Divide by both lengths, so only the direction counts. This is called cosine similarity.",
+      "code": "import numpy as np\nyou = np.array([1, 1])\nana = np.array([3, 3])\nsize = np.linalg.norm(you) * np.linalg.norm(ana)\nmatch = you @ ana / size",
+      "ask": "What is the match for two arrows in the same direction?",
+      "choices": [
+        "1",
+        "0",
+        "6"
+      ],
+      "why": "Dividing by the lengths takes away the size, so the best match is always 1."
+    }
+  ]
+}
