@@ -53,7 +53,7 @@ function drawFit(step, holder) {
   if (spec.chance) things.push(put("half", 0, 0, mline(44, y(0.5), wide - 16, y(0.5), GREY, 2, DASH)));
 
   const lines = []; // [name, colour, the points]
-  const { weight, bias } = numbers;
+  const { weight, bias = spec.noBias ? 0 : undefined } = numbers;
   if (spec.byHand && weight !== undefined && bias !== undefined) {
     const says = (v) => (spec.chance ? 1 / (1 + Math.exp(-(weight * v + bias))) : weight * v + bias);
     if (!spec.chance || lists.chance) lines.push(["by hand", LINE_COLOURS[0], along.map((v) => [v, says(v)])]);

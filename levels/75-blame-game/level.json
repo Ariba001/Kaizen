@@ -1,0 +1,150 @@
+{
+  "chapter": "Deep learning",
+  "data": "arrays",
+  "title": "The blame game",
+  "skill": "backpropagation",
+  "story": "The guess is wrong. Whose fault is it? Start at the end and hand the blame back, one step at a time, until every weight knows its share.",
+  "swap": [
+    {
+      "find": "y = 10.0",
+      "options": [
+        "y = 8.0",
+        "y = 2.0",
+        "y = 12.0"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "blame_w1 should return the slope for w1, but the blame jumps over one step on its way back.",
+    "function": "blame_w1",
+    "tests": [
+      {
+        "args": [
+          2.0,
+          1.0,
+          3.0,
+          10.0
+        ],
+        "expect": -48
+      },
+      {
+        "args": [
+          1.0,
+          2.0,
+          2.0,
+          1.0
+        ],
+        "expect": 12
+      },
+      {
+        "args": [
+          3.0,
+          1.0,
+          1.0,
+          3.0
+        ],
+        "expect": 0
+      }
+    ],
+    "clues": [
+      "The blame goes from the guess to h, and then to w1.",
+      "Crossing w2 means multiplying by w2."
+    ]
+  },
+  "write": {
+    "task": "Do one step of learning for w2. Go forward (h, then guess), find the slope of w2, and return the new w2. rate is the size of the step.",
+    "function": "new_w2",
+    "tests": [
+      {
+        "args": [
+          2.0,
+          1.0,
+          3.0,
+          10.0,
+          0.01
+        ],
+        "expect": 3.16
+      },
+      {
+        "args": [
+          1.0,
+          1.0,
+          1.0,
+          2.0,
+          0.5
+        ],
+        "expect": 2.0
+      },
+      {
+        "args": [
+          2.0,
+          2.0,
+          1.0,
+          4.0,
+          0.1
+        ],
+        "expect": 1.0
+      }
+    ],
+    "clues": [
+      "h = w1 * x, and guess = w2 * h.",
+      "The slope is 2 * (guess - y) * h.",
+      "Go against it: w2 - rate * slope."
+    ]
+  },
+  "meaning": [
+    "The input.",
+    "The right answer we hope for.",
+    "The weight of the first neuron.",
+    "The weight of the second neuron.",
+    "Forward: the first neuron passes this on. We leave out bias and relu to keep it short.",
+    "Forward: the second neuron makes the guess.",
+    "How wrong it is. The miss, squared.",
+    "Now backwards. d_guess means: how fast the loss changes when the guess grows.",
+    "The share of w2: the blame, times what came into w2.",
+    "Pass the blame back across w2.",
+    "The share of w1: the blame at h, times what came into w1.",
+    "A small step against the slope.",
+    "The same for w1. One pass back gave us both slopes.",
+    "Go forward again with the new weights.",
+    "Less wrong! This way back is called backpropagation, and every neural network learns with it."
+  ],
+  "lesson": [
+    {
+      "title": "How wrong, and which way?",
+      "say": "Go forward and get a guess. The slope of the loss is 2 times the miss.",
+      "code": "x = 2.0\nw1 = 1.0\nw2 = 3.0\ny = 10.0\nh = w1 * x\nguess = w2 * h\nloss = (guess - y) ** 2\nd_guess = 2 * (guess - y)",
+      "ask": "The slope at the guess is -8. What would make the loss smaller?",
+      "choices": [
+        "A bigger guess",
+        "A smaller guess",
+        "Nothing"
+      ],
+      "why": "A minus slope means: up is better."
+    },
+    {
+      "title": "Blame a weight",
+      "say": "To find the slope of a weight, multiply the blame by what came into that weight.",
+      "code": "x = 2.0\nw1 = 1.0\nw2 = 3.0\ny = 10.0\nh = w1 * x\nguess = w2 * h\nd_guess = 2 * (guess - y)\nd_w2 = d_guess * h",
+      "ask": "What came into w2?",
+      "choices": [
+        "h",
+        "x",
+        "y"
+      ],
+      "why": "w2 is multiplied by h, so h decides how much w2 matters."
+    },
+    {
+      "title": "Pass the rest back",
+      "say": "To go one step further back, multiply the blame by the weight you cross.",
+      "code": "x = 2.0\nw1 = 1.0\nw2 = 3.0\ny = 10.0\nh = w1 * x\nguess = w2 * h\nd_guess = 2 * (guess - y)\nd_h = d_guess * w2\nd_w1 = d_h * x",
+      "ask": "Why do we start at the end?",
+      "choices": [
+        "Each step uses the blame after it",
+        "It's just a habit",
+        "The start has no numbers"
+      ],
+      "why": "It's the chain rule again, from the last machine to the first."
+    }
+  ]
+}

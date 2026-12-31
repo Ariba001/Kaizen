@@ -1,0 +1,164 @@
+{
+  "chapter": "PyTorch",
+  "data": "tensors",
+  "title": "The magic tape",
+  "skill": "autograd",
+  "story": "Remember the tensor's hidden talent? It writes down every sum you do. Then one command walks all the way back, and does the whole blame game for you.",
+  "swap": [
+    {
+      "find": "x = torch.tensor(2.0)",
+      "options": [
+        "x = torch.tensor(1.0)",
+        "x = torch.tensor(3.0)"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "The loss for each x is (w * x) ** 2. last_slope should return the slope for only the last x, but the slopes pile up.",
+    "function": "last_slope",
+    "tests": [
+      {
+        "args": [
+          1.0,
+          [
+            1.0,
+            2.0
+          ]
+        ],
+        "expect": 8.0
+      },
+      {
+        "args": [
+          1.0,
+          [
+            3.0
+          ]
+        ],
+        "expect": 18.0
+      },
+      {
+        "args": [
+          2.0,
+          [
+            5.0,
+            1.0,
+            1.0
+          ]
+        ],
+        "expect": 4.0
+      }
+    ],
+    "clues": [
+      "What must happen to the old slope before the next backward()?",
+      "Inside the loop, put w.grad = None before loss.backward()."
+    ]
+  },
+  "write": {
+    "task": "Let PyTorch find a slope. Make a watched weight from start, guess weight * x, and take the average squared miss from y as the loss. Return the slope of the weight.",
+    "function": "find_slope",
+    "tests": [
+      {
+        "args": [
+          0.0,
+          [
+            1.0,
+            2.0
+          ],
+          [
+            2.0,
+            4.0
+          ]
+        ],
+        "expect": -10.0
+      },
+      {
+        "args": [
+          2.0,
+          [
+            1.0,
+            2.0
+          ],
+          [
+            2.0,
+            4.0
+          ]
+        ],
+        "expect": 0.0
+      },
+      {
+        "args": [
+          1.0,
+          [
+            3.0
+          ],
+          [
+            0.0
+          ]
+        ],
+        "expect": 18.0
+      }
+    ],
+    "clues": [
+      "w = torch.tensor(start, requires_grad=True)",
+      "loss = ((w * x - y) ** 2).mean()",
+      "Call loss.backward(), and return w.grad."
+    ]
+  },
+  "meaning": [
+    "Load PyTorch, the tool most AI people build with.",
+    "The input. A tensor can hold just one number.",
+    "A weight that PyTorch should watch. It has no slope yet.",
+    "The second weight. These are the numbers from the blame game.",
+    "Forward. PyTorch secretly writes down each sum, like on a tape.",
+    "The miss, squared. 10 is the right answer.",
+    "The magic: play the tape backwards, and every weight gets its slope.",
+    "Go forward again with the same weights. The loss is the same.",
+    "Careful! The new slopes are added to the old ones, so now they're twice as big.",
+    "Wipe the slope. The _ at the end means: change it on the spot.",
+    "Wipe this one too. Now it's clean.",
+    "Forward once more.",
+    "The right slopes are back.",
+    "Moving a weight isn't part of the guess, so tell PyTorch to look away.",
+    "A small step against the slope.",
+    "And the same for w2.",
+    "Less wrong, and you wrote no slope sums at all."
+  ],
+  "lesson": [
+    {
+      "title": "Please watch this one",
+      "say": "requires_grad=True tells PyTorch to write down what happens to a weight. backward() reads it back.",
+      "code": "import torch\nw = torch.tensor(3.0, requires_grad=True)\nloss = w ** 2\nloss.backward()\nprint(w.grad)",
+      "ask": "Where do you find the slope?",
+      "choices": [
+        "w.grad",
+        "loss.grad",
+        "w.backward"
+      ],
+      "why": "Every weight keeps its own slope in .grad."
+    },
+    {
+      "title": "A whole chain at once",
+      "say": "The same network as in the blame game. One command finds both slopes.",
+      "code": "import torch\nx = torch.tensor(2.0)\nw1 = torch.tensor(1.0, requires_grad=True)\nw2 = torch.tensor(3.0, requires_grad=True)\nloss = (w2 * w1 * x - 10) ** 2\nloss.backward()",
+      "ask": "How many slopes does one backward() find?",
+      "choices": [
+        "One for every weight",
+        "Only one",
+        "One for each layer"
+      ],
+      "why": "It walks back through everything, even with a billion weights."
+    },
+    {
+      "title": "Slopes pile up",
+      "say": "PyTorch adds each new slope to the old one. Clear it first, or you'll use old news.",
+      "code": "import torch\nw = torch.tensor(3.0, requires_grad=True)\nloss = w ** 2\nloss.backward()\nloss = w ** 2\nloss.backward()\nw.grad.zero_()",
+      "ask": "The slope is 6. You run it all again without clearing. What is w.grad?",
+      "choices": [
+        "12",
+        "6",
+        "0"
+      ],
+      "why": "6 plus 6. It's the most common PyTorch mistake."
+    }
+  ]
+}

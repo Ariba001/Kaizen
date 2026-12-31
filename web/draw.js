@@ -16,7 +16,7 @@ function el(tag, attributes = {}, ...children) {
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 function sameValue(a, b) {
-  return a && b && a.ref === b.ref && a.text === b.text;
+  return a && b && a.ref === b.ref && a.text === b.text && a.grad === b.grad;
 }
 
 // One coloured box. A value that lives elsewhere is drawn as a dot with an arrow.
@@ -41,6 +41,9 @@ const inPicture = (thing) => thing?.kind === "array" || thing?.kind === "table";
 // The maths pictures don't show every cell, so there the label holds the numbers.
 function varBox(value, heap, changed, showCells) {
   const thing = heap[value.ref];
+  if (value.grad) { // a PyTorch tensor that collects its slope
+    return el("span", { class: "with-slope" }, valueBox(value, changed), el("small", {}, `.grad ${value.grad}`));
+  }
   if (!inPicture(thing)) return valueBox(value, changed);
   if (thing.kind === "table") {
     return el("span", { class: `value array${changed ? " changed" : ""}` },

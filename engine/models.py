@@ -56,7 +56,7 @@ def load_first(tree):
         wanted = [a.name for a in node.names] if isinstance(node, ast.Import) else (
             [node.module] if isinstance(node, ast.ImportFrom) and node.module else [])
         for name in wanted:
-            if name.split(".")[0] in ("sklearn", "numpy", "pandas"):
+            if name.split(".")[0] in ("sklearn", "numpy", "pandas", "torch"):
                 try:
                     importlib.import_module(name)
                 except ImportError:

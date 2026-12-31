@@ -1,0 +1,154 @@
+{
+  "chapter": "Deep learning",
+  "data": "tensors",
+  "title": "Bend it",
+  "skill": "activations",
+  "story": "Join a hundred straight sticks end on end, all in one direction, and you still have a straight stick. To draw a curve, something has to bend.",
+  "swap": [
+    {
+      "find": "line = x + 1",
+      "options": [
+        "line = x + 2",
+        "line = x - 1"
+      ]
+    },
+    {
+      "find": "relu(x - 1)",
+      "options": [
+        "relu(x - 2)"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "my_relu(x) should keep the plus numbers and turn the minus numbers into 0. It does the opposite.",
+    "function": "my_relu",
+    "tests": [
+      {
+        "args": [
+          [
+            -2.0,
+            0.0,
+            3.0
+          ]
+        ],
+        "expect": [
+          0.0,
+          0.0,
+          3.0
+        ]
+      },
+      {
+        "args": [
+          [
+            5.0,
+            -1.0
+          ]
+        ],
+        "expect": [
+          5.0,
+          0.0
+        ]
+      }
+    ],
+    "clues": [
+      "clamp(x, max=0) lets nothing get above 0.",
+      "You want nothing below 0, so use min."
+    ]
+  },
+  "write": {
+    "task": "Make a leaky relu. Plus numbers stay as they are. Minus numbers don't become 0: a tenth of them leaks through, so -5 becomes -0.5.",
+    "function": "leaky",
+    "tests": [
+      {
+        "args": [
+          [
+            -5.0,
+            0.0,
+            3.0
+          ]
+        ],
+        "expect": [
+          -0.5,
+          0.0,
+          3.0
+        ]
+      },
+      {
+        "args": [
+          [
+            -10.0,
+            -20.0
+          ]
+        ],
+        "expect": [
+          -1.0,
+          -2.0
+        ]
+      },
+      {
+        "args": [
+          [
+            4.0
+          ]
+        ],
+        "expect": [
+          4.0
+        ]
+      }
+    ],
+    "clues": [
+      "torch.relu(x) gives the plus side.",
+      "torch.relu(-x) gives the size of the minus side.",
+      "Take away 0.1 times that."
+    ]
+  },
+  "meaning": [
+    "Load PyTorch, the tool most AI people build with.",
+    "The numbers from -3 to 3, as decimals.",
+    "A straight line, like a neuron with no bend.",
+    "Feed that line into a second one. Still straight, only steeper!",
+    "relu bends it: minus becomes 0, and plus stays. This little step is called an activation.",
+    "The same bend, looking the other way.",
+    "Two bends together make a V. No straight line can do that.",
+    "This bend starts further to the right. A bias moves the corner.",
+    "Up, and then down again. More neurons give more corners."
+  ],
+  "lesson": [
+    {
+      "title": "Straight stays straight",
+      "say": "Put one straight line into another. What comes out is only a steeper line.",
+      "code": "import torch\nx = torch.arange(-3.0, 4.0)\nline = x + 1\nagain = 2 * line - 1",
+      "ask": "Ten straight layers in a row. What can they draw?",
+      "choices": [
+        "One straight line",
+        "Ten bends",
+        "Any curve"
+      ],
+      "why": "Without a bend, ten layers are no better than one."
+    },
+    {
+      "title": "ReLU makes a bend",
+      "say": "relu keeps plus numbers and turns minus numbers into 0. That's one corner.",
+      "code": "import torch\nx = torch.arange(-3.0, 4.0)\nright = torch.relu(x)",
+      "ask": "What is relu(-5)?",
+      "choices": [
+        "0",
+        "5",
+        "-5"
+      ],
+      "why": "Everything below zero becomes 0."
+    },
+    {
+      "title": "Bends make shapes",
+      "say": "Add two bent lines, and you get a new shape. With enough of them, you can draw anything.",
+      "code": "import torch\nx = torch.arange(-3.0, 4.0)\nright = torch.relu(x)\nleft = torch.relu(-x)\nvee = right + left",
+      "ask": "Why do neural networks need relu?",
+      "choices": [
+        "To draw bent shapes",
+        "To run faster",
+        "To save memory"
+      ],
+      "why": "The bends are what makes a deep network strong."
+    }
+  ]
+}

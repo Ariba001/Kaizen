@@ -92,6 +92,8 @@ def work_out(node, names):
             return pair_up(lambda a, _: round(a, digits), work_out(node.args[0], names), 0)
         if name == "np.exp":
             return pair_up(lambda a, _: math.exp(a), work_out(node.args[0], names), 0)
+        if name == "torch.relu":
+            return pair_up(lambda a, _: max(a, 0.0), work_out(node.args[0], names), 0)
         if name == "np.linalg.norm" and not node.keywords:
             return sum(x * x for x in flat(work_out(node.args[0], names))) ** 0.5
         if isinstance(node.func, ast.Attribute) and node.func.attr in ("sum", "mean") and not node.args + node.keywords:
@@ -128,6 +130,11 @@ def more_slips(node, names):
             yield a[0] * b[0]                                               # stopped after one pair
             yield sum(a) + sum(b)
             yield sum(abs(x * y) for x, y in zip(a, b))                     # lost a minus sign
+    if isinstance(node, ast.Call) and ast.unparse(node.func) == "torch.relu":
+        inside = work_out(node.args[0], names)
+        yield inside                                                        # forgot to bend
+        yield pair_up(lambda a, _: abs(a), inside, 0)                       # flipped instead of 0
+        yield pair_up(lambda a, _: min(a, 0.0), inside, 0)                  # kept the wrong side
     if isinstance(node, ast.Call) and ast.unparse(node.func) == "np.linalg.norm" and not node.keywords:
         cells = flat(work_out(node.args[0], names))
         yield sum(abs(x) for x in cells)                                    # walked round the corner

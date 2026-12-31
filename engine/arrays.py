@@ -27,6 +27,12 @@ def is_array(obj):
     return np is not None and hasattr(np, "ndarray") and isinstance(obj, np.ndarray)
 
 
+def has_cells(obj):
+    """An array, or a PyTorch tensor. Both are cut and stretched in the same way."""
+    lib = sys.modules.get("torch")
+    return is_array(obj) or lib is not None and hasattr(lib, "Tensor") and isinstance(obj, lib.Tensor)
+
+
 def is_number(obj):
     """NumPy has its own number types, such as int64."""
     np = numpy()
@@ -34,9 +40,9 @@ def is_number(obj):
 
 
 def text(value):
-    """One cell as short text. Long decimals are rounded."""
+    """One cell as short text. Long decimals are rounded, and -0.0 becomes 0.0."""
     value = value.item() if hasattr(value, "item") else value
-    return repr(round(value, 4)) if isinstance(value, float) else repr(value)
+    return repr(round(value, 4) + 0.0) if isinstance(value, float) else repr(value)
 
 
 def picture_of(array):
@@ -93,19 +99,19 @@ def touched(statement, names):
     while todo:
         node = todo.pop()
         start = chain_start(node) if not isinstance(node, (ast.stmt, ast.Name)) else None
-        if start is not None and is_array(names.get(start.id)) and names[start.id].size <= MAX_CELLS:
+        if start is not None and has_cells(names.get(start.id)) and np.prod(names[start.id].shape) <= MAX_CELLS:
             array = names[start.id]
             numbered = copy.deepcopy(node)
             chain_start(numbered).id = "__cells__"
             try:
-                cells = value_of(numbered, {**names, "__cells__": np.arange(array.size).reshape(array.shape)})
+                cells = value_of(numbered, {**names, "__cells__": np.arange(int(np.prod(array.shape))).reshape(tuple(array.shape))})
                 found.setdefault("picks", {})[start.id] = [int(c) for c in np.ravel(cells)]
             except Exception:
                 pass                      # the real line will show the error
             continue
         if isinstance(node, (ast.BinOp, ast.Compare)) and not isinstance(getattr(node, "op", None), ast.MatMult):
             sides = [node.left, node.right] if isinstance(node, ast.BinOp) else [node.left, *node.comparators]
-            named = [s.id for s in sides if isinstance(s, ast.Name) and is_array(names.get(s.id))]
+            named = [s.id for s in sides if isinstance(s, ast.Name) and has_cells(names.get(s.id))]
             if len(named) == 2:
                 try:
                     shape = np.broadcast_shapes(*[names[n].shape for n in named])
@@ -117,8 +123,8 @@ def touched(statement, names):
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ADD_UP:
             owner = node.func.value
             axis = next((k.value.value for k in node.keywords
-                         if k.arg == "axis" and isinstance(k.value, ast.Constant)), None)
-            if isinstance(owner, ast.Name) and is_array(names.get(owner.id)) and axis in (0, 1):
+                         if k.arg in ("axis", "dim") and isinstance(k.value, ast.Constant)), None)
+            if isinstance(owner, ast.Name) and has_cells(names.get(owner.id)) and axis in (0, 1):
                 found["axis"] = {"name": owner.id, "axis": axis}
         todo += list(ast.iter_child_nodes(node))
     return found

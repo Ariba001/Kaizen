@@ -15,13 +15,14 @@ import os
 import sys
 import types
 
-# Python starts this file on its own, so tell it where these four are.
+# Python starts this file on its own, so tell it where these five are.
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import arrays
 import charts
 import models
 import tables
+import tensors
 sys.path.remove(HERE)
 
 MAX_STEPS = 600      # stop recording here, so endless loops still give a result
@@ -68,6 +69,10 @@ class Snapshotter:
             return {"type": "chart", "text": charts.name_of(obj)}
         if models.is_model(obj):
             return {"type": "model", "text": models.name_of(obj)}
+        if tensors.is_tool(obj):
+            return {"type": "model", "text": tensors.name_of(obj)}
+        if tensors.is_tensor(obj) and obj.ndim == 0:
+            return tensors.picture_of(obj)
         if arrays.is_number(obj):
             kind = type(obj.item()).__name__
             return {"type": kind, "text": arrays.text(obj)}
@@ -83,6 +88,8 @@ class Snapshotter:
             heap[number] = tables.picture_of(obj)
         if arrays.is_array(obj):
             heap[number] = arrays.picture_of(obj)
+        if tensors.is_tensor(obj):
+            heap[number] = tensors.picture_of(obj)
         if number not in heap:
             entry = heap[number] = {"type": type(obj).__name__, "items": []}
             if isinstance(obj, dict):
@@ -196,8 +203,8 @@ def same(a, b):
 
 
 def check(code, function, tests, data=None):
-    """`data` says which kind of thing the tests hold: "arrays", "tables", "charts" or None."""
-    helper = {"arrays": arrays, "tables": tables}.get(data)
+    """`data` says which kind of thing the tests hold: "arrays", "tensors", "tables", "charts" or None."""
+    helper = {"arrays": arrays, "tensors": tensors, "tables": tables}.get(data)
     results = []
     sys.stdout = io.StringIO()
     try:

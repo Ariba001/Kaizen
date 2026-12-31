@@ -93,6 +93,21 @@ game never asks about those. The list is called `TOO_HARD` in `engine/questions.
 The levels from Section 2 (the tools) and Section 3 (the ideas) take turns, so you
 meet each idea before the tool that does it for you.
 
+## The PyTorch and deep learning levels
+
+A PyTorch tensor is an array that can also remember its slope, in `.grad`. The
+recorder turns every tensor into a normal array, and adds the slope. That's why the
+array pictures and most questions work for tensors too. All of this is in
+`engine/tensors.py`.
+
+`web/networks.js` draws the networks. A wire is as thick as its weight. Green
+says yes, and red says no. The orange labels are the slopes on their way back.
+
+After `backward()` the game asks about the slope. If an old slope was still there, one
+wrong answer is what you get when you forget that slopes pile up, because that's the
+most common PyTorch mistake. After a step, one wrong answer is the step in the wrong
+direction.
+
 ## The five stages
 
 1. **Learn:** Byte explains one idea at a time, and you run each one.
@@ -115,6 +130,7 @@ variables, so if you see the monster shrink, `size` really did get smaller.
 | `engine/chart_questions.py` | Asks what the next line will do to a chart |
 | `engine/slips.py` | Works out what one small mistake in a sum would give |
 | `engine/models.py` | Asks a scikit-learn model for its line |
+| `engine/tensors.py` | Describes PyTorch tensors and their slopes |
 | `engine/questions.py` | Makes questions, wrong answers and sentences |
 | `engine/shell_recorder.py` | Runs Linux commands and takes snapshots of the folders |
 | `engine/shell.py` | Questions, sentences and checks for Linux commands |
@@ -132,6 +148,7 @@ variables, so if you see the monster shrink, `size` really did get smaller.
 | `web/maths.js` | Draws the maths pictures |
 | `web/models.js` | Draws models, neighbours and the report card |
 | `web/learners.js` | Draws trees, crowds, groups, streets and pipelines |
+| `web/networks.js` | Draws neurons, networks and the slopes flowing back |
 | `web/files.js` | Draws the folder map and the files for the Linux levels |
 | `web/outline.js` | The list on the left: chapters, levels and the ideas they teach |
 | `web/app.js` | Screens, buttons and keys |
@@ -167,7 +184,9 @@ A NumPy level has `"data": "arrays"`, which turns the lists in its tests into ar
 Its small picture goes in `ARRAY_SAMPLES` in `web/arrays.js`. A pandas level has
 `"data": "tables"`. Its tests write a table as `{"column": [values]}` and a single
 column as `{"series": {"label": value}}`, and its small picture goes in
-`TABLE_SAMPLES` in `web/tables.js`. A Matplotlib level has `"data": "charts"`. Its
+`TABLE_SAMPLES` in `web/tables.js`. A PyTorch level has `"data": "tensors"`, which
+turns the lists in its tests into tensors. Write `1.0`, not `1`, because PyTorch can't
+learn with whole numbers. A Matplotlib level has `"data": "charts"`. Its
 tests list only the parts to check, one entry per chart, such as
 `[{"title": "Tea", "lines": [[[1, 2], [3, 5]]]}]`, and its small picture goes in
 `CHART_SAMPLES` in `web/charts.js`. A new chapter must

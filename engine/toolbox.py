@@ -139,6 +139,23 @@ PYTHON = {
     "float()": "turns a value into a decimal number",
     "round()": "cuts a long decimal to a few places",
     ".std()": "works out the spread",
+    "torch.tensor()": "makes a tensor: PyTorch's kind of array",
+    "torch.ones()": "makes a tensor full of ones",
+    "torch.arange()": "makes a tensor that counts up, like range",
+    "torch.relu()": "keeps plus numbers, and turns minus numbers into 0",
+    "torch.sigmoid()": "squeezes every number to between 0 and 1",
+    "torch.clamp()": "keeps every cell above min, or below max",
+    "torch.no_grad()": "tells PyTorch to stop watching for a moment",
+    "torch.nn.MSELoss()": "makes a loss: the average squared miss",
+    "torch.optim.SGD()": "an optimiser: it takes a step against the slope for every weight you give it",
+    "loss_fn()": "the loss you made: it says how wrong the guesses are",
+    ".backward()": "goes back through all the sums and finds every slope",
+    ".grad": "the slope that backward() found",
+    ".zero_()": "puts 0 in every cell",
+    ".step()": "moves every weight one step against its slope",
+    ".zero_grad()": "throws the old slopes away",
+    ".item()": "takes the one number out of a tensor",
+    ".numel()": "counts all the cells",
     "[ : ]": "takes a slice, from one position up to another",
     "@": "multiplies row by column and adds up",
     "for": "repeats once for each item",
@@ -194,7 +211,7 @@ def python_tools(code):
             found[f".{node.attr}"] = PYTHON[f".{node.attr}"]
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
             whole = ast.unparse(node.func)
-            name = f"{whole}()" if whole.startswith(("np.", "pd.", "io.", "plt.")) and "(" not in whole else f".{node.func.attr}()"
+            name = f"{whole}()" if whole.startswith(("np.", "pd.", "io.", "plt.", "torch.")) and "(" not in whole else f".{node.func.attr}()"
             found[name] = PYTHON.get(name, "is something this value can do")
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             name = node.func.id + "()"
@@ -241,6 +258,8 @@ def call(info, stage, test):
     def write(value):
         if info.get("data") == "arrays" and isinstance(value, list):
             return f"np.array({value!r})"
+        if info.get("data") == "tensors" and isinstance(value, list):
+            return f"torch.tensor({value!r})"
         if info.get("data") == "tables" and isinstance(value, dict):
             return f"pd.DataFrame({value!r})"
         return repr(value)

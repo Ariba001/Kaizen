@@ -6,7 +6,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from unittest import mock
 
-from engine import levels, questions, sandbox, shell, slips, toolbox
+from engine import hints, levels, questions, sandbox, shell, slips, toolbox
 from engine.brain import SKILLS, Brain, chance
 
 
@@ -338,6 +338,48 @@ class Models(unittest.TestCase):
     def test_minus_zero_is_zero(self):
         choices = questions.make_choices("-0.0", [("0.0", "a"), ("1.0", "b"), ("2.0", "c")], random.Random(1))
         self.assertEqual({c["text"] for c in choices}, {"0.0", "1.0", "2.0"})
+
+
+@unittest.skipUnless(sandbox.LIBS, "run ./setup_libs.sh first")
+class Tensors(unittest.TestCase):
+    CODE = ("import torch\nw = torch.tensor(3.0, requires_grad=True)\nloss = w ** 2\nloss.backward()\n"
+            "loss = w ** 2\nloss.backward()\nw.grad.zero_()\nprint('end')\n")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.recording = sandbox.record(cls.CODE)
+
+    def test_the_slope_is_recorded(self):
+        found = [s["frames"][-1]["vars"]["w"]["grad"] for s in self.recording["steps"] if "w" in s["frames"][-1]["vars"]]
+        self.assertEqual(found, ["None", "None", "6.0", "6.0", "12.0", "0.0", "0.0"])
+        told = [s["changed"] for s in questions.tell_story(self.CODE, self.recording)]
+        self.assertIn("w.grad changed from None to 6.0.", told)
+
+    def test_slopes_that_pile_up_are_asked_about(self):
+        asked = [q for q in questions.make_questions(self.CODE, self.recording, random.Random(1)) if ".grad" in q["prompt"]]
+        self.assertEqual([next(c["text"] for c in q["choices"] if c["correct"]) for q in asked], ["6.0", "12.0", "0.0"])
+        self.assertIn({"text": "6.0", "correct": False, "mistake": "adds-up"}, asked[1]["choices"])
+        for q in asked:
+            for c in q["choices"]:
+                self.assertTrue(c["correct"] or c["mistake"] in hints.MISTAKES)
+
+    def test_a_tensor_is_drawn_like_an_array(self):
+        code = "import torch\na = torch.tensor([[1, 2], [3, 4]])\nb = a[1]\nc = a.sum(dim=0)\n"
+        steps = sandbox.record(code)["steps"]
+        self.assertEqual(steps[3]["picks"], {"a": [2, 3]})
+        self.assertEqual(steps[4]["axis"], {"name": "a", "axis": 0})
+        last = steps[-1]
+        self.assertEqual(last["heap"][str(last["frames"][-1]["vars"]["c"]["ref"])]["cells"], ["4", "6"])
+
+    def test_checking(self):
+        def check(line, want):
+            code = f"import torch\ndef f(a):\n    return {line}"
+            return sandbox.check(code, "f", [{"args": [[1.0, 2.0]], "expect": want}], "tensors")["results"][0]["ok"]
+        self.assertTrue(check("a * 0.1", [0.1, 0.2]))
+        self.assertTrue(check("a.sum()", 3))
+        self.assertFalse(check("a.sum()", 4))
+        self.assertFalse(check("a.numpy()", [1.0, 2.0]))        # a NumPy array is not a tensor
+        self.assertFalse(check("a.reshape(2, 1)", [1.0, 2.0]))
 
 
 class Shell(unittest.TestCase):

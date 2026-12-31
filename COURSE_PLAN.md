@@ -4,7 +4,11 @@ Goal: go from zero to **AI engineering and software engineering**, with every
 idea shown as a moving picture of real code.
 
 Status: section 1 and the NumPy, pandas, Matplotlib and maths chapters are built.
-Machine learning and scikit-learn are built (levels 52 to 70). Everything else is planned.
+Machine learning and scikit-learn are built (levels 52 to 70).
+The first half of PyTorch and deep learning is built (levels 71 to 78). Its second
+half is next: more optimisers, `nn.Module`, dropout and normalisation, Dataset and
+DataLoader, CNNs, RNNs, embeddings, save and load, and the digits project.
+Everything else is planned.
 
 Every level keeps the same five stages: Learn, Watch, Predict, Fix, Write.
 Every chapter ends with a **project** that joins its levels together.

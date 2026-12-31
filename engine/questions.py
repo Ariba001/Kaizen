@@ -208,6 +208,16 @@ def brief(value, heap):
     return thing["type"] + (f" {first['text']}" if first and "text" in first else "")
 
 
+def slopes(step):
+    """{name: slope} for every PyTorch tensor that collects one."""
+    found = {}
+    for name, value in step["frames"][-1]["vars"].items():
+        slope = value.get("grad") or (look_up(value, step["heap"]) or {}).get("grad")
+        if slope:
+            found[name] = slope
+    return found
+
+
 def facts(step):
     """Everything worth telling: each variable, and what each object holds."""
     found, heap = {}, step["heap"]
@@ -216,6 +226,8 @@ def facts(step):
         if is_object(value, heap):
             for key, item in look_up(value, heap)["items"]:
                 found[f"{name}.{key}"] = brief(item, heap)
+    for name, slope in slopes(step).items():
+        found[f"{name}.grad"] = slope
     return found
 
 
@@ -298,6 +310,20 @@ def wrong_values(answer, before, others):
         except (ValueError, SyntaxError):
             pass
     return wrong
+
+
+def wrong_slopes(name, slope, old):
+    """Believable wrong slopes. The usual surprise: a new slope is added to the old one."""
+    number, before = as_number(slope), as_number(old.get(name))
+    text = lambda n: repr(round(float(n), 4))
+    wrong = []
+    if before is not None:
+        wrong += [(text(number - before), "adds-up")] if number else []       # 0.0 means it was wiped
+        wrong.append((text(before), "stale"))
+    elif slope != "None":
+        wrong.append(("None", "stale"))
+    wrong += [(s, "mixed-up") for n, s in old.items() if n != name and as_number(s) is not None]
+    return wrong + [(text(-number), "flipped"), (text(number / 2), "wrong-math"), (text(number + 1), "wrong-math")]
 
 
 def wrong_shapes(array, others):
@@ -434,7 +460,7 @@ def neighbours(node, step, answer):
 # Nobody can work these out in their head. Ask only if the answer is a clean 0 or 1.
 TOO_HARD = re.compile(r"train_test_split|polyfit|polyval|_test\b|round\(bias|round\(weight"
                       r"|cross_val_score|components_|explained_variance|\.std\(axis=0|transform\(|predict\(x\[|\.mean_\b"
-                      r"|line_mark =|tree_mark =|final =|best\.predict")
+                      r"|new_guess =|new_loss =|torch\.(sigmoid|softmax|tanh)|line_mark =|tree_mark =|final =|best\.predict")
 CLEAN = ("0.0", "1.0", "0", "1", "True", "False")
 
 
@@ -536,7 +562,7 @@ def make_questions(code, recording, rng=random):
                 wrong_shapes(array, shapes), 22, skill)
         # Values typed into the line, or picked at random, are not real questions.
         source = ast.unparse(node)
-        typed = re.fullmatch(r"\w+ = np\.array\([\[\]\d., \-]*(, dtype=[\w.]+)?\)", source)
+        typed = re.fullmatch(r"\w+ = (np\.array|torch\.tensor)\([\[\]\d., \-]*(, (dtype|requires_grad)=[\w.]+)*\)", source)
         if not typed and "rng" not in source and array["size"] and not too_hard(source, show_array(array)):
             add("value", i, j, f"After this line runs, what will {name} be?", show_array(array),
                 slip_arrays(node, step, array) + wrong_arrays(node, name, step, after), 26, skill)
@@ -606,8 +632,10 @@ def make_questions(code, recording, rng=random):
             continue
         old, new = variables(step), variables(after)
         changed = [n for n in new if new[n] != old.get(n)]
+        source = ast.unparse(node)
         simple = isinstance(node, ast.Assign) and not any(
-            isinstance(n, (ast.Name, ast.Call, ast.BinOp)) for n in ast.walk(node.value))
+            isinstance(n, (ast.Name, ast.Call, ast.BinOp)) for n in ast.walk(node.value)) or bool(
+            re.fullmatch(r"\w+ = torch\.tensor\(-?[\d.]+(, requires_grad=True)?\)", source))
         for name in changed[:2]:
             if simple:
                 break           # "x = 5, what is x?" is not a real question
@@ -625,18 +653,26 @@ def make_questions(code, recording, rng=random):
             if look_up(now, heap) and look_up(now, heap)["kind"] == "table":
                 ask_about_table(i, j, name, node, step, after)
                 continue
-            if too_hard(ast.unparse(node), new[name]):
+            if too_hard(source, new[name]):
                 continue
+            uphill = []
+            if name in slopes(step) and name in old:        # it took a step, so offer the other way
+                uphill = [(repr(round(2 * float(old[name]) - float(new[name]), 4)), "uphill")]
             others = [v for n, v in old.items() if n != name and "\n" not in v]
             # Other items from the lists make believable wrong answers too.
             others += [item["text"] for thing in step["heap"].values()
                        if thing["kind"] == "list" for _, item in thing["items"]
                        if item.get("type") == "str"]
             add("value", i, j, f"After this line runs, what will {name} be?",
-                new[name], neighbours(node, step, new[name]) + same_kind(
+                new[name], uphill + neighbours(node, step, new[name]) + same_kind(
                     new[name], slip_numbers(node, step)) + wrong_values(new[name], old.get(name), others), 15,
                 skill_for(code_map, step["line"], new[name]))
-        for prompt, right, wrong, hard in chart_questions.questions(step, after, ast.unparse(node)):
+        was = slopes(step)
+        for name, slope in slopes(after).items():
+            if name in was and was[name] != slope and as_number(slope) is not None:
+                add("value", i, j, f"After this line runs, what will {name}.grad be?", slope,
+                    wrong_slopes(name, slope, was), 24, skill_for(code_map, step["line"]))
+        for prompt, right, wrong, hard in chart_questions.questions(step, after, source):
             add("chart", i, j, prompt, right, wrong, hard, skill_for(code_map, step["line"]))
         printed = after["output"][len(step["output"]):]
         if printed.strip() and "print" in code_map.calls(node):

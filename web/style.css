@@ -110,6 +110,7 @@ button.main:hover:not(:disabled) { background: #1a36ab; }
   background: var(--other); color: var(--ink); font: 700 1.05rem/1.6 var(--mono); overflow-wrap: anywhere; }
 .value.int, .value.float { background: var(--number); }
 .value.str { background: var(--text); }
+.with-slope { display: flex; align-items: center; gap: 10px; }
 .value.array { background: #ffd9b8; font-size: .95rem; }
 .value.bool { background: var(--truth); }
 .value.ref { min-width: 20px; min-height: 20px; width: 20px; height: 20px; padding: 0; border-radius: 50%; background: var(--action); }

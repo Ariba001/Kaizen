@@ -71,6 +71,14 @@ SKILLS = {
     "clusters": ["nearest neighbours"],
     "squeezing columns": ["dot product", "spread"],
     "a full project": ["pipelines", "cross-validation"],
+    "one neuron": ["dot product", "yes or no models"],
+    "tensors": ["reshaping", "axes"],
+    "activations": ["one neuron"],
+    "layers": ["activations", "matrices"],
+    "backpropagation": ["chain rule", "one neuron"],
+    "autograd": ["backpropagation", "tensors"],
+    "optimisers": ["autograd", "gradient descent"],
+    "training loop": ["optimisers"],
     "folders": [],
     "new files": ["folders"],
     "copy and move": ["new files"],
@@ -90,7 +98,8 @@ STRUCTURES = {"stacks", "queues", "linked lists", "trees", "graphs", "arrays", "
               "fitting a line", "gradient descent", "fit and predict", "fair testing", "yes or no models",
               "nearest neighbours", "overfitting", "judging models", "decision trees", "forests", "scaling",
               "categories", "pipelines", "cross-validation", "naive Bayes", "support vectors", "clusters",
-              "squeezing columns", "a full project"}
+              "squeezing columns", "a full project", "one neuron", "tensors", "activations", "layers",
+              "backpropagation", "autograd", "optimisers", "training loop"}
 START_SCORE = 25
 STEP = 10                # the most points one answer can move a score
 TARGET = 0.7             # aim for questions you'd get right 7 times out of 10
