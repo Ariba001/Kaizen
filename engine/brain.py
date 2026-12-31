@@ -52,6 +52,14 @@ SKILLS = {
     "chain rule": ["slopes"],
     "chances": ["variables"],
     "spread": ["masks", "array maths"],
+    "fitting a line": ["array maths", "spread"],
+    "gradient descent": ["fitting a line", "slopes"],
+    "fit and predict": ["fitting a line"],
+    "fair testing": ["fit and predict"],
+    "yes or no models": ["fitting a line", "chances"],
+    "nearest neighbours": ["vectors", "masks"],
+    "overfitting": ["fair testing"],
+    "judging models": ["yes or no models"],
     "folders": [],
     "new files": ["folders"],
     "copy and move": ["new files"],
@@ -67,7 +75,9 @@ STRUCTURES = {"stacks", "queues", "linked lists", "trees", "graphs", "arrays", "
               "tables", "picking rows", "filtering tables", "new columns", "missing data",
               "grouping", "joining tables", "cleaning data", "line charts", "chart labels",
               "kinds of chart", "honest charts", "many charts", "vectors", "dot product",
-              "matrices", "slopes", "chain rule", "chances", "spread"}
+              "matrices", "slopes", "chain rule", "chances", "spread",
+              "fitting a line", "gradient descent", "fit and predict", "fair testing", "yes or no models",
+              "nearest neighbours", "overfitting", "judging models"}
 START_SCORE = 25
 STEP = 10                # the most points one answer can move a score
 TARGET = 0.7             # aim for questions you'd get right 7 times out of 10

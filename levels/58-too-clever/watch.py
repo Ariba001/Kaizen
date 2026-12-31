@@ -1,0 +1,13 @@
+import numpy as np
+x = np.array([1, 2, 3, 4, 5, 6])
+y = np.array([2, 5, 5, 9, 9, 13])
+new_x = np.array([1.5, 5.5])
+new_y = np.array([3, 11])
+simple = np.polyfit(x, y, 1)
+wild = np.polyfit(x, y, 5)
+wild_miss = round(np.abs(np.polyval(wild, x) - y).mean(), 2)
+simple_miss = round(np.abs(np.polyval(simple, x) - y).mean(), 2)
+wild_new = round(np.abs(np.polyval(wild, new_x) - new_y).mean(), 2)
+simple_new = round(np.abs(np.polyval(simple, new_x) - new_y).mean(), 2)
+print(simple_new < wild_new)
+print(wild_miss < simple_miss)

@@ -51,11 +51,12 @@ class Levels(unittest.TestCase):
             for line, meaning in zip(code, lv["meaning"]):
                 self.assertEqual(bool(line.strip()), bool(meaning), (lv["id"], line))
             self.assertTrue(lv["fix"]["clues"] and lv["write"]["clues"])
-            for card in lv["lesson"]:
-                rec = run_level(lv, card["code"], card.get("files", lv.get("files")))
-                self.assertIsNone(rec["error"], (lv["id"], card["title"]))
-                self.assertFalse(rec["stopped"])
-                self.assertGreaterEqual(len(set(card["choices"])), 2)
+        jobs = [(lv, card) for lv in levels.all_levels() for card in lv["lesson"]]
+        recordings = at_once(lambda job: run_level(job[0], job[1]["code"], job[1].get("files", job[0].get("files"))), jobs)
+        for (lv, card), rec in zip(jobs, recordings):
+            self.assertIsNone(rec["error"], (lv["id"], card["title"]))
+            self.assertFalse(rec["stopped"])
+            self.assertGreaterEqual(len(set(card["choices"])), 2)
 
     def test_every_part_lists_its_tools(self):
         for lv in levels.all_levels():
@@ -294,6 +295,41 @@ class Slips(unittest.TestCase):
         names = {"a": 7.0, "b": 2.0}
         for sum_ in ("a + b * 3", "-(a - b) / 4", "round(a / 3, 2)", "a // b ** 2"):
             self.assertAlmostEqual(slips.work_out(ast.parse(sum_, mode="eval").body, names), eval(sum_, dict(names)))
+
+
+class Models(unittest.TestCase):
+    CODE = ("import numpy as np\nfrom sklearn.linear_model import LinearRegression\n"
+            "x = np.array([[1], [2], [3]])\ny = np.array([3, 5, 7])\n"
+            "model = LinearRegression()\nmodel.fit(x, y)\nprint(model.score(x, y) > 0.5)\n")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.recording = sandbox.record(cls.CODE)
+        cls.steps = cls.recording["steps"]
+
+    def test_a_model_is_told_simply(self):
+        told = [s["frames"][-1]["vars"]["model"]["text"] for s in self.steps if "model" in s["frames"][-1]["vars"]]
+        self.assertEqual(told[0], "LinearRegression, not trained yet")
+        self.assertEqual(told[-1], "a trained LinearRegression")
+
+    def test_only_a_trained_model_has_a_line(self):
+        lines = [s["models"][0]["points"] for s in self.steps if s.get("models")]
+        self.assertEqual(len(lines), 2)
+        for x, y in lines[0]:
+            self.assertAlmostEqual(y, 2 * x + 1, places=2)
+
+    def test_true_offers_false(self):
+        asked = questions.make_questions(self.CODE, self.recording)[-1]
+        self.assertEqual({c["text"] for c in asked["choices"]}, {"True", "False"})
+
+    def test_sums_nobody_can_do_are_not_asked(self):
+        self.assertTrue(questions.too_hard("slope_w = 2 * miss.mean()", "-22.6667"))
+        self.assertFalse(questions.too_hard("slope_w = 2 * miss.mean()", "-10.0"))
+        self.assertTrue(questions.too_hard("fresh = tree.score(x_test, y_test)", "0.21"))
+
+    def test_minus_zero_is_zero(self):
+        choices = questions.make_choices("-0.0", [("0.0", "a"), ("1.0", "b"), ("2.0", "c")], random.Random(1))
+        self.assertEqual({c["text"] for c in choices}, {"0.0", "1.0", "2.0"})
 
 
 class Shell(unittest.TestCase):

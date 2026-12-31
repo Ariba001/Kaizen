@@ -6,6 +6,7 @@ and lists of numbers, so it never runs the player's code.
 """
 import ast
 import copy
+import math
 
 SWAPS = {ast.Add: [ast.Sub, ast.Mult], ast.Sub: [ast.Add], ast.Mult: [ast.Add, ast.Div],
          ast.Div: [ast.Mult], ast.Pow: [ast.Mult]}
@@ -89,7 +90,9 @@ def work_out(node, names):
         if name == "round" and node.args:
             digits = int(work_out(node.args[1], names)) if len(node.args) > 1 else 0
             return pair_up(lambda a, _: round(a, digits), work_out(node.args[0], names), 0)
-        if name == "np.linalg.norm":
+        if name == "np.exp":
+            return pair_up(lambda a, _: math.exp(a), work_out(node.args[0], names), 0)
+        if name == "np.linalg.norm" and not node.keywords:
             return sum(x * x for x in flat(work_out(node.args[0], names))) ** 0.5
         if isinstance(node.func, ast.Attribute) and node.func.attr in ("sum", "mean") and not node.args + node.keywords:
             cells = flat(work_out(node.func.value, names))
@@ -125,7 +128,7 @@ def more_slips(node, names):
             yield a[0] * b[0]                                               # stopped after one pair
             yield sum(a) + sum(b)
             yield sum(abs(x * y) for x, y in zip(a, b))                     # lost a minus sign
-    if isinstance(node, ast.Call) and ast.unparse(node.func) == "np.linalg.norm":
+    if isinstance(node, ast.Call) and ast.unparse(node.func) == "np.linalg.norm" and not node.keywords:
         cells = flat(work_out(node.args[0], names))
         yield sum(abs(x) for x in cells)                                    # walked round the corner
         yield sum(x * x for x in cells)                                     # forgot the square root

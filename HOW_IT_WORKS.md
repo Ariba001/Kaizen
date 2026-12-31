@@ -80,6 +80,19 @@ The wrong answers come from `engine/slips.py`. It works out what you would get
 with one small mistake, such as minus instead of plus. It has its own tiny
 calculator, so it never runs your code outside the box.
 
+## The machine learning levels
+
+Models you make by hand, such as `weight * size + bias`, are drawn from their
+numbers. A scikit-learn model is asked what it would say at 121 places, and the
+answers become its line. That happens in `engine/models.py`, and `web/models.js`
+draws all of it.
+
+Some results can't be worked out in your head, such as a score on test data. The
+game never asks about those. The list is called `TOO_HARD` in `engine/questions.py`.
+
+The levels from Section 2 (the tools) and Section 3 (the ideas) take turns, so you
+meet each idea before the tool that does it for you.
+
 ## The five stages
 
 1. **Learn:** Byte explains one idea at a time, and you run each one.
@@ -101,6 +114,7 @@ variables, so if you see the monster shrink, `size` really did get smaller.
 | `engine/charts.py` | Takes a picture of a chart and reads facts from it |
 | `engine/chart_questions.py` | Asks what the next line will do to a chart |
 | `engine/slips.py` | Works out what one small mistake in a sum would give |
+| `engine/models.py` | Asks a scikit-learn model for its line |
 | `engine/questions.py` | Makes questions, wrong answers and sentences |
 | `engine/shell_recorder.py` | Runs Linux commands and takes snapshots of the folders |
 | `engine/shell.py` | Questions, sentences and checks for Linux commands |
@@ -116,6 +130,7 @@ variables, so if you see the monster shrink, `size` really did get smaller.
 | `web/tables.js` | Draws pandas tables |
 | `web/charts.js` | Shows the chart that Matplotlib drew |
 | `web/maths.js` | Draws the maths pictures |
+| `web/models.js` | Draws models, neighbours and the report card |
 | `web/files.js` | Draws the folder map and the files for the Linux levels |
 | `web/outline.js` | The list on the left: chapters, levels and the ideas they teach |
 | `web/app.js` | Screens, buttons and keys |

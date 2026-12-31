@@ -71,6 +71,9 @@ SHELL = {
 
 # What NumPy says, and what it means.
 ARRAYS = {
+    "Expected 2D array": "scikit-learn wants a table: one row for each example. .reshape(-1, 1) turns a list of numbers into one column.",
+    "is not fitted yet": "This model hasn't learned anything yet. Call .fit(...) first, and then .predict(...).",
+    "inconsistent numbers of samples": "There must be one answer for each row. Check that both have the same length.",
     "could not be broadcast": "These shapes don't fit together. Line them up from the right: each pair must be equal, or one of them must be 1.",
     "cannot reshape": "The new shape needs a different number of cells. Rows times columns must stay the same.",
     "matmul": "For @, the columns on the left must match the rows on the right.",

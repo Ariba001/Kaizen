@@ -1,0 +1,188 @@
+{
+  "chapter": "Machine learning",
+  "data": "arrays",
+  "title": "The fruit neighbours",
+  "skill": "nearest neighbours",
+  "story": "A strange fruit rolls in. Is it a plum or a lemon? Look at the three fruits most like it, and let them vote.",
+  "swap": [
+    {
+      "find": "[6, 7]",
+      "options": [
+        "[2, 2]",
+        "[5, 4]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "These should be the kinds of the three nearest fruits, but it picks the three furthest away.",
+    "function": "vote",
+    "tests": [
+      {
+        "args": [
+          [
+            5,
+            1,
+            3,
+            2,
+            9
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        ],
+        "expect": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            7,
+            8,
+            9,
+            5
+          ]
+        ],
+        "expect": [
+          7,
+          8,
+          9
+        ]
+      }
+    ],
+    "clues": [
+      "argsort puts the smallest distance first.",
+      "[-3:] takes the last three. Take the first three instead."
+    ]
+  },
+  "write": {
+    "task": "Return the row number of the point that is closest to new.",
+    "function": "nearest",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              9,
+              9
+            ]
+          ],
+          [
+            6,
+            6
+          ]
+        ],
+        "expect": 1
+      },
+      {
+        "args": [
+          [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "expect": 1
+      },
+      {
+        "args": [
+          [
+            [
+              2,
+              2
+            ]
+          ],
+          [
+            8,
+            8
+          ]
+        ],
+        "expect": 0
+      }
+    ],
+    "clues": [
+      "points - new gives all the arrows at once.",
+      "Square, then .sum(axis=1), gives one number for each row.",
+      ".argmin() says where the smallest one is."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "Six fruits. Each row is one fruit, with its size and how sour it is.",
+    "What they are: 0 is a plum, and 1 is a lemon.",
+    "The strange fruit. It's a dot on the same map.",
+    "The arrow from the new fruit to each of the others. Broadcasting does all six at once.",
+    "How long each arrow is. Fruits that are alike are close together.",
+    "The positions of the fruits, with the closest first.",
+    "Keep only the three nearest. This number is called k.",
+    "What are those three?",
+    "If most of them are lemons, it's a lemon. There was no training at all. It just remembers and compares."
+  ],
+  "lesson": [
+    {
+      "title": "Alike means close",
+      "say": "Give each fruit two numbers, and it becomes a dot. The same kinds end up near each other.",
+      "code": "import numpy as np\nfruits = np.array([[1, 2], [2, 1], [2, 3], [6, 5], [7, 7], [8, 6]])\nkinds = np.array([0, 0, 0, 1, 1, 1])\n",
+      "ask": "Two dots are far apart. What does that mean?",
+      "choices": [
+        "They are very different",
+        "They are the same",
+        "One is wrong"
+      ],
+      "why": "Distance on the map means difference in real life."
+    },
+    {
+      "title": "Measure to everyone",
+      "say": "Work out the distance from the new fruit to all the others.",
+      "code": "import numpy as np\nfruits = np.array([[1, 2], [2, 1], [2, 3], [6, 5], [7, 7], [8, 6]])\nkinds = np.array([0, 0, 0, 1, 1, 1])\nnew = np.array([3, 3])\ndistance = np.sqrt(((fruits - new) ** 2).sum(axis=1)).round(1)",
+      "ask": "Which fruit matters most?",
+      "choices": [
+        "The one with the smallest distance",
+        "The biggest fruit",
+        "The first in the list"
+      ],
+      "why": "Close means alike."
+    },
+    {
+      "title": "Let them vote",
+      "say": "Take the three nearest and go with the most common kind.",
+      "code": "import numpy as np\nfruits = np.array([[1, 2], [2, 1], [2, 3], [6, 5], [7, 7], [8, 6]])\nkinds = np.array([0, 0, 0, 1, 1, 1])\nnew = np.array([3, 3])\ndistance = np.sqrt(((fruits - new) ** 2).sum(axis=1)).round(1)\nnear = distance.argsort()[:3]\nvotes = kinds[near]\nanswer = votes.mean() > 0.5",
+      "ask": "Why use 3 and not 2?",
+      "choices": [
+        "2 can end in a draw",
+        "3 is faster",
+        "2 is too many"
+      ],
+      "why": "With two kinds and an odd number of votes, there's always a winner."
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "chapter": "Machine learning",
+  "data": "arrays",
+  "title": "Too clever",
+  "skill": "overfitting",
+  "story": "One model draws a plain line. The other bends through every single dot. The bendy one looks brilliant, until new dots arrive.",
+  "swap": [
+    {
+      "find": "[2, 5, 5, 9, 9, 13]",
+      "options": [
+        "[3, 4, 8, 7, 11, 12]",
+        "[1, 5, 4, 8, 12, 11]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "Four dots, and the model bends through all of them. Make it a plain line, so it returns only 2 numbers.",
+    "function": "fit_line",
+    "tests": [
+      {
+        "args": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            3,
+            5,
+            7
+          ]
+        ],
+        "expect": [
+          2,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            2,
+            1,
+            3
+          ]
+        ],
+        "expect": [
+          0.8,
+          0.3
+        ]
+      }
+    ],
+    "clues": [
+      "The last number in polyfit says how bendy it may be.",
+      "A straight line is 1."
+    ]
+  },
+  "write": {
+    "task": "Return True if the model is overfitting: its miss on new data is more than twice as big as its miss on the training data.",
+    "function": "is_overfitting",
+    "tests": [
+      {
+        "args": [
+          0.1,
+          2.5
+        ],
+        "expect": true
+      },
+      {
+        "args": [
+          0.8,
+          0.9
+        ],
+        "expect": false
+      },
+      {
+        "args": [
+          1,
+          2
+        ],
+        "expect": false
+      },
+      {
+        "args": [
+          0,
+          0.3
+        ],
+        "expect": true
+      }
+    ],
+    "clues": [
+      "Compare new_miss with 2 * train_miss.",
+      "A comparison already gives True or False, so you can return it."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "Six dots to learn from.",
+    "They go up by about 2 each time, with some luck mixed in. That luck is called noise.",
+    "Two more dots, kept for the test.",
+    "The models don't get to see these.",
+    "The best straight line. It has 2 numbers: a weight and a bias.",
+    "This curve has 6 numbers, one for each dot. So it can touch all of them.",
+    "How far off is the curve on the dots it knows? Not at all!",
+    "The line misses a little. So far, it looks like the worse one.",
+    "Now the new dots. The curve learned the luck too, and luck never comes back the same way.",
+    "The line learned the rule, so new dots don't surprise it.",
+    "Does the plain line win? Learning the noise is called overfitting, and it's the most common mistake in machine learning.",
+    "And who looked better at the start? That's why you always need a test."
+  ],
+  "lesson": [
+    {
+      "title": "A plain line",
+      "say": "It misses most dots by a little, but it shows where they are going.",
+      "code": "import numpy as np\nx = np.array([1, 2, 3, 4, 5, 6])\ny = np.array([2, 5, 5, 9, 9, 13])\nsimple = np.polyfit(x, y, 1)",
+      "ask": "Why do the dots jump around the line?",
+      "choices": [
+        "Luck, called noise",
+        "The line is broken",
+        "There are too few dots"
+      ],
+      "why": "Real measurements always have small surprises in them."
+    },
+    {
+      "title": "A wild curve",
+      "say": "Give it enough numbers, and it bends through every dot. Look at the big swings between them.",
+      "code": "import numpy as np\nx = np.array([1, 2, 3, 4, 5, 6])\ny = np.array([2, 5, 5, 9, 9, 13])\nsimple = np.polyfit(x, y, 1)\nwild = np.polyfit(x, y, 5)",
+      "ask": "Where does the curve go wrong?",
+      "choices": [
+        "Between the dots",
+        "On the dots",
+        "Nowhere"
+      ],
+      "why": "It only cares about the dots it knows."
+    },
+    {
+      "title": "Bring new dots",
+      "say": "The new dots land close to the line, and far from the curve.",
+      "code": "import numpy as np\nx = np.array([1, 2, 3, 4, 5, 6])\ny = np.array([2, 5, 5, 9, 9, 13])\nsimple = np.polyfit(x, y, 1)\nwild = np.polyfit(x, y, 5)\nnew_x = np.array([1.5, 5.5])\nnew_y = np.array([3, 11])",
+      "ask": "How do you stop overfitting?",
+      "choices": [
+        "A simpler model, or more data",
+        "A bendier model",
+        "Fewer dots"
+      ],
+      "why": "Both make it harder to learn the luck by heart."
+    }
+  ]
+}

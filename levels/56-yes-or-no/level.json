@@ -1,0 +1,146 @@
+{
+  "chapter": "Machine learning",
+  "data": "arrays",
+  "title": "Yes or no?",
+  "skill": "yes or no models",
+  "story": "Will this student pass the exam? The answer isn't a number. It's yes or no. Bend the line into an S, and it gives you a chance.",
+  "swap": [
+    {
+      "find": "bias = -5",
+      "options": [
+        "bias = -7",
+        "bias = -3"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "Everybody passes, even with a tiny chance. Only a chance above one half should mean yes.",
+    "function": "will_pass",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          2,
+          -5
+        ],
+        "expect": [
+          false,
+          false,
+          true
+        ]
+      },
+      {
+        "args": [
+          [
+            0,
+            10
+          ],
+          1,
+          -4
+        ],
+        "expect": [
+          false,
+          true
+        ]
+      }
+    ],
+    "clues": [
+      "What number should the chance be compared with?",
+      "A chance is never below 0, so > 0 is always true."
+    ]
+  },
+  "write": {
+    "task": "Write the sigmoid yourself. It squeezes any score between 0 and 1.",
+    "function": "sigmoid",
+    "tests": [
+      {
+        "args": [
+          0
+        ],
+        "expect": 0.5
+      },
+      {
+        "args": [
+          [
+            -2,
+            0,
+            2
+          ]
+        ],
+        "expect": [
+          0.11920292,
+          0.5,
+          0.88079708
+        ]
+      },
+      {
+        "args": [
+          [
+            100
+          ]
+        ],
+        "expect": [
+          1
+        ]
+      }
+    ],
+    "clues": [
+      "np.exp(-score) is the first piece.",
+      "The whole thing is 1 / (1 + ...)."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "How long each student studied.",
+    "What happened. 1 means yes, and 0 means no.",
+    "Each hour of study helps.",
+    "Without studying, you start far below zero.",
+    "The line you know. But a score can be anything, even far below 0, so it isn't a chance.",
+    "This squeezes every score between 0 and 1. It's called the sigmoid, and it makes the S shape.",
+    "Turn the chance into a decision: above one half means yes.",
+    "Compare with what really happened. True counts as 1, so the average is the part it got right.",
+    "A new student studied two and a half hours.",
+    "A score of 0 gives exactly one half: the model has no idea. This whole model is called logistic regression."
+  ],
+  "lesson": [
+    {
+      "title": "A line is not a chance",
+      "say": "A line goes below 0 and above 1. A chance can't.",
+      "code": "import numpy as np\nhours = np.array([1, 2, 3, 4, 5])\npassed = np.array([0, 0, 1, 1, 1])\nweight = 2\nbias = -5\nscore = weight * hours + bias",
+      "ask": "Can a chance be 3?",
+      "choices": [
+        "No, 1 is the most",
+        "Yes, if you're sure",
+        "Only for exams"
+      ],
+      "why": "1 means it always happens. Nothing can be more certain."
+    },
+    {
+      "title": "Squeeze it",
+      "say": "The sigmoid turns big scores into almost 1, and very low scores into almost 0.",
+      "code": "import numpy as np\nhours = np.array([1, 2, 3, 4, 5])\npassed = np.array([0, 0, 1, 1, 1])\nweight = 2\nbias = -5\nscore = weight * hours + bias\nchance = 1 / (1 + np.exp(-score))",
+      "ask": "The score is exactly 0. What is the chance?",
+      "choices": [
+        "0.5",
+        "0",
+        "1"
+      ],
+      "why": "Zero is right in the middle, so it could go either way."
+    },
+    {
+      "title": "Then decide",
+      "say": "Pick a border. Everything above it is a yes.",
+      "code": "import numpy as np\nhours = np.array([1, 2, 3, 4, 5])\npassed = np.array([0, 0, 1, 1, 1])\nweight = 2\nbias = -5\nchance = 1 / (1 + np.exp(-(weight * hours + bias)))\nguess = chance > 0.5",
+      "ask": "A test looks for a dangerous illness. Which border is safer?",
+      "choices": [
+        "0.1, so you miss fewer sick people",
+        "0.9, so you are really sure"
+      ],
+      "why": "Missing a sick person is worse than checking a healthy one."
+    }
+  ]
+}

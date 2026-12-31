@@ -428,6 +428,23 @@ def neighbours(node, step, answer):
             if quoted == (as_number(text) is None)]
 
 
+# Nobody can work these out in their head. Ask only if the answer is a clean 0 or 1.
+TOO_HARD = re.compile(r"train_test_split|polyfit|polyval|_test\b|round\(bias|round\(weight")
+CLEAN = ("0.0", "1.0", "0", "1", "True", "False")
+
+
+def too_hard(source, answer):
+    """Is this more than a person can work out in their head?"""
+    if re.match(r"slope_[wb] =", source):       # -10.0 is fine, but -22.6667 is not
+        return len(answer.partition(".")[2]) > 1
+    return bool(TOO_HARD.search(source)) and answer not in CLEAN
+
+
+def plain_zero(text):
+    """Python has a -0.0, but it's the same number as 0.0."""
+    return re.sub(r"-0\.0(?!\d)", "0.0", text)
+
+
 def slip_numbers(node, step):
     """One number came out of a sum, so offer the results of small mistakes."""
     whole = lambda v: isinstance(v, float) and v == int(v)
@@ -457,8 +474,10 @@ def make_choices(answer, wrong, rng):
     """Mix the answer with up to three different wrong ones."""
     if "..." in answer:          # shortened on screen, so not fair to ask
         return None
+    answer = plain_zero(answer)
     seen, choices = {answer}, [{"text": answer, "correct": True, "mistake": None}]
     for text, mistake in wrong:
+        text = plain_zero(text)
         if text not in seen and "..." not in text and len(choices) < 4:
             seen.add(text)
             choices.append({"text": text, "correct": False, "mistake": mistake})
@@ -511,7 +530,7 @@ def make_questions(code, recording, rng=random):
         # Values typed into the line, or picked at random, are not real questions.
         source = ast.unparse(node)
         typed = re.fullmatch(r"\w+ = np\.array\([\[\]\d., \-]*(, dtype=[\w.]+)?\)", source)
-        if not typed and "rng" not in source and array["size"]:
+        if not typed and "rng" not in source and array["size"] and not TOO_HARD.search(source):
             add("value", i, j, f"After this line runs, what will {name} be?", show_array(array),
                 slip_arrays(node, step, array) + wrong_arrays(node, name, step, after), 26, skill)
 
@@ -586,7 +605,7 @@ def make_questions(code, recording, rng=random):
             if simple:
                 break           # "x = 5, what is x?" is not a real question
             now, heap = after["frames"][-1]["vars"][name], after["heap"]
-            if now.get("type") == "chart":
+            if now.get("type") in ("chart", "model"):
                 continue        # the questions below ask about the chart itself
             if is_object(now, heap):
                 ask_about_object(i, j, name, now, step, after)
@@ -598,6 +617,8 @@ def make_questions(code, recording, rng=random):
                 continue
             if look_up(now, heap) and look_up(now, heap)["kind"] == "table":
                 ask_about_table(i, j, name, node, step, after)
+                continue
+            if too_hard(ast.unparse(node), new[name]):
                 continue
             others = [v for n, v in old.items() if n != name and "\n" not in v]
             # Other items from the lists make believable wrong answers too.
@@ -631,6 +652,8 @@ def make_questions(code, recording, rng=random):
             if "\n" not in answer:
                 wrong = [w for w in wrong if "\n" not in w[0]]
             wrong = [(text, why) for text, why in wrong if "random" not in text]
+            if answer in ("True", "False"):
+                wrong = [("False" if answer == "True" else "True", "flipped")]
             add("output", i, j, "What will this line print?", answer, wrong, 18,
                 skill_for(code_map, step["line"]))
     return found

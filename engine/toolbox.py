@@ -37,6 +37,7 @@ PYTHON = {
     ".argmax()": "says where the biggest cell is",
     ".all()": "is True if every cell is True",
     ".copy()": "makes a separate copy, so the first one stays safe",
+    ".round()": "cuts every number to a few decimal places",
     ".reshape()": "puts the same cells into new rows and columns. -1 means 'work it out'",
     ".ravel()": "flattens everything into one row",
     ".astype()": "changes the kind of number inside",
@@ -91,6 +92,24 @@ PYTHON = {
     ".suptitle()": "gives the whole figure a title",
     "np.linalg.norm()": "measures how long an arrow is",
     "np.abs()": "takes away the minus signs",
+    "np.exp()": "e to the power of each number. It grows very fast",
+    "np.sqrt()": "takes the square root of every cell",
+    "np.polyfit()": "finds the best curve through some dots. The last number says how bendy it may be",
+    "np.polyval()": "reads the height of that curve at some places",
+    ".argsort()": "gives the positions from smallest to biggest",
+    ".fit()": "lets the model learn from examples",
+    ".predict()": "asks the model for its guesses",
+    ".score()": "marks the model. 1.0 is perfect",
+    ".coef_": "the weights the model has learned",
+    ".intercept_": "the bias the model has learned",
+    "LinearRegression()": "a model that draws the best straight line",
+    "DecisionTreeRegressor()": "a model that asks yes-or-no questions, and can learn everything by heart",
+    "train_test_split()": "mixes the rows and keeps some of them for the test",
+    "accuracy_score()": "how many guesses were right, as a part of all",
+    "precision_score()": "when it says yes, how often is that true?",
+    "recall_score()": "how many of the real ones did it find?",
+    "confusion_matrix()": "counts the guesses in a table: real answers down the side, guesses along the top",
+    "float()": "turns a value into a decimal number",
     "round()": "cuts a long decimal to a few places",
     ".std()": "works out the spread",
     "[ : ]": "takes a slice, from one position up to another",
@@ -148,7 +167,7 @@ def python_tools(code):
             found[f".{node.attr}"] = PYTHON[f".{node.attr}"]
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
             whole = ast.unparse(node.func)
-            name = f"{whole}()" if whole.startswith(("np.", "pd.", "io.", "plt.")) else f".{node.func.attr}()"
+            name = f"{whole}()" if whole.startswith(("np.", "pd.", "io.", "plt.")) and "(" not in whole else f".{node.func.attr}()"
             found[name] = PYTHON.get(name, "is something this value can do")
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             name = node.func.id + "()"

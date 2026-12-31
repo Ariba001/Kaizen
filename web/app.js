@@ -299,6 +299,10 @@ async function homeScreen() {
   const isNew = home.levels.every((lv) => !lv.done.length);
   const next = home.levels.find((lv) => lv.id === home.next.level);
   const sectionOf = (chapter) => home.levels.find((lv) => lv.chapter === chapter)?.section;
+  // Two sections can take turns in the level order, so keep each section's chapters together.
+  const sections = [...new Set(home.levels.map((lv) => lv.section))];
+  const chapters = [...new Set(home.levels.map((lv) => lv.chapter))]
+    .sort((a, b) => sections.indexOf(sectionOf(a)) - sections.indexOf(sectionOf(b)));
   app.replaceChildren(el("div", { class: "stack" },
     el("section", { class: "next" },
       el("div", {},
@@ -308,7 +312,7 @@ async function homeScreen() {
         location.hash = `#/level/${next.id}/${home.next.stage}`;
       } }, "Play")),
     el("div", { class: isNew ? "" : "home" },
-      el("div", { class: "stack" }, ...[...new Set(home.levels.map((lv) => lv.chapter))].map((chapter, n, all) => el("section", { class: "chapter" },
+      el("div", { class: "stack" }, ...chapters.map((chapter, n, all) => el("section", { class: "chapter" },
         sectionOf(chapter) !== sectionOf(all[n - 1]) ? el("p", { class: "section" }, sectionOf(chapter)) : null,
         el("h2", {}, chapter), el("ol", { class: "levels" }, ...home.levels.map((lv, i) => lv.chapter !== chapter ? null :
         el("li", {}, el("a", { href: `#/level/${lv.id}/learn` },

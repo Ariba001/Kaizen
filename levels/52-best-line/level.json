@@ -1,0 +1,165 @@
+{
+  "chapter": "Machine learning",
+  "data": "arrays",
+  "title": "The best line",
+  "skill": "fitting a line",
+  "story": "You know what four houses cost. How much should the next one cost? Draw a line through the dots, and measure how wrong it is.",
+  "swap": [
+    {
+      "find": "[3, 5, 6, 10]",
+      "options": [
+        "[4, 5, 8, 9]",
+        "[2, 6, 7, 9]"
+      ]
+    },
+    {
+      "find": "bias = 2",
+      "options": [
+        "bias = 3",
+        "bias = 0"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "line_guess should follow the line: weight times size, plus bias. Something is mixed up.",
+    "function": "line_guess",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          3,
+          1
+        ],
+        "expect": [
+          4,
+          7
+        ]
+      },
+      {
+        "args": [
+          [
+            0,
+            5
+          ],
+          2,
+          4
+        ],
+        "expect": [
+          4,
+          14
+        ]
+      }
+    ],
+    "clues": [
+      "The weight goes with the size.",
+      "The bias is only added at the end."
+    ]
+  },
+  "write": {
+    "task": "Return the loss: the average of the squared misses.",
+    "function": "find_loss",
+    "tests": [
+      {
+        "args": [
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            6
+          ]
+        ],
+        "expect": 2
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expect": 0
+      },
+      {
+        "args": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            -3
+          ]
+        ],
+        "expect": 9
+      }
+    ],
+    "clues": [
+      "First work out guess - price.",
+      "Square it with ** 2.",
+      "Then take the .mean()."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "How many rooms each house has. This is what we know, often called x.",
+    "What each house cost. This is what we want to guess, often called y.",
+    "How much one more room adds to the price. It makes the line steeper.",
+    "The price before you count any rooms. It moves the whole line up or down.",
+    "This is the whole model! One guess for every house.",
+    "How wrong each guess is. Look at the red sticks.",
+    "One number for how bad the line is. Squaring makes big mistakes count much more.",
+    "Try a steeper line.",
+    "And begin a little lower.",
+    "New line, new guesses.",
+    "A smaller loss means a better line. Learning is just looking for the smallest loss.",
+    "Now use the line for a house nobody has seen, with 6 rooms."
+  ],
+  "lesson": [
+    {
+      "title": "A model is a line",
+      "say": "Two numbers make a line: the weight and the bias. That's a whole model.",
+      "code": "import numpy as np\nsize = np.array([1, 2, 3, 4])\nprice = np.array([3, 5, 6, 10])\nweight = 2\nbias = 1\nguess = weight * size + bias",
+      "ask": "What does the weight change?",
+      "choices": [
+        "How steep the line is",
+        "How high it starts",
+        "The dots"
+      ],
+      "why": "The weight says how much one more room adds."
+    },
+    {
+      "title": "How wrong is it?",
+      "say": "The red sticks show how far each guess is from the real price.",
+      "code": "import numpy as np\nsize = np.array([1, 2, 3, 4])\nprice = np.array([3, 5, 6, 10])\nweight = 1\nbias = 2\nguess = weight * size + bias\nmiss = guess - price",
+      "ask": "What would a perfect line have?",
+      "choices": [
+        "No sticks at all",
+        "Very long sticks",
+        "A big weight"
+      ],
+      "why": "Every dot would lie on the line."
+    },
+    {
+      "title": "One number for all of it",
+      "say": "Square the misses and take the average. This number is called the loss.",
+      "code": "import numpy as np\nsize = np.array([1, 2, 3, 4])\nprice = np.array([3, 5, 6, 10])\nweight = 1\nbias = 2\nguess = weight * size + bias\nloss = ((guess - price) ** 2).mean()",
+      "ask": "Which model is better?",
+      "choices": [
+        "The one with loss 0.5",
+        "The one with loss 4.5"
+      ],
+      "why": "The loss counts mistakes, so small is good."
+    }
+  ]
+}

@@ -262,8 +262,8 @@ const MATHS = {
 };
 
 function setUpMaths(holder, id, { steps, code }) {
-  const { draw, setUp, angles } = MATHS[id];
-  Object.assign(holder, { map: draw, angles, code, lines: code.split("\n"), view: `0 0 ${W} ${H}` });
+  const { draw, setUp, angles, spec } = MATHS[id];
+  Object.assign(holder, { map: draw, angles, spec, code, lines: code.split("\n"), view: `0 0 ${W} ${H}` });
   setUp(holder, steps);
 }
 
@@ -278,7 +278,7 @@ const MATHS_SAMPLES = {
   "51-odd-one-out": [{ times: [20, 22, 18, 21, 36], average: 23.4, spread: 6.4, odd: [36] }, ""],
 };
 function drawMathsSample(holder, id) {
-  const [numbers, code] = MATHS_SAMPLES[id], vars = {}, heap = {};
+  const [numbers, code, more] = MATHS_SAMPLES[id], vars = {}, heap = {};
   Object.entries(numbers).forEach(([name, value], i) => {
     vars[name] = Array.isArray(value) ? { ref: i + 1 } : { type: "float", text: String(value) };
     if (Array.isArray(value)) {
@@ -286,7 +286,7 @@ function drawMathsSample(holder, id) {
         shape: Array.isArray(value[0]) ? [value.length, value[0].length] : [value.length] };
     }
   });
-  const step = { frames: [{ vars }], heap, line: 1 };
+  const step = { frames: [{ vars }], heap, line: 1, ...more };
   setUpMaths(holder, id, { steps: [step], code });
   holder.view = `-64 0 768 ${H}`; // the same shape as the other small pictures
   drawWorld(holder, id, step);

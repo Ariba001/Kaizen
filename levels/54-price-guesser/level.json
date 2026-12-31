@@ -1,0 +1,197 @@
+{
+  "chapter": "scikit-learn",
+  "data": "arrays",
+  "title": "The price guesser",
+  "skill": "fit and predict",
+  "story": "You built a learning line by hand. scikit-learn does all of it in two words: fit and predict. Almost every model in it works the same way.",
+  "swap": [
+    {
+      "find": "[3, 5, 7, 9]",
+      "options": [
+        "[4, 6, 8, 10]",
+        "[5, 8, 11, 14]"
+      ]
+    },
+    {
+      "find": "[[6], [10]]",
+      "options": [
+        "[[5], [7]]",
+        "[[6], [8]]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "The sizes come as a simple list, but fit wants one row for each house. It crashes.",
+    "function": "price_for",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            4,
+            6
+          ],
+          [
+            [
+              5
+            ]
+          ]
+        ],
+        "expect": [
+          10
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            [
+              2
+            ],
+            [
+              4
+            ]
+          ]
+        ],
+        "expect": [
+          3,
+          7
+        ]
+      }
+    ],
+    "clues": [
+      "scikit-learn wants a table with one column.",
+      "sizes.reshape(-1, 1) turns a list into one column."
+    ]
+  },
+  "write": {
+    "task": "Train a LinearRegression on x and y, and return its guesses for new. All tables are ready to use.",
+    "function": "learn_and_guess",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          [
+            10,
+            20
+          ],
+          [
+            [
+              3
+            ]
+          ]
+        ],
+        "expect": [
+          30
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          [
+            5,
+            4,
+            3
+          ],
+          [
+            [
+              3
+            ],
+            [
+              4
+            ]
+          ]
+        ],
+        "expect": [
+          2,
+          1
+        ]
+      }
+    ],
+    "clues": [
+      "Make the model: model = LinearRegression().",
+      "Then model.fit(x, y).",
+      "Return model.predict(new)."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "Take one model out of the library. This one draws the best straight line.",
+    "Notice the double brackets. scikit-learn wants a table: one row for each house, one column for each fact.",
+    "The right answers are a simple list, with one for each row.",
+    "Make a model. It knows nothing yet.",
+    "Learn! It finds the weight and bias with the smallest loss.",
+    "What it learned. The _ at the end means: learned from the data.",
+    "The bias, where the line starts.",
+    "Two houses it has never seen. Again, one row for each.",
+    "Ask for its guesses. It uses weight times size plus bias, just like you did.",
+    "A mark for the model. 1.0 is perfect, and 0 is no better than always guessing the average."
+  ],
+  "lesson": [
+    {
+      "title": "Make it, then fit it",
+      "say": "A new model is empty. fit gives it examples to learn from.",
+      "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\nsize = np.array([[1], [2], [3], [4]])\nprice = np.array([3, 5, 7, 9])\nmodel = LinearRegression()\nmodel.fit(size, price)",
+      "ask": "What does fit do?",
+      "choices": [
+        "Learns from examples",
+        "Makes a guess",
+        "Draws a chart"
+      ],
+      "why": "After fit, the model has found its best line."
+    },
+    {
+      "title": "Then ask it",
+      "say": "predict takes new rows and gives one guess for each.",
+      "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\nsize = np.array([[1], [2], [3], [4]])\nprice = np.array([3, 5, 7, 9])\nmodel = LinearRegression()\nmodel.fit(size, price)\nnew = np.array([[6]])\nguess = model.predict(new).round(2)",
+      "ask": "What happens if you call predict before fit?",
+      "choices": [
+        "An error",
+        "A random guess",
+        "It guesses 0"
+      ],
+      "why": "It hasn't learned anything, so scikit-learn stops you."
+    },
+    {
+      "title": "Rows and columns",
+      "say": "One row for each example, one column for each fact. That's why size has double brackets.",
+      "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\nsizes = np.array([1, 2, 3])\nsize = sizes.reshape(-1, 1)\nprice = np.array([2, 4, 6])\nmodel = LinearRegression().fit(size, price)",
+      "ask": "You know the rooms and the garden of 50 houses. What shape is the table?",
+      "choices": [
+        "(50, 2)",
+        "(2, 50)",
+        "(100,)"
+      ],
+      "why": "50 rows, with 2 facts in each."
+    }
+  ]
+}

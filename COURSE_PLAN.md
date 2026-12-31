@@ -3,7 +3,8 @@
 Goal: go from zero to **AI engineering and software engineering**, with every
 idea shown as a moving picture of real code.
 
-Status: section 1 and the NumPy, pandas, Matplotlib and maths chapters are built. Everything else is planned.
+Status: section 1 and the NumPy, pandas, Matplotlib and maths chapters are built.
+Machine learning and scikit-learn are half built (levels 52 to 59). Everything else is planned.
 
 Every level keeps the same five stages: Learn, Watch, Predict, Fix, Write.
 Every chapter ends with a **project** that joins its levels together.

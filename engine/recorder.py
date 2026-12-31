@@ -7,6 +7,7 @@ and prints one JSON answer. There are two kinds of job:
   {"mode": "check", "code": "...", "function": "f", "tests": [...]}
                                                  -> which tests passed
 """
+import ast
 import copy
 import io
 import json
@@ -14,11 +15,12 @@ import os
 import sys
 import types
 
-# Python starts this file on its own, so tell it where these three are.
+# Python starts this file on its own, so tell it where these four are.
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import arrays
 import charts
+import models
 import tables
 sys.path.remove(HERE)
 
@@ -64,6 +66,8 @@ class Snapshotter:
             return {"type": "function", "text": getattr(obj, "__name__", "?")}
         if charts.name_of(obj):
             return {"type": "chart", "text": charts.name_of(obj)}
+        if models.is_model(obj):
+            return {"type": "model", "text": models.name_of(obj)}
         if arrays.is_number(obj):
             kind = type(obj.item()).__name__
             return {"type": kind, "text": arrays.text(obj)}
@@ -132,6 +136,9 @@ def record(code, skip=()):
         if event == "return":
             step["returned"] = snap.value(arg, heap)
         step["heap"] = heap
+        said = models.curves(frame.f_locals)
+        if said:
+            step["models"] = said
         view = camera.look(final=event == "return" and len(frames) == 1)
         if view:
             step["chart"] = view
@@ -234,6 +241,10 @@ if __name__ == "__main__":
             import numpy
         if job.get("data") == "tables" or "pandas" in job["code"]:
             import pandas
+        try:
+            models.load_first(ast.parse(job["code"]))
+        except (SyntaxError, ValueError):
+            pass                  # compile() reports it properly later
         if job.get("data") == "charts" or "matplotlib" in job["code"]:
             charts.get_ready(job["libs"])
     # Keep a private copy of the real output, so only we can write the answer.

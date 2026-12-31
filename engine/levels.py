@@ -10,8 +10,8 @@ FOLDER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 # The big sections of the course, and the chapters inside them.
 SECTIONS = {
     "Foundations": ["Python basics", "Data structures", "Linux"],
-    "Python for data and AI": ["NumPy", "pandas", "Matplotlib"],
-    "AI, machine learning and reinforcement learning": ["The maths you need"],
+    "Python for data and AI": ["NumPy", "pandas", "Matplotlib", "scikit-learn"],
+    "AI, machine learning and reinforcement learning": ["The maths you need", "Machine learning"],
 }
 
 # Levels hide the steps that build an object, so the story stays short.
