@@ -4,7 +4,7 @@ Goal: go from zero to **AI engineering and software engineering**, with every
 idea shown as a moving picture of real code.
 
 Status: section 1 and the NumPy, pandas, Matplotlib and maths chapters are built.
-Machine learning and scikit-learn are half built (levels 52 to 59). Everything else is planned.
+Machine learning and scikit-learn are built (levels 52 to 70). Everything else is planned.
 
 Every level keeps the same five stages: Learn, Watch, Predict, Fix, Write.
 Every chapter ends with a **project** that joins its levels together.
@@ -27,12 +27,12 @@ Python basics, data structures, Linux.
 
 This section teaches the **tools**. Section 3 explains **why they work**.
 
-## Section 3. AI, machine learning and reinforcement learning (44)
+## Section 3. AI, machine learning and reinforcement learning (45)
 
 | Chapter | What it teaches | The picture |
 |---|---|---|
 | **The maths you need** (7) | vectors and dot product; matrices as movements; slopes; the chain rule; probability; Bayes, mean and spread | arrows that stretch and turn; a ball on a slope |
-| **Machine learning** (10) | linear regression; gradient descent; logistic regression; overfitting and regularisation; k-nearest neighbours; naive Bayes; trees; forests and boosting; support vector machines; k-means and PCA | each one learning live on the same dots |
+| **Machine learning** (11) | linear regression; gradient descent; logistic regression; overfitting and regularisation; k-nearest neighbours; naive Bayes; trees; forests and boosting; support vector machines; k-means and PCA | each one learning live on the same dots |
 | **Deep learning** (9) | one neuron; layers; backpropagation by hand; activations; optimisers; dropout and normalisation; CNNs; RNNs; embeddings | a network whose wires get thicker as it learns |
 | **LLMs and AI engineering** (10) | tokens; attention; a tiny transformer from scratch; sampling and temperature; prompts and structured output; RAG and vector search; tools and agents; evals; fine-tuning with LoRA; cost, speed, safety and guardrails | the attention heat map; an agent choosing its next step |
 | **Reinforcement learning** (8) | states, actions, rewards; explore or exploit; the Bellman equation; Q-learning; DQN; policy gradient; actor-critic; PPO and how RLHF uses it | Byte learning its way through a maze, with the Q-table filling in |

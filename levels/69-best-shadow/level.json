@@ -1,0 +1,165 @@
+{
+  "chapter": "Machine learning",
+  "data": "arrays",
+  "title": "The best shadow",
+  "skill": "squeezing columns",
+  "story": "A photo has thousands of columns, and nobody can look at them all. Shine a light on the dots, and keep only their shadow. From which side is it best?",
+  "swap": [
+    {
+      "find": "[0.6, 0.8]",
+      "options": [
+        "[0.8, 0.6]",
+        "[0.8, -0.6]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "The dots must be moved first, so their middle is at 0. That step is missing.",
+    "function": "cast",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "expect": [
+          -1,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              2,
+              5
+            ],
+            [
+              2,
+              9
+            ]
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "expect": [
+          -2,
+          2
+        ]
+      }
+    ],
+    "clues": [
+      "Take away the average of each column.",
+      "(table - table.mean(axis=0)) @ direction"
+    ]
+  },
+  "write": {
+    "task": "kept says how much each new column keeps, with the best first. Return how many columns you need to keep at least goal in total.",
+    "function": "columns_needed",
+    "tests": [
+      {
+        "args": [
+          [
+            0.7,
+            0.2,
+            0.1
+          ],
+          0.85
+        ],
+        "expect": 2
+      },
+      {
+        "args": [
+          [
+            0.95,
+            0.05
+          ],
+          0.9
+        ],
+        "expect": 1
+      },
+      {
+        "args": [
+          [
+            0.4,
+            0.3,
+            0.2,
+            0.1
+          ],
+          0.65
+        ],
+        "expect": 2
+      }
+    ],
+    "clues": [
+      "np.cumsum(kept) adds them up step by step.",
+      "Count how many of those are still below goal, and add 1."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "A tool that finds the best shadow. PCA is short for principal component analysis.",
+    "Five children: hours of sport, and how fast they run. The two columns nearly say the same thing.",
+    "The average of each column.",
+    "Slide all the dots, so their middle is at 0.",
+    "Try a line for the shadow to fall on. This arrow has length 1.",
+    "A dot product for each dot. It says where on the line its shadow lands. Two columns became one!",
+    "How much the dots were spread out before.",
+    "How much of that is left in the shadow? Close to 1 means we lost almost nothing.",
+    "PCA finds the best line by itself: the one with the widest shadow.",
+    "The direction it found. The line in the picture turns to it.",
+    "This is the most that one column can keep."
+  ],
+  "lesson": [
+    {
+      "title": "Two columns, one story",
+      "say": "When the dots lie close to a line, two columns say almost the same thing.",
+      "code": "import numpy as np\ntable = np.array([[1, 2], [2, 3], [3, 5], [4, 6], [5, 9]])\nmoved = table - table.mean(axis=0)\n",
+      "ask": "Which two columns say the same thing twice?",
+      "choices": [
+        "Height in cm and height in inches",
+        "Age and shoe colour",
+        "Name and price"
+      ],
+      "why": "If you know one, you know the other."
+    },
+    {
+      "title": "A good shadow",
+      "say": "The yellow dots are the shadow. Here they stay far apart, so you can still tell them from each other.",
+      "code": "import numpy as np\ntable = np.array([[1, 2], [2, 3], [3, 5], [4, 6], [5, 9]])\nmoved = table - table.mean(axis=0)\ndirection = np.array([0.6, 0.8])\nshadow = moved @ direction\ntotal = moved.var(axis=0).sum()\npart = round(shadow.var() / total, 2)",
+      "ask": "What makes a shadow good?",
+      "choices": [
+        "It is wide",
+        "It is short",
+        "It is dark"
+      ],
+      "why": "A wide shadow keeps the differences between the dots."
+    },
+    {
+      "title": "A bad shadow",
+      "say": "Shine from the wrong side, and the dots fall on top of each other.",
+      "code": "import numpy as np\ntable = np.array([[1, 2], [2, 3], [3, 5], [4, 6], [5, 9]])\nmoved = table - table.mean(axis=0)\ndirection = np.array([0.8, -0.6])\nshadow = moved @ direction\ntotal = moved.var(axis=0).sum()\npart = round(shadow.var() / total, 2)",
+      "ask": "What is PCA good for?",
+      "choices": [
+        "Fewer columns, and pictures of big data",
+        "Finding the right answer",
+        "Adding more data"
+      ],
+      "why": "You can squeeze 100 columns into 2 and draw them."
+    }
+  ]
+}

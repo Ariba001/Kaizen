@@ -1,0 +1,200 @@
+{
+  "chapter": "Machine learning",
+  "data": "arrays",
+  "title": "The hidden groups",
+  "skill": "clusters",
+  "story": "Nobody gives you the answers this time. There are only dots. Can the computer find the groups all by itself?",
+  "swap": [
+    {
+      "find": "[[1, 1], [2, 1]]",
+      "options": [
+        "[[1, 3], [2, 1]]",
+        "[[7, 6], [8, 7]]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "The cross should move to the middle of its own group, but it goes to the middle of all the dots.",
+    "function": "new_center",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              9,
+              9
+            ]
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          0
+        ],
+        "expect": [
+          1,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              4,
+              6
+            ],
+            [
+              6,
+              8
+            ]
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          1
+        ],
+        "expect": [
+          5,
+          7
+        ]
+      }
+    ],
+    "clues": [
+      "Keep only the dots of this group first.",
+      "points[group == k] picks them."
+    ]
+  },
+  "write": {
+    "task": "Return the group of each dot: 0 if it's nearer to a, and 1 if it's nearer to b.",
+    "function": "join_nearest",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              9,
+              9
+            ]
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            8,
+            8
+          ]
+        ],
+        "expect": [
+          0,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              5,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            0
+          ]
+        ],
+        "expect": [
+          1,
+          0,
+          0
+        ]
+      }
+    ],
+    "clues": [
+      "((points - a) ** 2).sum(axis=1) measures the distance to a.",
+      "Do the same for b, and compare. .astype(int) turns True into 1."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "Six customers on a map. There are no labels, so this is called unsupervised learning.",
+    "We want two groups, so drop two crosses somewhere. Even a silly start is fine.",
+    "Now repeat two simple steps. This is k-means.",
+    "How far is each dot from the first cross? We don't need the square root just to compare.",
+    "And from the second cross?",
+    "Step 1: every dot joins the nearest cross. 0 is the first group, and 1 is the second.",
+    "The middle of the first group.",
+    "The middle of the second group.",
+    "Step 2: each cross moves to the middle of its group. Then some dots change sides, so we repeat until nothing moves.",
+    "It found the groups, and nobody told it what to look for."
+  ],
+  "lesson": [
+    {
+      "title": "No answers given",
+      "say": "Only dots. You choose how many groups to look for.",
+      "code": "import numpy as np\npoints = np.array([[1, 1], [2, 1], [1, 3], [7, 6], [8, 7], [7, 8]])\ncenters = np.array([[1, 1], [2, 1]])",
+      "ask": "Which job has no answers to learn from?",
+      "choices": [
+        "Finding kinds of customers",
+        "Guessing a price",
+        "Finding spam"
+      ],
+      "why": "Nobody knows the kinds yet. For prices and spam, you have old examples with answers."
+    },
+    {
+      "title": "Join the nearest",
+      "say": "Every dot takes the colour of the nearest cross.",
+      "code": "import numpy as np\npoints = np.array([[1, 1], [2, 1], [1, 3], [7, 6], [8, 7], [7, 8]])\ncenters = np.array([[1, 1], [2, 1]])\nto_a = ((points - centers[0]) ** 2).sum(axis=1)\nto_b = ((points - centers[1]) ** 2).sum(axis=1)\ngroup = (to_b < to_a).astype(int)",
+      "ask": "The crosses are in bad places. What now?",
+      "choices": [
+        "Move each one to the middle of its group",
+        "Start again",
+        "Delete some dots"
+      ],
+      "why": "That's step 2, and it makes the crosses better every time."
+    },
+    {
+      "title": "Let the tool do it",
+      "say": "KMeans does the same two steps, and tries several starts for you.",
+      "code": "import numpy as np\nfrom sklearn.cluster import KMeans\npoints = np.array([[1, 1], [2, 1], [1, 3], [7, 6], [8, 7], [7, 8]])\nmodel = KMeans(n_clusters=2, n_init=5, random_state=0).fit(points)\ngroup = model.labels_\ncenters = model.cluster_centers_.round(1)",
+      "ask": "Which group is number 0?",
+      "choices": [
+        "It can be either one",
+        "Always the biggest",
+        "Always the left one"
+      ],
+      "why": "The numbers are only names. The groups are what matter."
+    }
+  ]
+}

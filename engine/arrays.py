@@ -148,5 +148,8 @@ def compare(got, want):
     a, b = np.asarray(got), np.asarray(wanted)
     if a.dtype == object or a.shape != b.shape or (a.dtype == bool) != (b.dtype == bool):
         return row
+    if "U" in (a.dtype.kind, b.dtype.kind):          # words must be exactly the same
+        row["ok"] = a.dtype.kind == b.dtype.kind and bool((a == b).all())
+        return row
     row["ok"] = bool(np.allclose(a, b))
     return row

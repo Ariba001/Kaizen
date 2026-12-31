@@ -159,6 +159,9 @@ class Arrays(unittest.TestCase):
         self.assertTrue(check("a * 1.1", [1.1, 2.2]))
         self.assertFalse(check("a.reshape(2, 1)", [1, 2]))
         self.assertFalse(check("a > 1", [0, 1]))
+        self.assertTrue(check("np.array(['x', 'y'])", ["x", "y"]))
+        self.assertFalse(check("np.array(['x', 'z'])", ["x", "y"]))
+        self.assertFalse(check("'x'", 3))
 
 
 @unittest.skipUnless(sandbox.LIBS, "run ./setup_libs.sh first")
@@ -317,6 +320,11 @@ class Models(unittest.TestCase):
         self.assertEqual(len(lines), 2)
         for x, y in lines[0]:
             self.assertAlmostEqual(y, 2 * x + 1, places=2)
+
+    def test_a_tool_that_learned_words_does_not_crash(self):
+        code = ("import numpy as np\nfrom sklearn.preprocessing import OneHotEncoder\n"
+                "c = np.array([['b'], ['a']])\nt = OneHotEncoder(sparse_output=False).fit(c)\nr = t.transform(c)\n")
+        self.assertIsNone(sandbox.record(code)["error"])
 
     def test_true_offers_false(self):
         asked = questions.make_questions(self.CODE, self.recording)[-1]

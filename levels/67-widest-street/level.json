@@ -1,0 +1,153 @@
+{
+  "chapter": "Machine learning",
+  "data": "arrays",
+  "title": "The widest street",
+  "skill": "support vectors",
+  "story": "Cats are light and dogs are heavy. Many borders would work, so which one is best? Build the widest street you can between them.",
+  "swap": [
+    {
+      "find": "[1, 2, 3, 7, 8, 10]",
+      "options": [
+        "[1, 2, 4, 6, 9, 10]",
+        "[2, 3, 5, 9, 10, 12]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "The border sits right next to the cats. Put it in the middle of the street.",
+    "function": "middle",
+    "tests": [
+      {
+        "args": [
+          3,
+          7
+        ],
+        "expect": 5
+      },
+      {
+        "args": [
+          1,
+          2
+        ],
+        "expect": 1.5
+      },
+      {
+        "args": [
+          -4,
+          4
+        ],
+        "expect": 0
+      }
+    ],
+    "clues": [
+      "The middle is as far from one edge as from the other.",
+      "Add the two edges, and divide by 2."
+    ]
+  },
+  "write": {
+    "task": "Return how wide the street is: from the heaviest cat (kind 0) to the lightest dog (kind 1).",
+    "function": "street_width",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            3,
+            7,
+            9
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ],
+        "expect": 4
+      },
+      {
+        "args": [
+          [
+            5,
+            2,
+            8
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "expect": 3
+      },
+      {
+        "args": [
+          [
+            10,
+            4
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "expect": 6
+      }
+    ],
+    "clues": [
+      "weight[kinds == 0] gives only the cats.",
+      "Take the lightest dog minus the heaviest cat."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "A model that builds the widest street. SVM is short for support vector machine.",
+    "Six pets, in kilos.",
+    "0 is a cat, and 1 is a dog.",
+    "The heaviest cat stands at one side of the street.",
+    "The lightest dog stands at the other side.",
+    "How wide the street is. A wide one leaves room for new pets that are a bit different.",
+    "The border runs down the middle, as far as possible from both.",
+    "The model finds the same street, and it can also do it with hundreds of columns.",
+    "Which pets did it need? Only the two at the edges. They hold the street up, so they're called support vectors.",
+    "Which side of the border is a pet of four and a half kilos on?"
+  ],
+  "lesson": [
+    {
+      "title": "Many borders work",
+      "say": "The space between the cats and the dogs is the street.",
+      "code": "import numpy as np\nweight = np.array([1, 2, 3, 7, 8, 10])\nkinds = np.array([0, 0, 0, 1, 1, 1])\nedge_cat = weight[kinds == 0].max()\nedge_dog = weight[kinds == 1].min()",
+      "ask": "Why is a border right next to the cats a bad idea?",
+      "choices": [
+        "A slightly heavier cat would be called a dog",
+        "It's harder to draw",
+        "The dogs are too far away"
+      ],
+      "why": "New pets are never exactly like the old ones. Leave room for them."
+    },
+    {
+      "title": "Stay in the middle",
+      "say": "The best border is as far as possible from both sides.",
+      "code": "import numpy as np\nweight = np.array([1, 2, 3, 7, 8, 10])\nkinds = np.array([0, 0, 0, 1, 1, 1])\nedge_cat = weight[kinds == 0].max()\nedge_dog = weight[kinds == 1].min()\nstreet = edge_dog - edge_cat\nborder = (edge_cat + edge_dog) / 2",
+      "ask": "You add a very heavy dog of 40 kilos. What happens to the border?",
+      "choices": [
+        "Nothing",
+        "It moves right",
+        "It moves left"
+      ],
+      "why": "Only the pets at the edge of the street matter."
+    },
+    {
+      "title": "What if they mix?",
+      "say": "Sometimes a dog is lighter than a cat, and there is no street. Then C says how strict to be about mistakes.",
+      "code": "import numpy as np\nfrom sklearn.svm import SVC\nweight = np.array([1, 2, 6, 5, 8, 10])\nkinds = np.array([0, 0, 0, 1, 1, 1])\nmodel = SVC(kernel=\"linear\", C=1).fit(weight.reshape(-1, 1), kinds)\nguess = model.predict(weight.reshape(-1, 1))\nright = (guess == kinds).mean()",
+      "ask": "What does a small C do?",
+      "choices": [
+        "It allows some mistakes",
+        "It allows no mistakes",
+        "It removes the pets"
+      ],
+      "why": "A few mistakes are fine if the street stays wide."
+    }
+  ]
+}

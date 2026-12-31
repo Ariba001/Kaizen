@@ -346,11 +346,14 @@ def wrong_arrays(node, name, step, after):
                   (show_array({**array, "cells": cells[::-1]}), "wrong-order"),
                   (show_array({**array, "cells": cells[:-1] + [flip[c] for c in cells[-1:]]}), "flipped")]
     else:
+        if len(cells) == 1 and cells[0] in ("0", "1"):      # a yes or no from a model
+            wrong.append((show_array({**array, "cells": ["1" if cells[0] == "0" else "0"]}), "flipped"))
         wrong += [(show_array({**array, "cells": cells[::-1]}), "wrong-order"),
                   (show_array({**array, "cells": cells[:-1]}), "off-by-one"),
                   (show_array({**array, "cells": cells[1:]}), "off-by-one")]
         if cells:
-            wrong.append((show_array({**array, "cells": cells[:-1] + [repr(as_number(cells[-1]) + 1)]}), "wrong-math"))
+            if as_number(cells[-1]) is not None:            # not a word
+                wrong.append((show_array({**array, "cells": cells[:-1] + [repr(as_number(cells[-1]) + 1)]}), "wrong-math"))
     return wrong + [(show_array(a), "mixed-up") for a in before.values()]
 
 
@@ -429,7 +432,9 @@ def neighbours(node, step, answer):
 
 
 # Nobody can work these out in their head. Ask only if the answer is a clean 0 or 1.
-TOO_HARD = re.compile(r"train_test_split|polyfit|polyval|_test\b|round\(bias|round\(weight")
+TOO_HARD = re.compile(r"train_test_split|polyfit|polyval|_test\b|round\(bias|round\(weight"
+                      r"|cross_val_score|components_|explained_variance|\.std\(axis=0|transform\(|predict\(x\[|\.mean_\b"
+                      r"|line_mark =|tree_mark =|final =|best\.predict")
 CLEAN = ("0.0", "1.0", "0", "1", "True", "False")
 
 
@@ -437,6 +442,8 @@ def too_hard(source, answer):
     """Is this more than a person can work out in their head?"""
     if re.match(r"slope_[wb] =", source):       # -10.0 is fine, but -22.6667 is not
         return len(answer.partition(".")[2]) > 1
+    if re.match(r"to_[ab] =", source):          # the same for lists of distances
+        return bool(re.search(r"\.\d\d", answer))
     return bool(TOO_HARD.search(source)) and answer not in CLEAN
 
 
@@ -530,7 +537,7 @@ def make_questions(code, recording, rng=random):
         # Values typed into the line, or picked at random, are not real questions.
         source = ast.unparse(node)
         typed = re.fullmatch(r"\w+ = np\.array\([\[\]\d., \-]*(, dtype=[\w.]+)?\)", source)
-        if not typed and "rng" not in source and array["size"] and not TOO_HARD.search(source):
+        if not typed and "rng" not in source and array["size"] and not too_hard(source, show_array(array)):
             add("value", i, j, f"After this line runs, what will {name} be?", show_array(array),
                 slip_arrays(node, step, array) + wrong_arrays(node, name, step, after), 26, skill)
 

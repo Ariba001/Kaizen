@@ -1,0 +1,182 @@
+{
+  "chapter": "scikit-learn",
+  "data": "arrays",
+  "title": "Words into lamps",
+  "skill": "categories",
+  "story": "A model can only do maths, and you can't multiply by Rome. So how do you give a word to a computer without telling it a lie?",
+  "swap": [
+    {
+      "find": "[\"Rome\", \"Oslo\", \"Rome\", \"Cairo\"]",
+      "options": [
+        "[\"Oslo\", \"Oslo\", \"Cairo\", \"Rome\"]",
+        "[\"Cairo\", \"Rome\", \"Oslo\", \"Rome\"]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "Each city should get its own column, but these lamps are the wrong way round: they are on everywhere else.",
+    "function": "lamps",
+    "tests": [
+      {
+        "args": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "expect": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            "b",
+            "b",
+            "c"
+          ],
+          [
+            "b",
+            "c"
+          ]
+        ],
+        "expect": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "clues": [
+      "Which lamp should be on? The one with the same name.",
+      "!= means different. You need the same."
+    ]
+  },
+  "write": {
+    "task": "Go the other way: from the lamps back to the words.",
+    "function": "back_to_words",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "expect": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          [
+            "x",
+            "y",
+            "z"
+          ]
+        ],
+        "expect": [
+          "z",
+          "x"
+        ]
+      }
+    ],
+    "clues": [
+      "table.argmax(axis=1) says which lamp is on in each row.",
+      "Use those positions to pick from names: names[...]."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "A tool that turns words into columns of 0 and 1.",
+    "Where four customers live.",
+    "Every city once, in ABC order.",
+    "The easy way: give each city a number. But this tells a lie. It says one city is bigger than another, and nobody meant that.",
+    "The honest way: one lamp for each city. Only the right lamp is on. This is called one-hot.",
+    "Every row has exactly one lamp on.",
+    "Go down the columns, and you count how many live in each city.",
+    "scikit-learn does the same, and remembers the names for later.",
+    "A new customer gets the same lamps, in the same order."
+  ],
+  "lesson": [
+    {
+      "title": "Numbers can lie",
+      "say": "Give each city a number, and the computer thinks Rome is more than Oslo.",
+      "code": "import numpy as np\ncity = np.array([\"Rome\", \"Oslo\", \"Rome\", \"Cairo\"])\nnames = np.unique(city)\ncode = np.searchsorted(names, city)",
+      "ask": "Which word is fine as a plain number?",
+      "choices": [
+        "small, medium, large",
+        "red, green, blue",
+        "Rome, Oslo, Cairo"
+      ],
+      "why": "Sizes really do have an order. Colours and cities don't."
+    },
+    {
+      "title": "One lamp each",
+      "say": "One column for each word. Exactly one lamp is on in every row.",
+      "code": "import numpy as np\ncity = np.array([\"Rome\", \"Oslo\", \"Rome\", \"Cairo\"])\nnames = np.unique(city)\ntable = (city.reshape(-1, 1) == names).astype(int)",
+      "ask": "You have 7 days of the week. How many columns?",
+      "choices": [
+        "7",
+        "1",
+        "2"
+      ],
+      "why": "One lamp for each day."
+    },
+    {
+      "title": "Let the tool remember",
+      "say": "The coder keeps the names, so new rows get the same columns.",
+      "code": "import numpy as np\nfrom sklearn.preprocessing import OneHotEncoder\ncity = np.array([\"Rome\", \"Oslo\", \"Rome\", \"Cairo\"])\nnames = np.unique(city)\ncoder = OneHotEncoder(sparse_output=False).fit(city.reshape(-1, 1))\ntable = coder.transform(city.reshape(-1, 1)).astype(int)",
+      "ask": "A city it has never seen comes in. What happens?",
+      "choices": [
+        "An error, unless you tell it to ignore new ones",
+        "It guesses the nearest city",
+        "It adds a column"
+      ],
+      "why": "handle_unknown=\"ignore\" turns all the lamps off instead."
+    }
+  ]
+}

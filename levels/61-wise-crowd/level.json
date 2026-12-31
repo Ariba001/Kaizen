@@ -1,0 +1,184 @@
+{
+  "chapter": "Machine learning",
+  "data": "arrays",
+  "title": "The wise crowd",
+  "skill": "forests",
+  "story": "Three trees look at four photos. Is it a cat? Each tree makes a mistake, but not the same one. So what happens when they vote?",
+  "swap": [
+    {
+      "find": "[[1, 0, 0, 1], [0, 0, 1, 1], [1, 1, 1, 1]]",
+      "options": [
+        "[[1, 0, 1, 0], [1, 1, 1, 1], [0, 0, 1, 1]]",
+        "[[0, 0, 1, 1], [0, 0, 1, 1], [1, 0, 1, 0]]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "The vote is counted across each tree, but it should be counted for each photo.",
+    "function": "crowd_says",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expect": [
+          true,
+          false
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expect": [
+          true,
+          true,
+          false
+        ]
+      }
+    ],
+    "clues": [
+      "Rows are trees, and columns are photos.",
+      "axis=0 goes down the columns."
+    ]
+  },
+  "write": {
+    "task": "Boosting: the next tree learns what is still wrong. Return the guess moved a part of the way (rate) towards the real price.",
+    "function": "fix_the_guess",
+    "tests": [
+      {
+        "args": [
+          [
+            6,
+            6
+          ],
+          [
+            2,
+            10
+          ],
+          0.5
+        ],
+        "expect": [
+          4,
+          8
+        ]
+      },
+      {
+        "args": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            20
+          ],
+          0.1
+        ],
+        "expect": [
+          1,
+          2
+        ]
+      },
+      {
+        "args": [
+          [
+            5,
+            5
+          ],
+          [
+            5,
+            5
+          ],
+          0.5
+        ],
+        "expect": [
+          5,
+          5
+        ]
+      }
+    ],
+    "clues": [
+      "What is still wrong is price - guess.",
+      "Add only a part of it: rate * miss."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "One row for each tree, and one column for each photo. 1 means the tree says cat.",
+    "What the photos really show.",
+    "How good is each tree alone? Red tiles are mistakes.",
+    "Now go down each column: what part of the trees said cat?",
+    "More than half? Then the crowd says cat.",
+    "The vote hides a mistake if the other trees get it right. This is a random forest: many trees, each trained on a different mix of the rows.",
+    "Compare it with the best single tree.",
+    "Does the crowd beat its best tree? It does if the trees make different mistakes. If they all make the same one, voting can't help."
+  ],
+  "lesson": [
+    {
+      "title": "Different mistakes",
+      "say": "Each tree is wrong somewhere, but not in the same place.",
+      "code": "import numpy as np\nvotes = np.array([[1, 0, 0, 1], [0, 0, 1, 1], [1, 1, 1, 1]])\nreal = np.array([1, 0, 1, 1])\neach = (votes == real).mean(axis=1)",
+      "ask": "When does a vote help?",
+      "choices": [
+        "When the mistakes are different",
+        "When all trees are the same",
+        "Only with 100 trees"
+      ],
+      "why": "If everyone makes the same mistake, the vote makes it too."
+    },
+    {
+      "title": "Count the votes",
+      "say": "Go down each column and see what most trees say.",
+      "code": "import numpy as np\nvotes = np.array([[1, 0, 0, 1], [0, 0, 1, 1], [1, 1, 1, 1]])\nreal = np.array([1, 0, 1, 1])\nshare = votes.mean(axis=0).round(2)\ncrowd = share > 0.5\nright = (crowd == real).mean()",
+      "ask": "How do you get trees that disagree?",
+      "choices": [
+        "Train each on a different mix of rows",
+        "Train the same tree again",
+        "Ask them to disagree"
+      ],
+      "why": "Different rows give different trees. That's the random in random forest."
+    },
+    {
+      "title": "Or learn from the last one",
+      "say": "Boosting is another way. Each new tree fixes a part of what's still wrong.",
+      "code": "import numpy as np\nprice = np.array([3, 5, 10])\nguess = np.array([6.0, 6.0, 6.0])\nmiss = price - guess\nguess = guess + 0.5 * miss\nmiss = price - guess",
+      "ask": "What does the next tree learn?",
+      "choices": [
+        "What is still wrong",
+        "The same prices again",
+        "Nothing new"
+      ],
+      "why": "Many small repairs add up. Models like XGBoost work this way."
+    }
+  ]
+}

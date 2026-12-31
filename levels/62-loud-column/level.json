@@ -1,0 +1,191 @@
+{
+  "chapter": "scikit-learn",
+  "data": "arrays",
+  "title": "The loud column",
+  "skill": "scaling",
+  "story": "Who is most like the new customer? Age goes up to 60, but money goes up to 90000. The big numbers shout, and nobody hears the small ones.",
+  "swap": [
+    {
+      "find": "[[28, 30000]]",
+      "options": [
+        "[[28, 40000]]",
+        "[[33, 32000]]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "Each column should be scaled by itself, but this uses one average for the whole table.",
+    "function": "scale",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              0,
+              100
+            ],
+            [
+              2,
+              300
+            ]
+          ]
+        ],
+        "expect": [
+          [
+            -1,
+            -1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              50
+            ],
+            [
+              3,
+              10
+            ]
+          ]
+        ],
+        "expect": [
+          [
+            -1,
+            1
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      }
+    ],
+    "clues": [
+      "mean() without an axis mixes age and money.",
+      "axis=0 gives one number for each column. Both .mean and .std need it."
+    ]
+  },
+  "write": {
+    "task": "Scale the new rows with a StandardScaler that has learned only from old.",
+    "function": "scale_new",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              0
+            ],
+            [
+              2
+            ]
+          ],
+          [
+            [
+              4
+            ]
+          ]
+        ],
+        "expect": [
+          [
+            3
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              10,
+              1
+            ],
+            [
+              20,
+              3
+            ]
+          ],
+          [
+            [
+              15,
+              2
+            ],
+            [
+              20,
+              1
+            ]
+          ]
+        ],
+        "expect": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      }
+    ],
+    "clues": [
+      "scaler = StandardScaler().fit(old)",
+      "Then return scaler.transform(new). Don't fit on new."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "A tool that makes every column equally loud.",
+    "Four people. The first column is age, and the second is money.",
+    "A new young customer. See the star.",
+    "How different is each person, in years and in money?",
+    "The smallest total wins. But money is thousands of times bigger, so age hardly counts, and it picks a 60 year old!",
+    "The average of each column.",
+    "How far people usually are from that average.",
+    "The scaler works out those same two things by itself.",
+    "Take away the average, and divide by the spread. Now both columns go from about -1 to 1.",
+    "Change the new person in exactly the same way.",
+    "Now age counts as much as money, and the nearest one makes sense."
+  ],
+  "lesson": [
+    {
+      "title": "Big numbers shout",
+      "say": "On one ruler, all the ages sit at the same spot.",
+      "code": "import numpy as np\npeople = np.array([[25, 20000], [30, 90000], [60, 21000], [55, 88000]])\n",
+      "ask": "Two people are 30 years and 100 euros apart. Which difference looks bigger to the computer?",
+      "choices": [
+        "The money",
+        "The age"
+      ],
+      "why": "100 is more than 30. The computer doesn't know what the numbers mean."
+    },
+    {
+      "title": "Make it fair",
+      "say": "Take away the average, then divide by the spread.",
+      "code": "import numpy as np\nfrom sklearn.preprocessing import StandardScaler\npeople = np.array([[25, 20000], [30, 90000], [60, 21000], [55, 88000]])\nscaler = StandardScaler().fit(people)\nscaled = scaler.transform(people).round(1)",
+      "ask": "What does 0 mean after scaling?",
+      "choices": [
+        "Exactly average",
+        "Nothing is known",
+        "Very poor"
+      ],
+      "why": "We took away the average, so the average person sits at 0."
+    },
+    {
+      "title": "Same change for everyone",
+      "say": "New people must be scaled with the old average and spread.",
+      "code": "import numpy as np\nfrom sklearn.preprocessing import StandardScaler\npeople = np.array([[25, 20000], [30, 90000], [60, 21000], [55, 88000]])\nnew = np.array([[28, 30000]])\nscaler = StandardScaler().fit(people)\nscaled = scaler.transform(people).round(1)\nnew_scaled = scaler.transform(new).round(1)",
+      "ask": "Which models need scaling?",
+      "choices": [
+        "Ones that measure distance",
+        "Decision trees",
+        "None of them"
+      ],
+      "why": "Neighbours measure distance. A tree looks at one column at a time, so it doesn't care."
+    }
+  ]
+}

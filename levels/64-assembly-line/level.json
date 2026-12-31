@@ -1,0 +1,191 @@
+{
+  "chapter": "scikit-learn",
+  "data": "arrays",
+  "title": "The assembly line",
+  "skill": "pipelines",
+  "story": "Scale, then train, then scale again for the test. Forget one step and your model is wrong. A pipeline does every step in the right order for you.",
+  "swap": [
+    {
+      "find": "[[27, 85], [59, 25]]",
+      "options": [
+        "[[57, 30], [26, 22]]",
+        "[[29, 60], [31, 70]]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "This is a data leak: the average is worked out with the test rows in it. The test must stay a secret.",
+    "function": "fair_middle",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1
+            ],
+            [
+              3
+            ]
+          ],
+          [
+            [
+              100
+            ]
+          ]
+        ],
+        "expect": [
+          2
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              2
+            ],
+            [
+              4,
+              4
+            ]
+          ],
+          [
+            [
+              9,
+              9
+            ]
+          ]
+        ],
+        "expect": [
+          2,
+          3
+        ]
+      }
+    ],
+    "clues": [
+      "np.vstack joins both tables. Should the test rows be there?",
+      "Work out the average from x_train alone."
+    ]
+  },
+  "write": {
+    "task": "Build a pipeline with a StandardScaler and a KNeighborsClassifier with 1 neighbour. Train it, and return the guesses for new.",
+    "function": "build_and_guess",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              100
+            ],
+            [
+              9,
+              120
+            ]
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            [
+              2,
+              101
+            ],
+            [
+              8,
+              119
+            ]
+          ]
+        ],
+        "expect": [
+          0,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              10,
+              10
+            ]
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        "expect": [
+          5
+        ]
+      }
+    ],
+    "clues": [
+      "make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=1))",
+      "Then .fit(x, y), and return .predict(new)."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "The neighbours from level 57, ready-made.",
+    "This joins several steps into one machine.",
+    "The scaler, so no column shouts.",
+    "Six customers to learn from: age, and money in thousands.",
+    "1 means they bought the game.",
+    "The test customers wait outside. The machine must not see them yet.",
+    "Two steps in one machine: first scale, then compare.",
+    "One fit trains every step. The scaler learns its averages from the training rows only.",
+    "Look inside the first step: these are the averages it learned.",
+    "The test rows go through the same steps, with the same averages. You can't forget one.",
+    "Did it get both customers right?"
+  ],
+  "lesson": [
+    {
+      "title": "Join the steps",
+      "say": "The machine is a list of steps. The rows go through them in order.",
+      "code": "import numpy as np\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nx_train = np.array([[25, 20], [30, 24], [28, 90], [60, 21], [55, 88], [58, 80]])\ny_train = np.array([1, 1, 1, 0, 0, 0])\nx_test = np.array([[27, 85], [59, 25]])\nmachine = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=3))",
+      "ask": "Which step comes last?",
+      "choices": [
+        "The model",
+        "The scaler",
+        "The test"
+      ],
+      "why": "First you prepare the rows, then the model uses them."
+    },
+    {
+      "title": "Train it all at once",
+      "say": "One fit teaches the scaler and the model.",
+      "code": "import numpy as np\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nx_train = np.array([[25, 20], [30, 24], [28, 90], [60, 21], [55, 88], [58, 80]])\ny_train = np.array([1, 1, 1, 0, 0, 0])\nx_test = np.array([[27, 85], [59, 25]])\nmachine = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=3))\nmachine.fit(x_train, y_train)",
+      "ask": "Which rows does the scaler learn from?",
+      "choices": [
+        "Only the training rows",
+        "All the rows",
+        "Only the test rows"
+      ],
+      "why": "If it peeks at the test rows, the test isn't fair any more. That's called a data leak."
+    },
+    {
+      "title": "New rows, same steps",
+      "say": "predict scales the new rows first, all by itself.",
+      "code": "import numpy as np\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nx_train = np.array([[25, 20], [30, 24], [28, 90], [60, 21], [55, 88], [58, 80]])\ny_train = np.array([1, 1, 1, 0, 0, 0])\nx_test = np.array([[27, 85], [59, 25]])\nmachine = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=3))\nmachine.fit(x_train, y_train)\nguess = machine.predict(x_test)",
+      "ask": "Why is this better than doing it by hand?",
+      "choices": [
+        "You can't forget a step",
+        "It's a smarter model",
+        "It needs no data"
+      ],
+      "why": "It's the same model, but with fewer ways to make a mistake."
+    }
+  ]
+}

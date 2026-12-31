@@ -29,7 +29,8 @@ def curves(names):
     models = {n: m for n, m in names.items() if not n.startswith("_") and is_model(m) and is_trained(m)}
     if np is None or not models:
         return []
-    columns = [a for a in names.values() if arrays.is_array(a) and a.ndim == 2 and a.shape[1] == 1 and a.size]
+    columns = [a for a in names.values() if arrays.is_array(a) and a.ndim == 2 and a.shape[1] == 1 and a.size
+               and a.dtype.kind in "iuf"]         # not words
     if not columns:
         return []
     low, high = min(float(c.min()) for c in columns), max(float(c.max()) for c in columns)

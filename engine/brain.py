@@ -60,6 +60,17 @@ SKILLS = {
     "nearest neighbours": ["vectors", "masks"],
     "overfitting": ["fair testing"],
     "judging models": ["yes or no models"],
+    "decision trees": ["masks", "yes or no models"],
+    "forests": ["decision trees"],
+    "scaling": ["spread", "nearest neighbours"],
+    "categories": ["fit and predict", "masks"],
+    "pipelines": ["scaling", "fair testing"],
+    "cross-validation": ["fair testing"],
+    "naive Bayes": ["chances"],
+    "support vectors": ["yes or no models"],
+    "clusters": ["nearest neighbours"],
+    "squeezing columns": ["dot product", "spread"],
+    "a full project": ["pipelines", "cross-validation"],
     "folders": [],
     "new files": ["folders"],
     "copy and move": ["new files"],
@@ -77,7 +88,9 @@ STRUCTURES = {"stacks", "queues", "linked lists", "trees", "graphs", "arrays", "
               "kinds of chart", "honest charts", "many charts", "vectors", "dot product",
               "matrices", "slopes", "chain rule", "chances", "spread",
               "fitting a line", "gradient descent", "fit and predict", "fair testing", "yes or no models",
-              "nearest neighbours", "overfitting", "judging models"}
+              "nearest neighbours", "overfitting", "judging models", "decision trees", "forests", "scaling",
+              "categories", "pipelines", "cross-validation", "naive Bayes", "support vectors", "clusters",
+              "squeezing columns", "a full project"}
 START_SCORE = 25
 STEP = 10                # the most points one answer can move a score
 TARGET = 0.7             # aim for questions you'd get right 7 times out of 10

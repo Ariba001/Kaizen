@@ -131,6 +131,7 @@ variables, so if you see the monster shrink, `size` really did get smaller.
 | `web/charts.js` | Shows the chart that Matplotlib drew |
 | `web/maths.js` | Draws the maths pictures |
 | `web/models.js` | Draws models, neighbours and the report card |
+| `web/learners.js` | Draws trees, crowds, groups, streets and pipelines |
 | `web/files.js` | Draws the folder map and the files for the Linux levels |
 | `web/outline.js` | The list on the left: chapters, levels and the ideas they teach |
 | `web/app.js` | Screens, buttons and keys |
