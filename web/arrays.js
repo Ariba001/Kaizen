@@ -39,7 +39,7 @@ function placeArrays(step, cell) {
 // Pick one cell size for the whole recording, so the picture doesn't jump.
 function setUpArrays(holder, steps) {
   const highest = (cell) => Math.max(...steps.map((step) => placeArrays(step, cell).high));
-  holder.arrays = true;
+  holder.map = arrayMap;
   holder.cell = [46, 40, 34, 28, 24].find((cell) => highest(cell) <= 270) ?? 20;
   holder.view = `0 0 640 ${Math.max(90, highest(holder.cell) + 4)}`;
 }
@@ -141,7 +141,7 @@ const ARRAY_SAMPLES = {
 
 function drawArraySample(holder, id) {
   const step = ARRAY_SAMPLES[id];
-  Object.assign(holder, { arrays: true, cell: 40, photo: id === "31-photo-filter" });
+  Object.assign(holder, { map: arrayMap, cell: 40, photo: id === "31-photo-filter" });
   const { high, wide } = placeArrays(step, 40);
   const width = Math.max(wide, high * 2.56) + 10, height = width / 2.56;
   holder.view = `${(wide - 16 - width) / 2} ${(high - height) / 2} ${width} ${height}`;

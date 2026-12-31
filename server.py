@@ -23,6 +23,7 @@ PAGES = {
     "/draw.js": ("draw.js", "text/javascript"),
     "/world.js": ("world.js", "text/javascript"),
     "/arrays.js": ("arrays.js", "text/javascript"),
+    "/tables.js": ("tables.js", "text/javascript"),
     "/outline.js": ("outline.js", "text/javascript"),
     "/files.js": ("files.js", "text/javascript"),
     "/app.js": ("app.js", "text/javascript"),
@@ -137,7 +138,7 @@ def check(brain, ask):
     info = levels.load(level)
     task, is_shell = info[stage], info["language"] == "shell"
     result = (shell.check(ask["code"], task["tests"]) if is_shell else
-              sandbox.check(ask["code"], task["function"], task["tests"], bool(info.get("arrays"))))
+              sandbox.check(ask["code"], task["function"], task["tests"], info.get("data")))
     if result["error"]:
         result["error"]["hint"] = hints.hint_for_error(result["error"])
     failed = next(((row, test) for row, test in zip(result["results"], task["tests"])

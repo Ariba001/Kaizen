@@ -1,6 +1,6 @@
 {
   "chapter": "NumPy",
-  "arrays": true,
+  "data": "arrays",
   "title": "Stretchy dough",
   "skill": "broadcasting",
   "story": "A small array can stretch like dough to fit a big one. NumPy calls it broadcasting.",

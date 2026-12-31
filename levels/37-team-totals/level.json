@@ -1,0 +1,168 @@
+{
+  "chapter": "pandas",
+  "data": "tables",
+  "title": "Team totals",
+  "skill": "grouping",
+  "story": "Players score points for their team. Put the rows into groups and squash each group into one number.",
+  "swap": [
+    {
+      "find": "[4, 7, 5, 1, 9]",
+      "options": [
+        "[2, 8, 6, 3, 1]",
+        "[5, 5, 1, 9, 3]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "Return the total points for each team. It gives the total for each player.",
+    "function": "points_per_team",
+    "tests": [
+      {
+        "args": [
+          {
+            "team": [
+              "red",
+              "blue",
+              "red"
+            ],
+            "player": [
+              "ana",
+              "ben",
+              "cleo"
+            ],
+            "points": [
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "expect": {
+          "series": {
+            "blue": 2,
+            "red": 4
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "team": [
+              "x",
+              "x"
+            ],
+            "player": [
+              "dan",
+              "eve"
+            ],
+            "points": [
+              5,
+              5
+            ]
+          }
+        ],
+        "expect": {
+          "series": {
+            "x": 10
+          }
+        }
+      }
+    ],
+    "clues": [
+      "groupby needs the column that says which group a row is in.",
+      "Each team should be one group."
+    ]
+  },
+  "write": {
+    "task": "Each row is one day in one city. Return the name of the city with the most visitors in total.",
+    "function": "busiest_city",
+    "tests": [
+      {
+        "args": [
+          {
+            "city": [
+              "Rome",
+              "Oslo",
+              "Rome"
+            ],
+            "visitors": [
+              5,
+              8,
+              6
+            ]
+          }
+        ],
+        "expect": "Rome"
+      },
+      {
+        "args": [
+          {
+            "city": [
+              "Lima",
+              "Cork"
+            ],
+            "visitors": [
+              2,
+              3
+            ]
+          }
+        ],
+        "expect": "Cork"
+      }
+    ],
+    "clues": [
+      "Group by \"city\" and add up \"visitors\".",
+      "You now have one total for each city.",
+      ".idxmax() gives the label of the biggest."
+    ]
+  },
+  "meaning": [
+    "Load pandas. Everyone gives it the short name pd.",
+    "One row for each player.",
+    "Sort the rows into teams, take the points, and add up each team.",
+    "The same groups, but the average this time.",
+    "How many rows are in each group.",
+    "The best score in each team.",
+    "agg works out several things at once. Each one becomes a column.",
+    "The label of the biggest value. That's the winning team's name, not its points.",
+    "Turn the team labels back into a normal column."
+  ],
+  "lesson": [
+    {
+      "title": "Split into groups",
+      "say": "groupby puts rows with the same team together. The colours show the groups.",
+      "code": "import pandas as pd\ngames = pd.DataFrame({\"team\": [\"red\", \"blue\", \"red\", \"blue\", \"red\"], \"player\": [\"ana\", \"ben\", \"cleo\", \"dan\", \"eve\"], \"points\": [4, 7, 5, 1, 9]})\ntotals = games.groupby(\"team\")[\"points\"].sum()",
+      "ask": "How many answers do we get?",
+      "choices": [
+        "2",
+        "5",
+        "1"
+      ],
+      "why": "One for each team."
+    },
+    {
+      "title": "Squash each group",
+      "say": "sum, mean, max and size each turn a group into one number.",
+      "code": "import pandas as pd\ngames = pd.DataFrame({\"team\": [\"red\", \"blue\", \"red\", \"blue\", \"red\"], \"player\": [\"ana\", \"ben\", \"cleo\", \"dan\", \"eve\"], \"points\": [4, 7, 5, 1, 9]})\nsizes = games.groupby(\"team\").size()\nbest = games.groupby(\"team\")[\"points\"].max()",
+      "ask": "Which one counts the rows in a group?",
+      "choices": [
+        "size",
+        "sum",
+        "max"
+      ],
+      "why": "size counts rows. sum adds up the values."
+    },
+    {
+      "title": "Which group wins?",
+      "say": "max gives the biggest value. idxmax gives its label.",
+      "code": "import pandas as pd\ngames = pd.DataFrame({\"team\": [\"red\", \"blue\", \"red\", \"blue\", \"red\"], \"player\": [\"ana\", \"ben\", \"cleo\", \"dan\", \"eve\"], \"points\": [4, 7, 5, 1, 9]})\ntotals = games.groupby(\"team\")[\"points\"].sum()\nwinner = totals.idxmax()",
+      "ask": "What would totals.max() give?",
+      "choices": [
+        "18",
+        "red",
+        "8"
+      ],
+      "why": "The biggest total itself: 4 + 5 + 9."
+    }
+  ]
+}

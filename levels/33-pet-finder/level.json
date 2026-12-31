@@ -1,0 +1,174 @@
+{
+  "chapter": "pandas",
+  "data": "tables",
+  "title": "The pet finder",
+  "skill": "picking rows",
+  "story": "The pet shelter labels every cage. Find the right animal by its label, or by its position.",
+  "swap": [
+    {
+      "find": "row = pets.loc[\"b\"]",
+      "options": [
+        "row = pets.loc[\"c\"]",
+        "row = pets.loc[\"d\"]"
+      ]
+    },
+    {
+      "find": "age = pets.loc[\"c\", \"age\"]",
+      "options": [
+        "age = pets.loc[\"d\", \"age\"]",
+        "age = pets.loc[\"b\", \"age\"]"
+      ]
+    },
+    {
+      "find": "[5, 3, 1, 7]",
+      "options": [
+        "[4, 8, 2, 6]",
+        "[9, 2, 3, 5]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "first_three(table) should return the first 3 rows, but it returns 4.",
+    "function": "first_three",
+    "tests": [
+      {
+        "args": [
+          {
+            "n": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          }
+        ],
+        "expect": {
+          "n": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      {
+        "args": [
+          {
+            "n": [
+              9,
+              8,
+              7,
+              6
+            ]
+          }
+        ],
+        "expect": {
+          "n": [
+            9,
+            8,
+            7
+          ]
+        }
+      }
+    ],
+    "clues": [
+      "With loc, the end of a slice is included.",
+      "iloc counts positions and leaves the end out."
+    ]
+  },
+  "write": {
+    "task": "Return the age of the pet with this name. Use the names as row labels, then look it up.",
+    "function": "find_age",
+    "tests": [
+      {
+        "args": [
+          {
+            "name": [
+              "Rex",
+              "Tom"
+            ],
+            "age": [
+              5,
+              3
+            ]
+          },
+          "Tom"
+        ],
+        "expect": 3
+      },
+      {
+        "args": [
+          {
+            "name": [
+              "Bo",
+              "Kiki",
+              "Ed"
+            ],
+            "age": [
+              7,
+              1,
+              4
+            ]
+          },
+          "Bo"
+        ],
+        "expect": 7
+      }
+    ],
+    "clues": [
+      "pets.set_index(\"name\") makes the names into labels.",
+      "Then .loc[row, column] finds one cell.",
+      "The row is name, and the column is \"age\"."
+    ]
+  },
+  "meaning": [
+    "Load pandas. Everyone gives it the short name pd.",
+    "Here the rows have letters as labels.",
+    "loc picks by label. This is the row with that letter.",
+    "iloc picks by position. 0 is the first row, whatever its label is.",
+    "The row label, a comma, then the column.",
+    "A slice of labels. Careful: with loc, the end is included.",
+    "A slice of positions. Here the end is left out, like in a list. It's the same two rows.",
+    "A list of rows and a list of columns.",
+    "Use loc on the left to change one cell.",
+    "-1 is the last row, and 0 is the first column."
+  ],
+  "lesson": [
+    {
+      "title": "loc uses labels",
+      "say": "Say which row by its label.",
+      "code": "import pandas as pd\npets = pd.DataFrame({\"name\": [\"Rex\", \"Tom\", \"Kiki\", \"Bo\"], \"age\": [5, 3, 1, 7]}, index=[\"a\", \"b\", \"c\", \"d\"])\nrow = pets.loc[\"b\"]",
+      "ask": "Which pet is in row d?",
+      "choices": [
+        "Bo",
+        "Rex",
+        "Kiki"
+      ],
+      "why": "d is the label of the last row."
+    },
+    {
+      "title": "iloc uses positions",
+      "say": "The i stands for integer, a whole number. Counting starts at 0.",
+      "code": "import pandas as pd\npets = pd.DataFrame({\"name\": [\"Rex\", \"Tom\", \"Kiki\", \"Bo\"], \"age\": [5, 3, 1, 7]}, index=[\"a\", \"b\", \"c\", \"d\"])\nfirst = pets.iloc[0]\nlast = pets.iloc[-1]",
+      "ask": "Which one finds Tom?",
+      "choices": [
+        "pets.iloc[1]",
+        "pets.iloc[2]",
+        "pets.iloc[\"b\"]"
+      ],
+      "why": "Tom is the second row, and that is position 1."
+    },
+    {
+      "title": "The end of a slice",
+      "say": "loc includes the end. iloc leaves it out.",
+      "code": "import pandas as pd\npets = pd.DataFrame({\"name\": [\"Rex\", \"Tom\", \"Kiki\", \"Bo\"], \"age\": [5, 3, 1, 7]}, index=[\"a\", \"b\", \"c\", \"d\"])\nby_label = pets.loc[\"a\":\"c\"]\nby_place = pets.iloc[0:2]",
+      "ask": "How many rows does pets.iloc[0:3] give?",
+      "choices": [
+        "3",
+        "4",
+        "2"
+      ],
+      "why": "Positions 0, 1 and 2. The 3 is left out."
+    }
+  ]
+}

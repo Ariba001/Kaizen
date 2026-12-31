@@ -1,6 +1,6 @@
 {
   "chapter": "NumPy",
-  "arrays": true,
+  "data": "arrays",
   "title": "The price machine",
   "skill": "array maths",
   "story": "A shop changes every price at once. No loop needed.",

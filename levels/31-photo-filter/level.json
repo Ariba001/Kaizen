@@ -1,6 +1,6 @@
 {
   "chapter": "NumPy",
-  "arrays": true,
+  "data": "arrays",
   "title": "Project: the photo filter",
   "skill": "images",
   "story": "A photo is just an array: 0 is black and 255 is white. Use everything you learned to build filters.",

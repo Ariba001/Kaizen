@@ -51,6 +51,14 @@ goes. To find the picked cells it uses a trick: it makes a second array holding
 0, 1, 2, 3... and slices that one in the same way. The numbers that come out are
 the cells that were picked. All of this is in `engine/arrays.py`.
 
+## The pandas levels
+
+These work like the NumPy levels, but with tables. Before each line, the recorder
+notes three things: which cells the line picks, which group each row is in, and
+which rows of two tables belong together. The picture lights up the picked cells
+and gives each group, or each pair of matching rows, its own colour. A hole in the
+data (NaN) is always red. All of this is in `engine/tables.py`.
+
 ## The five stages
 
 1. **Learn:** Byte explains one idea at a time, and you run each one.
@@ -68,6 +76,7 @@ variables, so if you see the monster shrink, `size` really did get smaller.
 |---|---|
 | `engine/recorder.py` | Runs code and takes snapshots |
 | `engine/arrays.py` | Describes NumPy arrays, and what a line does to them |
+| `engine/tables.py` | Describes pandas tables, and what a line does to them |
 | `engine/questions.py` | Makes questions, wrong answers and sentences |
 | `engine/shell_recorder.py` | Runs Linux commands and takes snapshots of the folders |
 | `engine/shell.py` | Questions, sentences and checks for Linux commands |
@@ -80,6 +89,7 @@ variables, so if you see the monster shrink, `size` really did get smaller.
 | `web/draw.js` | Draws the memory boxes and arrows |
 | `web/world.js` | Draws the story picture for each level, plus Byte and the bug |
 | `web/arrays.js` | Draws NumPy arrays as coloured cells |
+| `web/tables.js` | Draws pandas tables |
 | `web/files.js` | Draws the folder map and the files for the Linux levels |
 | `web/outline.js` | The list on the left: chapters, levels and the ideas they teach |
 | `web/app.js` | Screens, buttons and keys |
@@ -111,8 +121,11 @@ Copy a folder in `levels/` and change its files:
 
 Add a picture for it in `web/world.js`, in both `WORLDS` and `SAMPLES`.
 
-A NumPy level has `"arrays": true`, which turns the lists in its tests into arrays.
-Its small picture goes in `ARRAY_SAMPLES` in `web/arrays.js`. A new chapter must
+A NumPy level has `"data": "arrays"`, which turns the lists in its tests into arrays.
+Its small picture goes in `ARRAY_SAMPLES` in `web/arrays.js`. A pandas level has
+`"data": "tables"`. Its tests write a table as `{"column": [values]}` and a single
+column as `{"series": {"label": value}}`, and its small picture goes in
+`TABLE_SAMPLES` in `web/tables.js`. A new chapter must
 be added to `SECTIONS` in `engine/levels.py`.
 
 A Linux level has `"language": "shell"`, its programs end in `.sh`, and each line

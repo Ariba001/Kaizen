@@ -132,6 +132,8 @@ select { font: inherit; padding: 8px 10px; border: 2px solid var(--ink); border-
 
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 14px 0; }
 .choices button { text-align: left; font-family: var(--mono); font-size: 1.05rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+.choices.tall { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); align-items: start; }
+.choices.tall button { font-size: .8rem; line-height: 1.4; padding: 8px 10px; }
 .choices button:disabled { opacity: 1; }
 .choices .right { background: var(--truth); }
 .choices .wrong { background: #ffd0cb; }
@@ -178,7 +180,7 @@ button.quiet:hover:not(:disabled) { background: #33466f; }
 .part li { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* ---------- NumPy levels ---------- */
-.player .world.arrays svg { max-height: 330px; }
+.player .world.arrays svg { max-height: 350px; }
 .scene.only-frames { grid-template-columns: 1fr; min-height: 100px; }
 .scene.only-frames > div:empty { display: none; }
 .scene.only-frames .frame { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 28px; }

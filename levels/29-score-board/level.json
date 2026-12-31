@@ -1,6 +1,6 @@
 {
   "chapter": "NumPy",
-  "arrays": true,
+  "data": "arrays",
   "title": "The score board",
   "skill": "axes",
   "story": "Add up the board in two directions: down for each game, or across for each player.",

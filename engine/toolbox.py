@@ -43,6 +43,36 @@ PYTHON = {
     ".size": "how many cells there are",
     ".dtype": "the kind of number inside",
     ".T": "flips rows and columns",
+    "pd.DataFrame()": "makes a table from columns",
+    "pd.concat()": "puts one table under another",
+    "pd.read_csv()": "reads a table from a file",
+    "pd.to_datetime()": "turns text into real dates",
+    "io.StringIO()": "makes some text behave like a file",
+    ".head()": "takes the first rows",
+    ".columns": "the names of the columns",
+    ".set_index()": "uses a column as the row labels",
+    ".reset_index()": "turns the row labels back into a column",
+    ".loc": "picks by label. The end of a slice is included",
+    ".iloc": "picks by position. The end of a slice is left out",
+    ".isin()": "asks if each value is in a list",
+    ".sort_values()": "puts the rows in order",
+    ".rename()": "changes the names of columns",
+    ".drop()": "removes columns or rows",
+    ".str": "uses a text method on every cell of a column",
+    ".strip()": "cuts spaces off both ends of some text",
+    ".lower()": "makes text all small letters",
+    ".isna()": "asks which cells are missing",
+    ".dropna()": "removes rows with missing cells",
+    ".fillna()": "puts a value into the missing cells",
+    ".drop_duplicates()": "removes repeated rows",
+    ".groupby()": "sorts the rows into groups",
+    ".size()": "counts the rows in each group",
+    ".agg()": "works out several things at once",
+    ".idxmax()": "gives the label of the biggest value",
+    ".merge()": "joins two tables where a column matches",
+    ".value_counts()": "counts how often each value appears",
+    ".dt": "takes a part of a date, such as the month",
+    ".pivot_table()": "groups by two things: one for the rows, one for the columns",
     "[ : ]": "takes a slice, from one position up to another",
     "@": "multiplies row by column and adds up",
     "for": "repeats once for each item",
@@ -85,6 +115,7 @@ def python_tools(code):
     made_here = {n.name: type(n) for n in ast.walk(tree)
                  if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
     nodes = [n for n in ast.walk(tree) if hasattr(n, "lineno")]
+    called = [n.func for n in nodes if isinstance(n, ast.Call)]     # .size() is not .size
     if any(isinstance(n, ast.Slice) for n in nodes):
         found["[ : ]"] = PYTHON["[ : ]"]
     for node in sorted(nodes, key=lambda n: (n.lineno, n.col_offset)):
@@ -93,11 +124,11 @@ def python_tools(code):
             found[name] = PYTHON[name]
         elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.MatMult):
             found["@"] = PYTHON["@"]
-        elif isinstance(node, ast.Attribute) and f".{node.attr}" in PYTHON:
+        elif isinstance(node, ast.Attribute) and f".{node.attr}" in PYTHON and node not in called:
             found[f".{node.attr}"] = PYTHON[f".{node.attr}"]
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
             whole = ast.unparse(node.func)
-            name = f"{whole}()" if whole.startswith("np.") else f".{node.func.attr}()"
+            name = f"{whole}()" if whole.startswith(("np.", "pd.", "io.")) else f".{node.func.attr}()"
             found[name] = PYTHON.get(name, "is something this value can do")
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             name = node.func.id + "()"
@@ -142,13 +173,29 @@ def tools(language, *codes):
 def call(info, stage, test):
     """The line of Python that runs one test, such as undo(['a', 'b'])."""
     def write(value):
-        return f"np.array({value!r})" if info.get("arrays") and isinstance(value, list) else repr(value)
+        if info.get("data") == "arrays" and isinstance(value, list):
+            return f"np.array({value!r})"
+        if info.get("data") == "tables" and isinstance(value, dict):
+            return f"pd.DataFrame({value!r})"
+        return repr(value)
     return f"{info[stage]['function']}({', '.join(write(a) for a in test['args'])})"
+
+
+def in_words(want):
+    """What a table test expects, without writing out the whole table."""
+    if isinstance(want, dict) and "series" in want:
+        return ", ".join(f"{label}: {value}" for label, value in want["series"].items())
+    if isinstance(want, dict):
+        count = len(next(iter(want.values())))
+        return f"{count} row{'s' * (count != 1)} with the columns {', '.join(want)}"
+    return repr(want)
 
 
 def test_asks(info, stage):
     """What the tests will try, in words."""
     task = info[stage]
+    if info.get("data") == "tables":
+        return [f"{task['function']}(...) should give {in_words(t['expect'])}" for t in task["tests"]]
     if info["language"] != "shell":
         return [f"{call(info, stage, t)} should give {t['expect']!r}" for t in task["tests"]]
     asks = []

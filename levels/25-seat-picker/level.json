@@ -1,6 +1,6 @@
 {
   "chapter": "NumPy",
-  "arrays": true,
+  "data": "arrays",
   "title": "The seat picker",
   "skill": "slicing arrays",
   "story": "A cinema has rows and columns of seats. Pick exactly the ones you want.",

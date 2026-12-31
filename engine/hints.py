@@ -12,6 +12,9 @@ MISTAKES = {
     "wrong-shape": "Count rows first, then columns. (2, 3) means 2 rows with 3 numbers in each.",
     "wrong-axis": "That goes along the other direction. axis=0 squashes the rows together, and axis=1 squashes the columns.",
     "wrong-cells": "Those are different cells. Rows come first, counting starts at 0, and the end of a slice is left out.",
+    "wrong-rows": "Those aren't the rows this line keeps. Check each row against the line, one at a time.",
+    "wrong-group": "Right groups, wrong sum. Check whether the line adds up, counts, averages or takes the biggest.",
+    "wrong-join": "Think about the rows with no partner. A normal merge drops them, and how='left' keeps every row of the first table.",
     "wrong-branch": "Put the current values into the condition. True goes inside the block, False skips it.",
     "wrong-place": "That belongs to a different folder. Find where Byte is standing, then follow the path from there.",
     "wrong-lines": "Those aren't the lines this command picks. Check which end it reads, and what it keeps or drops.",
@@ -28,7 +31,7 @@ ERRORS = {
     "UnboundLocalError": "This variable is used before it gets a value inside the function.",
     "TypeError": "Two kinds of value don't fit together here, such as text and a number.",
     "IndexError": "That position is past the end. A list of 3 items has positions 0, 1 and 2.",
-    "KeyError": "That key isn't in the dictionary. Check with 'in', or use .get().",
+    "KeyError": "There is no key or column with that name. Check the spelling. To take several columns of a table, use two pairs of brackets.",
     "ZeroDivisionError": "Something is being divided by zero.",
     "AttributeError": "This value doesn't have that method. Check what type it is.",
     "RecursionError": "The function never stops calling itself. It needs a case that returns directly.",
@@ -65,6 +68,7 @@ ARRAYS = {
     "cannot reshape": "The new shape needs a different number of cells. Rows times columns must stay the same.",
     "matmul": "For @, the columns on the left must match the rows on the right.",
     "too many indices": "You gave more positions than this array has directions.",
+    "truth value of a Series": "A column has many True and False values, so 'and' can't choose. Use & instead, with brackets around each side.",
     "truth value of an array": "An array has many True and False values, so 'if' can't choose. Use .any() or .all(). To join conditions, use & and |, with brackets around each side.",
     "out of bounds": "That position is past the end. Counting starts at 0.",
     "only 0-dimensional arrays": "This wants one number, but you gave it a whole array.",
@@ -97,6 +101,9 @@ def hint_for_result(row):
         if got != "None":
             return (f"Your answer has the shape {mine}, but it should be {wanted}." if mine
                     else f"Return an array with the shape {wanted}, not a single value or a list.")
+    if row.get("tables") and row["tables"][0] != row["tables"][1] and got != "None":
+        mine, wanted = row["tables"]
+        return f"You returned {mine or 'a single value'}. It should be {wanted}."
     if got == "None":
         return "Your function returned nothing. Did you forget 'return'?"
     try:

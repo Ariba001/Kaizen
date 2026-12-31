@@ -369,8 +369,8 @@ function plain(value, heap, made = new Map()) {
 }
 
 function drawWorld(holder, id, state) {
-  // NumPy levels use arrays.js, and Linux levels use files.js.
-  const things = holder.arrays ? arrayMap(state, holder) : (WORLDS[id] || folderMap)(state);
+  // NumPy levels use arrays.js, pandas levels use tables.js, and Linux levels use files.js.
+  const things = holder.map ? holder.map(state, holder) : (WORLDS[id] || folderMap)(state);
   const before = holder.places || new Map();
   holder.places = new Map(things.map((t) => [t.key, t]));
   const spot = (t) => `translate(${t.x}px, ${t.y}px) scale(${t.scale})`;
@@ -389,7 +389,7 @@ function drawWorld(holder, id, state) {
 }
 
 function worldFromStep(holder, id, step) {
-  if (step.files || holder.arrays) return drawWorld(holder, id, step);
+  if (step.files || holder.map) return drawWorld(holder, id, step);
   const frames = step.frames.map((f) => ({ name: f.name,
     vars: Object.fromEntries(Object.entries(f.vars).map(([k, x]) => [k, plain(x, step.heap)])) }));
   const running = step.frames.at(-1);
@@ -407,11 +407,15 @@ function setUpPicture(holder, id, steps) {
     holder.photo = id === "31-photo-filter";
     setUpArrays(holder, steps);
     holder.classList.add("arrays");
+  } else if (usesTables(steps)) {
+    setUpTables(holder, steps);
+    holder.classList.add("arrays");
   }
 }
 
 function worldSample(holder, id) {
   if (ARRAY_SAMPLES[id]) return drawArraySample(holder, id);
+  if (TABLE_SAMPLES[id]) return drawTableSample(holder, id);
   if (FOLDER_SAMPLES[id]) {
     holder.view = sampleView(FOLDER_SAMPLES[id]);
     return drawWorld(holder, id, FOLDER_SAMPLES[id]);

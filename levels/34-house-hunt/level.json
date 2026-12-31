@@ -1,0 +1,209 @@
+{
+  "chapter": "pandas",
+  "data": "tables",
+  "title": "The house hunt",
+  "skill": "filtering tables",
+  "story": "You need a home. Ask the table questions until only good ones are left.",
+  "swap": [
+    {
+      "find": "[150, 320, 180, 90]",
+      "options": [
+        "[210, 170, 160, 250]",
+        "[120, 190, 300, 140]"
+      ]
+    },
+    {
+      "find": "[2, 4, 3, 1]",
+      "options": [
+        "[3, 2, 5, 4]",
+        "[4, 1, 2, 3]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "Return the homes that cost less than 200 and have at least 3 rooms. It crashes, because 'and' can't work on whole columns.",
+    "function": "cheap_and_big",
+    "tests": [
+      {
+        "args": [
+          {
+            "town": [
+              "A",
+              "B",
+              "C"
+            ],
+            "rooms": [
+              3,
+              1,
+              4
+            ],
+            "price": [
+              150,
+              90,
+              400
+            ]
+          }
+        ],
+        "expect": {
+          "town": [
+            "A"
+          ],
+          "rooms": [
+            3
+          ],
+          "price": [
+            150
+          ]
+        }
+      },
+      {
+        "args": [
+          {
+            "town": [
+              "D",
+              "E"
+            ],
+            "rooms": [
+              5,
+              3
+            ],
+            "price": [
+              199,
+              100
+            ]
+          }
+        ],
+        "expect": {
+          "town": [
+            "D",
+            "E"
+          ],
+          "rooms": [
+            5,
+            3
+          ],
+          "price": [
+            199,
+            100
+          ]
+        }
+      }
+    ],
+    "clues": [
+      "Use & instead of 'and'.",
+      "Put brackets around each question."
+    ]
+  },
+  "write": {
+    "task": "Return the two rows with the most points, the highest first.",
+    "function": "top_two",
+    "tests": [
+      {
+        "args": [
+          {
+            "name": [
+              "ana",
+              "ben",
+              "cleo"
+            ],
+            "points": [
+              5,
+              9,
+              7
+            ]
+          }
+        ],
+        "expect": {
+          "name": [
+            "ben",
+            "cleo"
+          ],
+          "points": [
+            9,
+            7
+          ]
+        }
+      },
+      {
+        "args": [
+          {
+            "name": [
+              "dan",
+              "eve",
+              "fay"
+            ],
+            "points": [
+              8,
+              1,
+              2
+            ]
+          }
+        ],
+        "expect": {
+          "name": [
+            "dan",
+            "fay"
+          ],
+          "points": [
+            8,
+            2
+          ]
+        }
+      }
+    ],
+    "clues": [
+      "sort_values(\"points\") puts the lowest first.",
+      "ascending=False turns the order round.",
+      ".head(2) takes the first two rows."
+    ]
+  },
+  "meaning": [
+    "Load pandas. Everyone gives it the short name pd.",
+    "Four homes with their rooms and price.",
+    "The question gives True or False for each row, and only the True rows stay.",
+    "Another question. Notice that the rows keep their old labels.",
+    "& means both must be true. Each question needs its own brackets.",
+    "isin asks if the town is one of these.",
+    "Put the rows in order, cheapest first.",
+    "Most rooms first, then take the top row.",
+    "True counts as 1, so this counts the cheap homes."
+  ],
+  "lesson": [
+    {
+      "title": "Ask every row",
+      "say": "A question about a column gives one True or False per row.",
+      "code": "import pandas as pd\nhomes = pd.DataFrame({\"town\": [\"Rome\", \"Oslo\", \"Lima\", \"Cork\"], \"rooms\": [2, 4, 3, 1], \"price\": [150, 320, 180, 90]})\nanswer = homes[\"price\"] < 200\ncheap = homes[answer]",
+      "ask": "Which home was left out?",
+      "choices": [
+        "Oslo",
+        "Cork",
+        "Rome"
+      ],
+      "why": "Oslo costs 320, so its answer was False."
+    },
+    {
+      "title": "Two questions at once",
+      "say": "& means and. | means or. Always put brackets around each question.",
+      "code": "import pandas as pd\nhomes = pd.DataFrame({\"town\": [\"Rome\", \"Oslo\", \"Lima\", \"Cork\"], \"rooms\": [2, 4, 3, 1], \"price\": [150, 320, 180, 90]})\nboth = homes[(homes[\"price\"] < 200) & (homes[\"rooms\"] >= 3)]",
+      "ask": "Why isn't Rome in the answer?",
+      "choices": [
+        "It has only 2 rooms",
+        "It costs too much",
+        "It's too far"
+      ],
+      "why": "It is cheap, but it fails the second question."
+    },
+    {
+      "title": "Put them in order",
+      "say": "sort_values moves whole rows, so each home keeps its own facts.",
+      "code": "import pandas as pd\nhomes = pd.DataFrame({\"town\": [\"Rome\", \"Oslo\", \"Lima\", \"Cork\"], \"rooms\": [2, 4, 3, 1], \"price\": [150, 320, 180, 90]})\nordered = homes.sort_values(\"price\")",
+      "ask": "What does ascending=False do?",
+      "choices": [
+        "Biggest first",
+        "Smallest first",
+        "Removes rows"
+      ],
+      "why": "Ascending means going up, so False means going down."
+    }
+  ]
+}

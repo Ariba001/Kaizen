@@ -1,0 +1,193 @@
+{
+  "chapter": "pandas",
+  "data": "tables",
+  "title": "The corner shop",
+  "skill": "new columns",
+  "story": "The shop has prices and amounts. Work out new columns from the old ones.",
+  "swap": [
+    {
+      "find": "[2, 5, 9]",
+      "options": [
+        "[3, 8, 4]",
+        "[1, 7, 6]"
+      ]
+    },
+    {
+      "find": "[6, 1, 3]",
+      "options": [
+        "[2, 4, 1]",
+        "[5, 2, 2]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "Return the whole table with a new column called total, which is price times amount. It returns only the numbers.",
+    "function": "add_total",
+    "tests": [
+      {
+        "args": [
+          {
+            "price": [
+              2,
+              3
+            ],
+            "amount": [
+              5,
+              1
+            ]
+          }
+        ],
+        "expect": {
+          "price": [
+            2,
+            3
+          ],
+          "amount": [
+            5,
+            1
+          ],
+          "total": [
+            10,
+            3
+          ]
+        }
+      },
+      {
+        "args": [
+          {
+            "price": [
+              4
+            ],
+            "amount": [
+              0
+            ]
+          }
+        ],
+        "expect": {
+          "price": [
+            4
+          ],
+          "amount": [
+            0
+          ],
+          "total": [
+            0
+          ]
+        }
+      }
+    ],
+    "clues": [
+      "Store the result in shop[\"total\"] first.",
+      "Then return shop, the whole table."
+    ]
+  },
+  "write": {
+    "task": "Add a column called full with the first name, a space, and the last name. Return the table.",
+    "function": "add_full_name",
+    "tests": [
+      {
+        "args": [
+          {
+            "first": [
+              "Ana",
+              "Ben"
+            ],
+            "last": [
+              "Diaz",
+              "Cole"
+            ]
+          }
+        ],
+        "expect": {
+          "first": [
+            "Ana",
+            "Ben"
+          ],
+          "last": [
+            "Diaz",
+            "Cole"
+          ],
+          "full": [
+            "Ana Diaz",
+            "Ben Cole"
+          ]
+        }
+      },
+      {
+        "args": [
+          {
+            "first": [
+              "Eve"
+            ],
+            "last": [
+              "Fox"
+            ]
+          }
+        ],
+        "expect": {
+          "first": [
+            "Eve"
+          ],
+          "last": [
+            "Fox"
+          ],
+          "full": [
+            "Eve Fox"
+          ]
+        }
+      }
+    ],
+    "clues": [
+      "+ joins text, and it works on whole columns too.",
+      "people[\"first\"] + \" \" + people[\"last\"]",
+      "Store it in a new column, then return people."
+    ]
+  },
+  "meaning": [
+    "Load pandas. Everyone gives it the short name pd.",
+    "Three items, with a price and how many were sold.",
+    "A new name on the left makes a new column. The maths happens row by row.",
+    "Add up the new column.",
+    "A question makes a column of True and False.",
+    "An old name on the left replaces that column. .str uses a text method on every cell.",
+    "Change a column's name. You get a new table back, so store it again.",
+    "Remove a column."
+  ],
+  "lesson": [
+    {
+      "title": "Make a new column",
+      "say": "Two columns are multiplied row by row, with no loop.",
+      "code": "import pandas as pd\nshop = pd.DataFrame({\"item\": [\"pen\", \"cup\", \"bag\"], \"price\": [2, 5, 9], \"amount\": [6, 1, 3]})\nshop[\"cost\"] = shop[\"price\"] * shop[\"amount\"]",
+      "ask": "Where did the 27 come from?",
+      "choices": [
+        "9 times 3",
+        "9 plus 3",
+        "2 times 6"
+      ],
+      "why": "The bag costs 9, and 3 were sold."
+    },
+    {
+      "title": "Change text in every row",
+      "say": "Put .str before a text method such as upper or strip.",
+      "code": "import pandas as pd\nshop = pd.DataFrame({\"item\": [\"pen\", \"cup\", \"bag\"], \"price\": [2, 5, 9], \"amount\": [6, 1, 3]})\nshop[\"item\"] = shop[\"item\"].str.upper()",
+      "ask": "How many cells changed?",
+      "choices": [
+        "3",
+        "1",
+        "9"
+      ],
+      "why": "Every cell in the item column."
+    },
+    {
+      "title": "Keep the result",
+      "say": "rename and drop don't change your table. They hand you a new one.",
+      "code": "import pandas as pd\nshop = pd.DataFrame({\"item\": [\"pen\", \"cup\", \"bag\"], \"price\": [2, 5, 9], \"amount\": [6, 1, 3]})\nshop.drop(columns=[\"price\"])\nsmall = shop.drop(columns=[\"price\"])",
+      "ask": "Does shop still have a price column?",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "why": "drop gave back a new table, and we stored that one in small."
+    }
+  ]
+}

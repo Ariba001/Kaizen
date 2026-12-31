@@ -36,10 +36,15 @@ function cameFrom(before, now, i) {
   return j === -1 ? i : j;
 }
 
-// Arrays are drawn in the picture above, so here they are only a short label.
+// Arrays and tables are drawn in the picture above, so here they are only a short label.
+const inPicture = (thing) => thing?.kind === "array" || thing?.kind === "table";
 function varBox(value, heap, changed) {
   const thing = heap[value.ref];
-  if (thing?.kind !== "array") return valueBox(value, changed);
+  if (!inPicture(thing)) return valueBox(value, changed);
+  if (thing.kind === "table") {
+    return el("span", { class: `value array${changed ? " changed" : ""}` },
+      `${thing.shape.length === 1 ? "column" : "table"} ${shapeText(thing.shape)}`);
+  }
   return el("span", { class: `value array${changed ? " changed" : ""}` },
     `array (${thing.shape.join(", ")}${thing.shape.length === 1 ? "," : ""}) ${thing.dtype}`);
 }
@@ -135,7 +140,7 @@ function drawStep(scene, step, before, pointers) {
     left.append(box);
   }
   for (const [id, thing] of Object.entries(step.heap)) {
-    if (thing.kind === "array") continue;
+    if (inPicture(thing)) continue;
     // Find position variables, such as i in bars[i], to mark on this list.
     const markers = [];
     for (const [name, value] of Object.entries(running.vars)) {
@@ -147,7 +152,7 @@ function drawStep(scene, step, before, pointers) {
     }
     right.append(drawThing(id, thing, before?.heap[id], markers));
   }
-  scene.classList.toggle("only-frames", !right.children.length && usesArrays([step]));
+  scene.classList.toggle("only-frames", !right.children.length && Object.values(step.heap).some(inPicture));
   scene.replaceChildren(left, right);
   drawArrows(scene);
 

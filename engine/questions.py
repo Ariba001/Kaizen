@@ -114,6 +114,8 @@ def show(value, heap, depth=0):
         return "..."
     if thing["kind"] == "array":
         return show_array(thing)
+    if thing["kind"] == "table":
+        return show_table(thing)
     items = [(k, show(v, heap, depth + 1)) for k, v in thing["items"]]
     if thing["kind"] == "dict":
         return "{" + ", ".join(f"{k}: {v}" for k, v in items) + "}"
@@ -147,6 +149,31 @@ def show_array(array):
     return "[" + ", ".join(array["cells"]) + "]"
 
 
+def show_table(table, rows=None):
+    """A table as tidy text, like print() shows it. `rows` can replace its rows."""
+    if table["rows"] is None or table["size"] > 24:
+        return f"a table of shape {show_shape(table)}..."       # too big to ask about
+    rows = [[label, *row] for label, row in zip(table["index"], table["rows"])] if rows is None else rows
+    if len(table["shape"]) == 1:
+        lines = rows                      # a Series has no column names on top
+    else:
+        lines = [["", *table["columns"]], *rows]
+    wide = [max(len(line[i]) for line in lines) for i in range(len(lines[0]))] if lines else []
+    return "\n".join("  ".join(cell.rjust(w) for cell, w in zip(line, wide)).rstrip() for line in lines) or "(no rows)"
+
+
+def table_words(table):
+    """A table in a few words, for the story."""
+    if len(table["shape"]) == 1:
+        if table["rows"] is not None and table["size"] <= 6:
+            return "{" + ", ".join(f"{i}: {r[0]}" for i, r in zip(table["index"], table["rows"])) + "}"
+        return f"a column with {table['size']} values"
+    rows, columns = table["shape"]
+    missing = sum(row.count("NaN") for row in table["rows"] or [])
+    return (f"a table with {rows} row{'s' * (rows != 1)} and {columns} column{'s' * (columns != 1)}"
+            + (f" ({missing} missing)" if missing else ""))
+
+
 def show_shape(array):
     sizes = ", ".join(map(str, array["shape"]))
     return f"({sizes},)" if len(array["shape"]) == 1 else f"({sizes})"
@@ -169,6 +196,8 @@ def is_object(value, heap):
 
 def brief(value, heap):
     """A short name for an object, such as: Clue 'tree'."""
+    if look_up(value, heap) and look_up(value, heap)["kind"] == "table":
+        return table_words(look_up(value, heap))
     if not is_object(value, heap):
         return re.sub(r"\[ +", "[", show(value, heap).replace("\n", "")).removesuffix("...") if (
             "ref" in value and look_up(value, heap)["kind"] == "array") else show(value, heap)
@@ -320,6 +349,80 @@ def wrong_arrays(node, name, step, after):
     return wrong + [(show_array(a), "mixed-up") for a in before.values()]
 
 
+def wrong_tables(node, name, step, after):
+    """Believable wrong tables: the rows that should go, the wrong order..."""
+    table = look_up(after["frames"][-1]["vars"][name], after["heap"])
+    before = {n: look_up(v, step["heap"]) for n, v in step["frames"][-1]["vars"].items() if "ref" in v}
+    before = {n: t for n, t in before.items() if t["kind"] == "table" and t["rows"] is not None}
+    rows = [[label, *row] for label, row in zip(table["index"], table["rows"])]
+    wrong = []
+    # Picked some rows? Then offer the rows that were left out, or one row too many.
+    for source, cells in step.get("picks", {}).items():
+        origin = before.get(source)
+        if not origin:
+            continue
+        if len(table["shape"]) == 1 and table["index"] == origin["columns"]:
+            wrong += [(show_table(table, [list(pair) for pair in zip(origin["columns"], r)]), "wrong-rows")
+                      for r in origin["rows"]]            # one whole row: offer the others
+        if [c for c in table["columns"] if c not in origin["columns"]]:
+            continue
+        spots = [origin["columns"].index(c) for c in table["columns"]]
+        part = [[i, *[r[s] for s in spots]] for i, r in zip(origin["index"], origin["rows"])]
+        kept = [r for r in part if r[0] in table["index"]]
+        left_out = [r for r in part if r[0] not in table["index"]]
+        wrong += [(show_table(table, left_out), "wrong-rows")] if left_out else []
+        wrong += [(show_table(table, kept + [r]), "wrong-rows") for r in left_out[:1]]
+        wrong.append((show_table(table, kept), "wrong-order"))
+    # Grouped? Then offer the other ways of squashing a group into one number.
+    groups = step.get("groups")
+    if groups and groups["name"] in before and len(table["shape"]) == 1:
+        origin = before[groups["name"]]
+        for c, column in enumerate(origin["columns"]):
+            values = [r[c] for r in origin["rows"]]
+            if not all(as_number(v) is not None for v in values):
+                continue
+            sorts = [[as_number(v) for v, g in zip(values, groups["codes"]) if g == k] for k in range(len(rows))]
+            for work in (sum, max, min, len, lambda g: round(sum(g) / len(g), 4)):
+                tried = [work(g) for g in sorts if g]
+                if len(tried) == len(rows):
+                    if "." in rows[0][1]:
+                        tried = [float(t) for t in tried]
+                    wrong.append((show_table(table, [[r[0], repr(t)] for r, t in zip(rows, tried)]), "wrong-group"))
+    # Joined? Then offer the join that keeps, or drops, the rows without a partner.
+    match = step.get("match")
+    if match:
+        full = [r for r in rows if "NaN" not in r]
+        if full != rows:
+            wrong.append((show_table(table, full), "wrong-join"))
+        left = before.get(match["left"])
+        if left and len(set(match["from"])) < len(left["rows"]):
+            lost = next(i for i in range(len(left["rows"])) if i not in match["from"])
+            known = dict(zip(left["columns"], left["rows"][lost]))
+            wrong.append((show_table(table, rows + [[str(len(rows)), *[known.get(c, "NaN") for c in table["columns"]]]]), "wrong-join"))
+    if "NaN" in {c for t in before.values() for r in t["rows"] for c in r}:
+        wrong += [(show_table(table, [r for r in rows if "0.0" not in r]), "wrong-rows")]
+    wrong += [(show_table(table, rows[::-1]), "wrong-order"), (show_table(table, rows[:-1]), "wrong-rows"),
+              (show_table(table, rows[1:]), "wrong-rows")]
+    return wrong + [(show_table(t), "mixed-up") for t in before.values() if len(t["shape"]) == len(table["shape"])]
+
+
+def neighbours(node, step, answer):
+    """One value came out of a table, so offer the values next to it."""
+    tables = {n: look_up(v, step["heap"]) for n, v in step["frames"][-1]["vars"].items() if "ref" in v}
+    tables = {n: t for n, t in tables.items() if t["kind"] == "table" and t["rows"]}
+    found = []
+    for name, cells in step.get("picks", {}).items():
+        if name in tables and len(cells) == 1:
+            row, column = divmod(cells[0], len(tables[name]["columns"]))
+            found += [r[column] for i, r in enumerate(tables[name]["rows"]) if i != row]
+            found += tables[name]["rows"][row]
+    if "idxmax" in ast.unparse(node):          # the winner is a label
+        found += [label for t in tables.values() for label in t["index"] if len(t["shape"]) == 1]
+    quoted = answer[:1] in "'\""
+    return [(repr(text) if quoted else text, "mixed-up") for text in dict.fromkeys(found)
+            if quoted == (as_number(text) is None)]
+
+
 def make_choices(answer, wrong, rng):
     """Mix the answer with up to three different wrong ones."""
     if "..." in answer:          # shortened on screen, so not fair to ask
@@ -382,6 +485,39 @@ def make_questions(code, recording, rng=random):
             add("value", i, j, f"After this line runs, what will {name} be?", show_array(array),
                 wrong_arrays(node, name, step, after), 26, skill)
 
+    def ask_about_table(i, j, name, node, step, after):
+        table = look_up(after["frames"][-1]["vars"][name], after["heap"])
+        old = look_up(step["frames"][-1]["vars"].get(name, {}), step["heap"])
+        skill = skill_for(code_map, step["line"])
+        if table["rows"] is None:
+            return
+        if old and old["kind"] == "table" and old["index"] == table["index"] and len(table["shape"]) == 2:
+            # The same table with one new or changed column: ask only about that.
+            for c, column in enumerate(table["columns"]):
+                was = [r[old["columns"].index(column)] for r in old["rows"]] if column in old["columns"] else None
+                now = [r[c] for r in table["rows"]]
+                if now == was:
+                    continue
+                line = lambda cells: "[" + ", ".join(cells) + "]"
+                wrong = [(line(was), "stale")] if was else []
+                wrong += [(line([r[k] for r in old["rows"]]), "mixed-up") for k in range(len(old["columns"]))]
+                flip = {"True": "False", "False": "True"}
+                wrong = [(line([flip[v] for v in now]), "flipped")] + wrong if set(now) <= set(flip) else wrong
+                wrong += [(line(now[::-1]), "wrong-order"), (line(now[1:] + now[:1]), "wrong-order")]
+                add("value", i, j, f"What will the column '{column}' hold after this line?", line(now), wrong, 26, skill)
+                return
+        others = [t for v in step["frames"][-1]["vars"].values() if "ref" in v
+                  for t in [look_up(v, step["heap"])] if t["kind"] == "table"]
+        if len(table["shape"]) == 2 and table["shape"] not in [t["shape"] for t in others]:
+            rows, columns = table["shape"]
+            near = [[columns, rows], [rows + 1, columns], [rows, columns + 1], [rows, columns - 1]]
+            wrong = [(show_shape(t), "mixed-up") for t in others] + [(show_shape({"shape": s}), "wrong-shape") for s in near]
+            add("shape", i, j, f"What shape will {name} have? (rows, columns)", show_shape(table), wrong, 22, skill)
+        typed = isinstance(node, ast.Assign) and ast.unparse(node.value).startswith("pd.DataFrame({")
+        if not typed and table["size"]:
+            add("value", i, j, f"After this line runs, what will {name} be?", show_table(table),
+                wrong_tables(node, name, step, after), 28, skill)
+
     for i, step in enumerate(steps):
         node = code_map.statement.get(step["line"])
         if step["event"] != "line" or node is None:
@@ -428,13 +564,16 @@ def make_questions(code, recording, rng=random):
             if look_up(now, heap) and look_up(now, heap)["kind"] == "array":
                 ask_about_array(i, j, name, node, step, after)
                 continue
-            others = [v for n, v in old.items() if n != name]
+            if look_up(now, heap) and look_up(now, heap)["kind"] == "table":
+                ask_about_table(i, j, name, node, step, after)
+                continue
+            others = [v for n, v in old.items() if n != name and "\n" not in v]
             # Other items from the lists make believable wrong answers too.
             others += [item["text"] for thing in step["heap"].values()
                        if thing["kind"] == "list" for _, item in thing["items"]
                        if item.get("type") == "str"]
             add("value", i, j, f"After this line runs, what will {name} be?",
-                new[name], wrong_values(new[name], old.get(name), others), 15,
+                new[name], neighbours(node, step, new[name]) + wrong_values(new[name], old.get(name), others), 15,
                 skill_for(code_map, step["line"], new[name]))
         printed = after["output"][len(step["output"]):]
         if printed.strip() and "print" in code_map.calls(node):
@@ -449,6 +588,13 @@ def make_questions(code, recording, rng=random):
                 for n in shape:
                     size *= n
                 wrong = wrong_shapes({"shape": shape, "size": size}, []) + wrong
+            parts = answer.split(" ")
+            if len(parts) > 1 and all(as_number(p) is not None for p in parts):
+                first, *rest = parts            # it printed several numbers
+                wrong = [(" ".join(parts[::-1]), "wrong-order"), (" ".join([first] * len(parts)), "mixed-up"),
+                         (" ".join([rest[-1]] * len(parts)), "mixed-up")]
+            if "\n" not in answer:
+                wrong = [w for w in wrong if "\n" not in w[0]]
             wrong = [(text, why) for text, why in wrong if "random" not in text]
             add("output", i, j, "What will this line print?", answer, wrong, 18,
                 skill_for(code_map, step["line"]))
@@ -473,6 +619,10 @@ def tell_story(code, recording):
             for j in range(i - 1, -1, -1):
                 if steps[j]["frames"][-1]["id"] == now["id"]:
                     changed = news(facts(steps[j]), facts(step))
+                    if not changed:       # the same size, but other cells inside
+                        old, new = variables(steps[j]), variables(step)
+                        changed = " ".join(f"Some cells in {n} changed." for n in new
+                                           if n in old and old[n] != new[n])
                     break
         node = code_map.statement.get(step["line"])
         if step["event"] == "return":

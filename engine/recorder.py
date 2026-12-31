@@ -14,10 +14,11 @@ import os
 import sys
 import types
 
-# Python starts this file on its own, so tell it where arrays.py is.
+# Python starts this file on its own, so tell it where these two are.
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import arrays
+import tables
 sys.path.remove(HERE)
 
 MAX_STEPS = 600      # stop recording here, so endless loops still give a result
@@ -65,7 +66,14 @@ class Snapshotter:
             return {"type": kind, "text": arrays.text(obj)}
         if type(obj).__module__.startswith("numpy.random"):
             return {"type": "function", "text": "random numbers"}
+        if type(obj).__module__.startswith("pandas"):
+            if type(obj).__name__.endswith("GroupBy"):
+                return {"type": "function", "text": "groups"}
+            if type(obj).__name__ in ("Timestamp", "NaTType", "NAType"):
+                return {"type": "date", "text": tables.text(obj)}
         number = self.number(obj)
+        if tables.is_table(obj):
+            heap[number] = tables.picture_of(obj)
         if arrays.is_array(obj):
             heap[number] = arrays.picture_of(obj)
         if number not in heap:
@@ -124,6 +132,7 @@ def record(code, skip=()):
         if event == "line" and frame.f_lineno in statements:
             names = {**frame.f_globals, **frame.f_locals}
             step.update(arrays.touched(statements[frame.f_lineno], names))
+            step.update(tables.touched(statements[frame.f_lineno], names))
         steps.append(step)
 
     def watcher(frame, event, arg):
@@ -173,7 +182,9 @@ def same(a, b):
     return a == b and isinstance(a, bool) == isinstance(b, bool)
 
 
-def check(code, function, tests, use_arrays=False):
+def check(code, function, tests, data=None):
+    """`data` says which kind of thing the tests hold: "arrays", "tables" or None."""
+    helper = {"arrays": arrays, "tables": tables}.get(data)
     results = []
     sys.stdout = io.StringIO()
     try:
@@ -190,11 +201,10 @@ def check(code, function, tests, use_arrays=False):
                "expected": short(test["expect"])}
         try:
             given = copy.deepcopy(test["args"])
-            if use_arrays:
-                given = [arrays.as_input(a) for a in given]
-                row["args"] = [arrays.shown(a) for a in given]
-                row["expected"] = arrays.shown(arrays.as_input(test["expect"]))
-                row.update(arrays.compare(space[function](*given), test["expect"]))
+            if helper:
+                given = [helper.as_input(a) for a in given]
+                row["args"] = [helper.shown(a) for a in given]
+                row.update(helper.compare(space[function](*given), test["expect"]))
             else:
                 got = space[function](*given)
                 row.update(ok=bool(same(got, test["expect"])), got=short(got))
@@ -209,15 +219,18 @@ if __name__ == "__main__":
     if job["libs"]:
         sys.path.append(job["libs"])          # NumPy and friends
         os.environ.update(OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2")
-        if job.get("arrays"):
+        # Load these now, because loading them while we watch would be slow.
+        if job.get("data") or "numpy" in job["code"] or "pandas" in job["code"]:
             import numpy
+        if job.get("data") == "tables" or "pandas" in job["code"]:
+            import pandas
     # Keep a private copy of the real output, so only we can write the answer.
     answer_pipe = os.fdopen(os.dup(1), "w")
     os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
     if job["mode"] == "record":
         answer = record(job["code"], job.get("skip", ()))
     else:
-        answer = check(job["code"], job["function"], job["tests"], job.get("arrays"))
+        answer = check(job["code"], job["function"], job["tests"], job.get("data"))
     answer_pipe.write(json.dumps(answer))
     answer_pipe.flush()
     os._exit(0)

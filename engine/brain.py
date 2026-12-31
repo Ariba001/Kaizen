@@ -32,6 +32,14 @@ SKILLS = {
     "axes": ["array maths"],
     "reshaping": ["arrays"],
     "images": ["masks", "broadcasting"],
+    "tables": ["dictionaries", "arrays"],
+    "picking rows": ["tables"],
+    "filtering tables": ["tables", "masks"],
+    "new columns": ["tables", "array maths"],
+    "missing data": ["filtering tables"],
+    "grouping": ["filtering tables"],
+    "joining tables": ["tables"],
+    "cleaning data": ["missing data", "grouping"],
     "folders": [],
     "new files": ["folders"],
     "copy and move": ["new files"],
@@ -43,7 +51,9 @@ SKILLS = {
 }
 # In these levels, questions about values count towards the level's own skill.
 STRUCTURES = {"stacks", "queues", "linked lists", "trees", "graphs", "arrays", "slicing arrays",
-              "masks", "array maths", "broadcasting", "axes", "reshaping", "images"}
+              "masks", "array maths", "broadcasting", "axes", "reshaping", "images",
+              "tables", "picking rows", "filtering tables", "new columns", "missing data",
+              "grouping", "joining tables", "cleaning data"}
 START_SCORE = 25
 STEP = 10                # the most points one answer can move a score
 TARGET = 0.7             # aim for questions you'd get right 7 times out of 10

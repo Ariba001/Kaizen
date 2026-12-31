@@ -1,6 +1,6 @@
 {
   "chapter": "NumPy",
-  "arrays": true,
+  "data": "arrays",
   "title": "The number train",
   "skill": "arrays",
   "story": "An array is like a train. Every carriage holds one number, and they are all the same kind.",

@@ -62,8 +62,8 @@ def record(code, skip=()):
     return run({"mode": "record", "code": code, "skip": list(skip)})
 
 
-def check(code, function, tests, arrays=False):
-    return run({"mode": "check", "code": code, "function": function, "tests": tests, "arrays": arrays})
+def check(code, function, tests, data=None):
+    return run({"mode": "check", "code": code, "function": function, "tests": tests, "data": data})
 
 
 def record_shell(code, files):

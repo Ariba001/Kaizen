@@ -85,7 +85,7 @@ function makePlayer(place, recording, { quiz = false, world = null, onEnd = () =
   const scene = el("div", { class: "scene" });
   const isShell = Boolean(steps[0].files); // Linux: show folders instead of variables
   const showRules = /chmod|ls -\w*l/.test(code);
-  const picture = world || isShell || usesArrays(steps) ? el("div", { class: "world" }) : null;
+  const picture = world || isShell || usesArrays(steps) || usesTables(steps) ? el("div", { class: "world" }) : null;
   if (picture) setUpPicture(picture, world, steps);
   const bug = quiz ? art("bug", bugArt(questions.length, questions.length)) : null;
   const below = el("div", { class: "panel wide", "aria-live": "polite" });
@@ -180,7 +180,7 @@ function makePlayer(place, recording, { quiz = false, world = null, onEnd = () =
     below.replaceChildren(el("div", { class: "talk" }, bug, el("div", { class: "grow" },
       el("p", { class: "soft" }, `Question ${number} of ${questions.length}. Line ${question.line} is about to run.`),
       el("h2", {}, question.prompt),
-      el("div", { class: "choices" }, ...asking.buttons))));
+      el("div", { class: `choices${question.choices.some((c) => c.text.includes("\n")) ? " tall" : ""}` }, ...asking.buttons))));
   }
 
   async function reply(i) {

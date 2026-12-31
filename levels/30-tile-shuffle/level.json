@@ -1,6 +1,6 @@
 {
   "chapter": "NumPy",
-  "arrays": true,
+  "data": "arrays",
   "title": "The tile shuffle",
   "skill": "reshaping",
   "story": "The same six tiles can make many shapes. Then use them for the most important sum in AI.",

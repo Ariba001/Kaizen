@@ -17,7 +17,7 @@ def run_level(lv, code, files):
 def run_check(lv, code, task):
     if lv["language"] == "shell":
         return shell.check(code, task["tests"])
-    return sandbox.check(code, task["function"], task["tests"], bool(lv.get("arrays")))
+    return sandbox.check(code, task["function"], task["tests"], lv.get("data"))
 
 
 class Levels(unittest.TestCase):
@@ -140,10 +140,58 @@ class Arrays(unittest.TestCase):
     def test_checking(self):
         def check(line, want):
             code = f"import numpy as np\ndef f(a):\n    return {line}"
-            return sandbox.check(code, "f", [{"args": [[1, 2]], "expect": want}], True)["results"][0]["ok"]
+            return sandbox.check(code, "f", [{"args": [[1, 2]], "expect": want}], "arrays")["results"][0]["ok"]
         self.assertTrue(check("a * 1.1", [1.1, 2.2]))
         self.assertFalse(check("a.reshape(2, 1)", [1, 2]))
         self.assertFalse(check("a > 1", [0, 1]))
+
+
+@unittest.skipUnless(sandbox.LIBS, "run ./setup_libs.sh first")
+class Tables(unittest.TestCase):
+    START = ("import pandas as pd\n"
+             "homes = pd.DataFrame({'town': ['Rome', 'Oslo', 'Lima'], 'price': [3, 9, 1]})\n"
+             "more = pd.DataFrame({'town': ['Rome', 'Rome', 'Cork'], 'n': [1, 2, 3]})\n")
+
+    def run_it(self, line):
+        rec = sandbox.record(self.START + line)
+        self.assertIsNone(rec["error"])
+        return rec["steps"][4]          # just before `line` runs
+
+    def test_picked_cells(self):
+        self.assertEqual(self.run_it("a = homes[homes['price'] < 5]")["picks"], {"homes": [0, 1, 4, 5]})
+        self.assertEqual(self.run_it("a = homes.loc[1, 'town']")["picks"], {"homes": [2]})
+        self.assertEqual(self.run_it("a = homes.sort_values('price').head(1)")["picks"], {"homes": [4, 5]})
+
+    def test_groups_and_matches(self):
+        self.assertEqual(self.run_it("a = more.groupby('town').size()")["groups"], {"name": "more", "codes": [1, 1, 0]})
+        match = self.run_it("a = homes.merge(more, on='town', how='left')")["match"]
+        self.assertEqual((match["pairs"], match["from"]), ([[0, 0], [0, 1]], [0, 0, 1, 2]))
+
+    def test_looking_never_runs_the_players_code_twice(self):
+        rec = sandbox.record(self.START + "def f():\n    print('hi')\n    return 0\na = homes.loc[f()]")
+        self.assertEqual(rec["output"], "hi\n")
+
+    def test_the_other_join_is_offered_as_a_wrong_answer(self):
+        code = self.START + "a = homes.merge(more, on='town')\n"
+        found = questions.make_questions(code, sandbox.record(code))
+        mistakes = {c["mistake"] for q in found if q["kind"] == "value" for c in q["choices"]}
+        self.assertIn("wrong-join", mistakes)
+
+    def test_printed_lines_have_one_line_answers(self):
+        code = self.START + "print(len(homes), homes['price'].sum())\n"
+        found = [q for q in questions.make_questions(code, sandbox.record(code)) if q["kind"] == "output"]
+        self.assertTrue(found)
+        self.assertFalse([c for q in found for c in q["choices"] if "\n" in c["text"]])
+
+    def test_checking(self):
+        def check(line, want):
+            code = f"import pandas as pd\ndef f(t):\n    return {line}"
+            return sandbox.check(code, "f", [{"args": [{"a": [1, 2]}], "expect": want}], "tables")["results"][0]["ok"]
+        self.assertTrue(check("t[t['a'] > 1]", {"a": [2]}))     # row labels don't matter
+        self.assertTrue(check("t['a'].shift()", {"series": {"0": None, "1": 1}}))
+        self.assertFalse(check("t['a']", {"a": [1, 2]}))        # a column is not a table
+        self.assertFalse(check("t[::-1]", {"a": [1, 2]}))
+        self.assertFalse(check("t", 3))
 
 
 class Shell(unittest.TestCase):
