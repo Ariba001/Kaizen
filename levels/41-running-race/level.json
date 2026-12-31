@@ -1,0 +1,271 @@
+{
+  "chapter": "Matplotlib",
+  "data": "charts",
+  "title": "The running race",
+  "skill": "chart labels",
+  "story": "Ana and Ben both go running. Put them on one chart, and make it clear who is who.",
+  "swap": [
+    {
+      "find": "[1, 3, 4, 8]",
+      "options": [
+        "[2, 5, 6, 9]",
+        "[3, 4, 7, 5]"
+      ]
+    },
+    {
+      "find": "[2, 4, 5, 6]",
+      "options": [
+        "[1, 2, 8, 7]",
+        "[4, 6, 3, 9]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "The legend is empty. It should say cats and dogs.",
+    "function": "pets_chart",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            7
+          ],
+          [
+            6,
+            6,
+            5
+          ]
+        ],
+        "expect": [
+          {
+            "legend": [
+              "cats",
+              "dogs"
+            ],
+            "lines": [
+              [
+                [
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  4,
+                  5,
+                  7
+                ]
+              ],
+              [
+                [
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  6,
+                  6,
+                  5
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "expect": [
+          {
+            "legend": [
+              "cats",
+              "dogs"
+            ]
+          }
+        ]
+      }
+    ],
+    "clues": [
+      "The legend takes its words from label=.",
+      "Add label=\"cats\" to the first plot, and do the same for the dogs."
+    ]
+  },
+  "write": {
+    "task": "Draw two lines on one chart: first sun, then rain. Label them \"sun\" and \"rain\", and show the legend.",
+    "function": "weather_chart",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            8,
+            5,
+            2
+          ],
+          [
+            0,
+            3,
+            9
+          ]
+        ],
+        "expect": [
+          {
+            "lines": [
+              [
+                [
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  8,
+                  5,
+                  2
+                ]
+              ],
+              [
+                [
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  0,
+                  3,
+                  9
+                ]
+              ]
+            ],
+            "legend": [
+              "sun",
+              "rain"
+            ]
+          }
+        ]
+      },
+      {
+        "args": [
+          [
+            4,
+            5
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            6
+          ]
+        ],
+        "expect": [
+          {
+            "lines": [
+              [
+                [
+                  4,
+                  5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  4,
+                  5
+                ],
+                [
+                  2,
+                  6
+                ]
+              ]
+            ],
+            "legend": [
+              "sun",
+              "rain"
+            ]
+          }
+        ]
+      }
+    ],
+    "clues": [
+      "Call ax.plot twice, and give each one a label.",
+      "The days go along the bottom both times.",
+      "ax.legend() goes after the two plots."
+    ]
+  },
+  "meaning": [
+    "Load the part of Matplotlib that makes charts. Everyone calls it plt.",
+    "Both runners share the same weeks.",
+    "Ana's kilometres.",
+    "Ben's kilometres.",
+    "One drawing area is enough, because you can draw on it many times.",
+    "label is a name for the legend. marker puts a dot on every point.",
+    "A second line on the same chart. A dashed line helps people who can't tell the colours apart.",
+    "Show the labels. Without this line you wouldn't see them.",
+    "What the chart is about.",
+    "What the bottom axis counts.",
+    "A straight line right across at 5, to show the goal."
+  ],
+  "lesson": [
+    {
+      "title": "Two lines, one chart",
+      "say": "Call plot twice on the same ax. Matplotlib picks a new colour each time.",
+      "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.plot([1, 2, 3], [1, 4, 6])\nax.plot([1, 2, 3], [3, 3, 4])",
+      "ask": "How do you get a third line?",
+      "choices": [
+        "Call ax.plot again",
+        "Make a new figure",
+        "Call ax.legend"
+      ],
+      "why": "Each call to plot adds one more line."
+    },
+    {
+      "title": "Who is who?",
+      "say": "Give each line a label, then ask for the legend.",
+      "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.plot([1, 2, 3], [1, 4, 6], label=\"ana\")\nax.plot([1, 2, 3], [3, 3, 4], label=\"ben\")\nax.legend()",
+      "ask": "What happens if you forget ax.legend()?",
+      "choices": [
+        "The labels stay hidden",
+        "The code crashes",
+        "The lines disappear"
+      ],
+      "why": "The lines have names, but nothing shows them."
+    },
+    {
+      "title": "Don't rely on colour",
+      "say": "Some people can't see the difference between red and green. Dashes and dots help everyone.",
+      "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.plot([1, 2, 3], [1, 4, 6], marker=\"o\")\nax.plot([1, 2, 3], [3, 3, 4], linestyle=\"--\")",
+      "ask": "What does marker=\"o\" do?",
+      "choices": [
+        "Puts a dot on each point",
+        "Makes the line dashed",
+        "Makes the line orange"
+      ],
+      "why": "The o looks like the dot it draws."
+    }
+  ]
+}

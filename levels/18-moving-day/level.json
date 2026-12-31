@@ -1,0 +1,137 @@
+{
+  "language": "shell",
+  "chapter": "Linux",
+  "title": "Moving day",
+  "skill": "copy and move",
+  "story": "You're moving house. Some things go in the van, some get copied, and some get thrown away.",
+  "files": {
+    "attic/lamp.txt": "a bright lamp\n",
+    "attic/box.txt": "old toys\n",
+    "van/": null
+  },
+  "swap": [
+    {
+      "find": "lamp",
+      "options": [
+        "clock",
+        "chair"
+      ]
+    },
+    {
+      "find": "attic",
+      "options": [
+        "cellar",
+        "shed"
+      ]
+    },
+    {
+      "find": "van",
+      "options": [
+        "truck",
+        "boat"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "Put a copy of plan.txt in the safe folder, and keep the original too. Right now the original disappears.",
+    "tests": [
+      {
+        "files": {
+          "plan.txt": "dig a tunnel\n",
+          "safe/": null
+        },
+        "want": {
+          "files": {
+            "plan.txt": "dig a tunnel\n",
+            "safe/plan.txt": "dig a tunnel\n"
+          }
+        }
+      }
+    ],
+    "clues": [
+      "mv takes the file away from its old place. Which command leaves it there?"
+    ]
+  },
+  "write": {
+    "task": "Rename draft.txt to final.txt. Then put a copy of final.txt in the sent folder, and delete junk.txt.",
+    "tests": [
+      {
+        "files": {
+          "draft.txt": "Dear Ana\n",
+          "junk.txt": "blah\n",
+          "sent/": null
+        },
+        "want": {
+          "files": {
+            "final.txt": "Dear Ana\n",
+            "sent/final.txt": "Dear Ana\n"
+          }
+        }
+      }
+    ],
+    "clues": [
+      "Renaming is moving to a new name: mv old new.",
+      "cp takes the file first, then the folder it should go to.",
+      "rm deletes a file."
+    ]
+  },
+  "meaning": [
+    "See what we have to move.",
+    "Move lamp.txt into van. mv is short for 'move'.",
+    "Copy box.txt into van. The first one stays where it is. cp is short for 'copy'.",
+    "See what is in the van.",
+    "Moving a file to a new name is how you rename it.",
+    "Delete the old one. rm is short for 'remove'. There is no bin, so it's gone for good.",
+    "Look in the van again.",
+    "Copy a whole folder. -r means 'and everything inside it'."
+  ],
+  "lesson": [
+    {
+      "title": "mv moves",
+      "say": "Watch the file travel into the van.",
+      "code": "mv attic/lamp.txt van",
+      "ask": "Is lamp.txt still in the attic?",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "why": "mv takes it from the old place, so there is only one."
+    },
+    {
+      "title": "cp copies",
+      "say": "Now there are two files, and changing one won't change the other.",
+      "code": "cp attic/box.txt van",
+      "ask": "How many box.txt files are there now?",
+      "choices": [
+        "2",
+        "1",
+        "0"
+      ],
+      "why": "cp leaves the first one where it was."
+    },
+    {
+      "title": "mv also renames",
+      "say": "If the second name isn't a folder, it becomes the file's new name.",
+      "code": "mv attic/box.txt attic/toys.txt",
+      "ask": "What happened to the text inside the file?",
+      "choices": [
+        "It stayed the same",
+        "It was deleted",
+        "It was copied"
+      ],
+      "why": "Only the name changed. The file is the same one."
+    },
+    {
+      "title": "rm is forever",
+      "say": "A terminal has no rubbish bin and no undo.",
+      "code": "rm attic/box.txt",
+      "ask": "How do you get box.txt back?",
+      "choices": [
+        "You can't",
+        "Run rm again",
+        "Look in the bin"
+      ],
+      "why": "So read an rm line twice before you press Enter."
+    }
+  ]
+}

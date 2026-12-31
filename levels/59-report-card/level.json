@@ -1,0 +1,182 @@
+{
+  "chapter": "scikit-learn",
+  "data": "arrays",
+  "title": "The report card",
+  "skill": "judging models",
+  "story": "A spam filter says it's right most of the time. Is that good? One number can hide a lot, so give the model a real report card.",
+  "swap": [
+    {
+      "find": "[1, 1, 1, 0, 1, 1, 0, 0, 0, 0]",
+      "options": [
+        "[1, 1, 1, 1, 1, 0, 0, 0, 0, 0]",
+        "[1, 1, 0, 0, 0, 0, 0, 0, 0, 0]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "Precision looks only at the emails the filter blamed. This code divides by the wrong group.",
+    "function": "precision",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expect": 0.5
+      },
+      {
+        "args": [
+          [
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ]
+        ],
+        "expect": 1
+      },
+      {
+        "args": [
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expect": 0.25
+      }
+    ],
+    "clues": [
+      "caught is right. Look at what it's divided by.",
+      "How many did the filter blame? That's guess.sum()."
+    ]
+  },
+  "write": {
+    "task": "Return how many real spam emails the filter missed.",
+    "function": "missed",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ]
+        ],
+        "expect": 2
+      },
+      {
+        "args": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "expect": 0
+      },
+      {
+        "args": [
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "expect": 2
+      }
+    ],
+    "clues": [
+      "A missed one is really spam (1), but the guess was 0.",
+      "Join two questions with &, and put brackets around each one.",
+      ".sum() counts the True ones."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "Four ways to mark a model.",
+    "Ten emails. 1 means it really is spam.",
+    "What the filter said. Every email falls into one of four boxes.",
+    "The same four boxes as numbers. Rows are what is real, and columns are what it said. The right answers go from top left to bottom right.",
+    "How many were right, out of all ten.",
+    "When it shouts spam, how often is that true? Look only at the emails it blamed.",
+    "How much of the real spam did it find? Look only at the real spam.",
+    "A lazy filter that never says spam.",
+    "It still gets more than half right, just because most emails are fine!",
+    "But it finds no spam at all. That's why accuracy alone isn't enough."
+  ],
+  "lesson": [
+    {
+      "title": "Four boxes",
+      "say": "Two ways to be right and two ways to be wrong. Red emails are really spam.",
+      "code": "import numpy as np\nreal = np.array([1, 1, 1, 1, 0, 0, 0, 0, 0, 0])\nguess = np.array([1, 1, 1, 0, 1, 1, 0, 0, 0, 0])\n",
+      "ask": "Which mistake is worse for your job offer email?",
+      "choices": [
+        "Fine, but blamed",
+        "Spam, but missed"
+      ],
+      "why": "A good email in the spam folder may never be read."
+    },
+    {
+      "title": "Precision and recall",
+      "say": "Precision: when it says spam, is it true? Recall: did it find all the spam?",
+      "code": "import numpy as np\nfrom sklearn.metrics import accuracy_score, precision_score, recall_score\nreal = np.array([1, 1, 1, 1, 0, 0, 0, 0, 0, 0])\nguess = np.array([1, 1, 1, 0, 1, 1, 0, 0, 0, 0])\nprecision = precision_score(real, guess)\nrecall = recall_score(real, guess)",
+      "ask": "A filter blames only one email, and it's right. What is its precision?",
+      "choices": [
+        "1.0",
+        "0.0",
+        "0.1"
+      ],
+      "why": "Everything it blamed was really spam. But its recall is low, because it missed the rest."
+    },
+    {
+      "title": "The lazy model",
+      "say": "Always saying no can look good when yes is rare.",
+      "code": "import numpy as np\nfrom sklearn.metrics import accuracy_score, precision_score, recall_score\nreal = np.array([1, 0, 0, 0, 0, 0, 0, 0, 0, 0])\nguess = np.zeros(10, dtype=int)\naccuracy = accuracy_score(real, guess)\nrecall = recall_score(real, guess)",
+      "ask": "It has 0.9 accuracy. Is it useful?",
+      "choices": [
+        "No, it never finds anything",
+        "Yes, 0.9 is great"
+      ],
+      "why": "Its recall is 0. It missed the only one that mattered."
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "chapter": "NumPy",
+  "data": "arrays",
+  "title": "The score board",
+  "skill": "axes",
+  "story": "Add up the board in two directions: down for each game, or across for each player.",
+  "swap": [
+    {
+      "find": "[[5, 9, 4], [8, 2, 6]]",
+      "options": [
+        "[[7, 1, 3], [2, 6, 8]]",
+        "[[4, 4, 9], [6, 1, 5]]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "Each row is a student and each column is a test. Return one average for each student. It gives one for each test.",
+    "function": "student_average",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              10,
+              20
+            ],
+            [
+              30,
+              50
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expect": [
+          15,
+          40,
+          0
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              3,
+              6,
+              9
+            ]
+          ]
+        ],
+        "expect": [
+          6
+        ]
+      }
+    ],
+    "clues": [
+      "Which direction should disappear: the students or the tests?",
+      "axis=1 squashes the columns, and the columns are the tests."
+    ]
+  },
+  "write": {
+    "task": "Take each column's average away from that column, so every column is balanced around 0. Machine learning does this to almost all its data.",
+    "function": "centre",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              10
+            ],
+            [
+              3,
+              30
+            ]
+          ]
+        ],
+        "expect": [
+          [
+            -1,
+            -10
+          ],
+          [
+            1,
+            10
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              2,
+              0
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              6,
+              6
+            ]
+          ]
+        ],
+        "expect": [
+          [
+            -2,
+            -3
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      }
+    ],
+    "clues": [
+      "You need one average for each column.",
+      "table.mean(axis=0) gives a row of averages.",
+      "That row stretches down, so you can take it straight away from the table."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. Everyone gives it the short name np.",
+    "Each row is a player. Each column is a game.",
+    "With no axis, everything goes into one number.",
+    "axis=0 squashes the rows together, so it adds down each column.",
+    "axis=1 squashes the columns together, so it adds across each row.",
+    "It works for max too: each player's best game.",
+    "The position of the highest total. That's the winning player.",
+    "The average for each game.",
+    "keepdims keeps the answer as a column, so it can stretch over the board.",
+    "Now each score becomes its share of that player's total."
+  ],
+  "lesson": [
+    {
+      "title": "axis=0 goes down",
+      "say": "The rows get squashed together. One answer for each column is left.",
+      "code": "import numpy as np\nscores = np.array([[5, 9, 4], [8, 2, 6]])\nper_game = scores.sum(axis=0)",
+      "ask": "How many answers are there?",
+      "choices": [
+        "3",
+        "2",
+        "1"
+      ],
+      "why": "There are 3 columns, so 3 answers."
+    },
+    {
+      "title": "axis=1 goes across",
+      "say": "The columns get squashed together. One answer for each row is left.",
+      "code": "import numpy as np\nscores = np.array([[5, 9, 4], [8, 2, 6]])\nper_player = scores.sum(axis=1)",
+      "ask": "The shape was (2, 3). What is left?",
+      "choices": [
+        "(2,)",
+        "(3,)",
+        "(2, 3)"
+      ],
+      "why": "axis=1 is the 3, and that is the one that disappears."
+    },
+    {
+      "title": "Which axis do I want?",
+      "say": "Name what should disappear. To get one answer per player, the games must go.",
+      "code": "import numpy as np\nscores = np.array([[5, 9, 4], [8, 2, 6]])\nbest = scores.max(axis=1)",
+      "ask": "You want the best score in each game. Which axis?",
+      "choices": [
+        "axis=0",
+        "axis=1"
+      ],
+      "why": "The players should disappear, and players are rows, so axis=0."
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "chapter": "pandas",
+  "data": "tables",
+  "title": "The menu board",
+  "skill": "tables",
+  "story": "A café keeps its menu in a table. Each row is one food, and each column is one fact about it.",
+  "swap": [
+    {
+      "find": "[4, 3, 2]",
+      "options": [
+        "[5, 2, 8]",
+        "[6, 1, 2]"
+      ]
+    },
+    {
+      "find": "head(2)",
+      "options": [
+        "head(1)",
+        "head(2)"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "Return a table with only the columns food and price. Right now it crashes.",
+    "function": "food_and_price",
+    "tests": [
+      {
+        "args": [
+          {
+            "food": [
+              "pie",
+              "jam"
+            ],
+            "price": [
+              5,
+              2
+            ],
+            "stock": [
+              1,
+              9
+            ]
+          }
+        ],
+        "expect": {
+          "food": [
+            "pie",
+            "jam"
+          ],
+          "price": [
+            5,
+            2
+          ]
+        }
+      },
+      {
+        "args": [
+          {
+            "id": [
+              7
+            ],
+            "price": [
+              3
+            ],
+            "food": [
+              "egg"
+            ]
+          }
+        ],
+        "expect": {
+          "food": [
+            "egg"
+          ],
+          "price": [
+            3
+          ]
+        }
+      }
+    ],
+    "clues": [
+      "To take several columns, give pandas a list of names.",
+      "A list has its own brackets, so you need two pairs."
+    ]
+  },
+  "write": {
+    "task": "Return how much more the dearest food costs than the cheapest one.",
+    "function": "price_gap",
+    "tests": [
+      {
+        "args": [
+          {
+            "food": [
+              "pie",
+              "jam",
+              "egg"
+            ],
+            "price": [
+              5,
+              2,
+              3
+            ]
+          }
+        ],
+        "expect": 3
+      },
+      {
+        "args": [
+          {
+            "food": [
+              "tea"
+            ],
+            "price": [
+              4
+            ]
+          }
+        ],
+        "expect": 0
+      }
+    ],
+    "clues": [
+      "menu[\"price\"] is the column you need.",
+      "A column has .max() and .min()."
+    ]
+  },
+  "meaning": [
+    "Load pandas. Everyone gives it the short name pd.",
+    "Make a table from columns. pandas calls a table a DataFrame.",
+    "Rows first, then columns. The numbers on the left are row labels, so they don't count as a column.",
+    "One pair of brackets takes one column. A single column is called a Series.",
+    "A column can do maths, just like a NumPy array.",
+    "The average of the column.",
+    "Two pairs of brackets: a list of columns. You get a table back, even with only one name in the list.",
+    "head takes the first rows. It's the quickest way to look at a big table.",
+    "The names of all the columns.",
+    "Use the food as the row label, in place of 0, 1, 2."
+  ],
+  "lesson": [
+    {
+      "title": "A table has rows and columns",
+      "say": "Each name in the curly brackets becomes a column. pandas numbers the rows for you.",
+      "code": "import pandas as pd\nmenu = pd.DataFrame({\"food\": [\"soup\", \"cake\", \"tea\"], \"price\": [4, 3, 2]})\nsize = menu.shape",
+      "ask": "How many foods are on the menu?",
+      "choices": [
+        "3",
+        "2",
+        "6"
+      ],
+      "why": "Each food is one row, and the shape (3, 2) starts with the rows."
+    },
+    {
+      "title": "Take one column",
+      "say": "Write its name in brackets. Then you can do maths on it.",
+      "code": "import pandas as pd\nmenu = pd.DataFrame({\"food\": [\"soup\", \"cake\", \"tea\"], \"price\": [4, 3, 2]})\nprices = menu[\"price\"]\ntotal = prices.sum()",
+      "ask": "What is one column called?",
+      "choices": [
+        "A Series",
+        "A DataFrame",
+        "A row"
+      ],
+      "why": "A Series is one column, and a DataFrame is a whole table."
+    },
+    {
+      "title": "One pair or two?",
+      "say": "One pair gives a single column. Two pairs give a smaller table.",
+      "code": "import pandas as pd\nmenu = pd.DataFrame({\"food\": [\"soup\", \"cake\", \"tea\"], \"price\": [4, 3, 2]})\none = menu[\"food\"]\ntable = menu[[\"food\"]]",
+      "ask": "How do you take food and price together?",
+      "choices": [
+        "menu[[\"food\", \"price\"]]",
+        "menu[\"food\", \"price\"]",
+        "menu.food.price"
+      ],
+      "why": "The inner brackets make a list of names."
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+cd kitchen
+cd garden

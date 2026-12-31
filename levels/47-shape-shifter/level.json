@@ -1,0 +1,217 @@
+{
+  "chapter": "The maths you need",
+  "data": "arrays",
+  "title": "The shape shifter",
+  "skill": "matrices",
+  "story": "A matrix is a machine that moves every point at once. Games use it to turn and stretch things, and every layer of a neural network is one.",
+  "swap": [
+    {
+      "find": "[[0, -1], [1, 0]]",
+      "options": [
+        "[[0, 1], [-1, 0]]",
+        "[[-1, 0], [0, -1]]"
+      ]
+    },
+    {
+      "find": "[[2, 0], [0, 1]]",
+      "options": [
+        "[[1, 0], [0, 3]]",
+        "[[2, 0], [0, 2]]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "move(matrix, points) should move every point. The two sides of @ are the wrong way round.",
+    "function": "move",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              0,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ]
+        ],
+        "expect": [
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expect": [
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    ],
+    "clues": [
+      "The order matters with @.",
+      "The machine goes on the left, and the points go on the right."
+    ]
+  },
+  "write": {
+    "task": "Flip the shape from left to right. Every x changes its sign, and every y stays the same.",
+    "function": "mirror",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ]
+        ],
+        "expect": [
+          [
+            0,
+            -2,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              -1,
+              3
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "expect": [
+          [
+            1,
+            -3
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      }
+    ],
+    "clues": [
+      "Make a 2 by 2 matrix and use matrix @ points.",
+      "The first column says where [1, 0] lands, and it should land on [-1, 0].",
+      "The second column stays [0, 1]."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "Three corners. Each column is one corner: x on top, y below.",
+    "A 2 by 2 matrix. Its columns say where the arrows [1, 0] and [0, 1] will land.",
+    "Move one point first. Each row of the matrix does a dot product with the point.",
+    "Now move all the corners at once. That's what makes matrices so fast.",
+    "Another machine. The numbers from top left to bottom right say how much to stretch.",
+    "The first row makes the new x, and the second row makes the new y.",
+    "Two machines become one. Read it from right to left: first turn, then stretch.",
+    "One step now does both moves."
+  ],
+  "lesson": [
+    {
+      "title": "Each row is a dot product",
+      "say": "The first row of the matrix makes the new x. The second row makes the new y.",
+      "code": "import numpy as np\nturn = np.array([[0, -1], [1, 0]])\npoint = np.array([3, 1])\nnew = turn @ point",
+      "ask": "Where did the -1 come from?",
+      "choices": [
+        "0 times 3, plus -1 times 1",
+        "3 minus 1",
+        "-1 times 3"
+      ],
+      "why": "That's the first row, [0, -1], with the point [3, 1]."
+    },
+    {
+      "title": "Move a whole shape",
+      "say": "Put the corners in columns, and one @ moves them all.",
+      "code": "import numpy as np\nsail = np.array([[0, 2, 0], [0, 0, 1]])\nbigger = np.array([[2, 0], [0, 2]])\nlarge = bigger @ sail",
+      "ask": "What does [[1, 0], [0, 1]] do?",
+      "choices": [
+        "Nothing at all",
+        "Turns the shape",
+        "Makes it vanish"
+      ],
+      "why": "Both arrows stay where they were. It's called the identity matrix."
+    },
+    {
+      "title": "The order matters",
+      "say": "Turn then stretch is not the same as stretch then turn.",
+      "code": "import numpy as np\nsail = np.array([[0, 2, 0], [0, 0, 1]])\nturn = np.array([[0, -1], [1, 0]])\nwide = np.array([[2, 0], [0, 1]])\nfirst = wide @ turn @ sail\nsecond = turn @ wide @ sail",
+      "ask": "In wide @ turn @ sail, what happens first?",
+      "choices": [
+        "turn",
+        "wide",
+        "both together"
+      ],
+      "why": "The one next to the shape goes first."
+    }
+  ]
+}

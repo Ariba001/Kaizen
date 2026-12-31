@@ -1,0 +1,268 @@
+{
+  "chapter": "Matplotlib",
+  "data": "charts",
+  "title": "Project: the café story",
+  "skill": "many charts",
+  "story": "Your café needs a report on one page. Four small charts, each with one clear message.",
+  "swap": [
+    {
+      "find": "[30, 24, 18]",
+      "options": [
+        "[28, 33, 21]",
+        "[35, 19, 26]"
+      ]
+    },
+    {
+      "find": "[5, 12, 20]",
+      "options": [
+        "[9, 4, 15]",
+        "[14, 11, 6]"
+      ]
+    },
+    {
+      "find": "[3, 4, 4, 5, 6, 9]",
+      "options": [
+        "[2, 3, 5, 6, 8, 11]",
+        "[4, 4, 7, 8, 9, 10]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "The line should be on the left and the bars on the right. They are the wrong way round.",
+    "function": "two_charts",
+    "tests": [
+      {
+        "args": [
+          [
+            "mon",
+            "tue"
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        "expect": [
+          {
+            "lines": [
+              [
+                [
+                  "mon",
+                  "tue"
+                ],
+                [
+                  3,
+                  5
+                ]
+              ]
+            ],
+            "bars": []
+          },
+          {
+            "lines": [],
+            "bars": [
+              [
+                "mon",
+                3
+              ],
+              [
+                "tue",
+                5
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        "expect": [
+          {
+            "lines": [
+              [
+                [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                [
+                  1,
+                  2,
+                  1
+                ]
+              ]
+            ]
+          },
+          {
+            "bars": [
+              [
+                "a",
+                1
+              ],
+              [
+                "b",
+                2
+              ],
+              [
+                "c",
+                1
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "clues": [
+      "With one row, you need only one number: axes[0] is on the left.",
+      "Swap the 0 and the 1."
+    ]
+  },
+  "write": {
+    "task": "Make one figure with two charts side by side. On the left: bars of sold for each name, with the title \"Sales\". On the right: a histogram of the ages with the edges 0, 20, 40 and 60.",
+    "function": "report",
+    "tests": [
+      {
+        "args": [
+          [
+            "tea",
+            "ice"
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            15,
+            25,
+            50
+          ]
+        ],
+        "expect": [
+          {
+            "title": "Sales",
+            "bars": [
+              [
+                "tea",
+                4
+              ],
+              [
+                "ice",
+                6
+              ]
+            ]
+          },
+          {
+            "counts": [
+              2,
+              1,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "args": [
+          [
+            "a"
+          ],
+          [
+            1
+          ],
+          [
+            20,
+            30,
+            40
+          ]
+        ],
+        "expect": [
+          {
+            "title": "Sales",
+            "bars": [
+              [
+                "a",
+                1
+              ]
+            ]
+          },
+          {
+            "counts": [
+              0,
+              2,
+              1
+            ]
+          }
+        ]
+      }
+    ],
+    "clues": [
+      "plt.subplots(1, 2) gives one row with two charts.",
+      "Use axes[0] for the left one and axes[1] for the right one.",
+      "axes[1].hist(ages, bins=[0, 20, 40, 60])"
+    ]
+  },
+  "meaning": [
+    "Load the part of Matplotlib that makes charts. Everyone calls it plt.",
+    "The first three months of the year.",
+    "Cups of tea sold each month.",
+    "Ice creams sold each month.",
+    "How warm it was.",
+    "What six visitors spent.",
+    "Two rows and two columns: four drawing areas in one NumPy array.",
+    "Row 0, column 0 is the top left. A line shows change over time.",
+    "Still row 0, but column 1. Bars compare the months.",
+    "Row 1 is the bottom. Do warm days sell more ice cream?",
+    "bins=3 makes three ranges of the same width.",
+    "Each small chart can have its own title.",
+    "The same for the second chart.",
+    "This title belongs to the whole figure, so it starts with fig."
+  ],
+  "lesson": [
+    {
+      "title": "Many charts on one page",
+      "say": "Tell subplots how many rows and columns you want.",
+      "code": "import matplotlib.pyplot as plt\nfig, axes = plt.subplots(2, 3)",
+      "ask": "How many charts are there?",
+      "choices": [
+        "6",
+        "5",
+        "3"
+      ],
+      "why": "2 rows with 3 charts in each."
+    },
+    {
+      "title": "Pick one of them",
+      "say": "axes is a NumPy array, so use the row first and then the column.",
+      "code": "import matplotlib.pyplot as plt\nfig, axes = plt.subplots(2, 2)\naxes[0, 1].plot([1, 2, 3], [1, 4, 2])",
+      "ask": "Where is axes[1, 0]?",
+      "choices": [
+        "Bottom left",
+        "Top right",
+        "Bottom right"
+      ],
+      "why": "Row 1 is the second row, and column 0 is on the left."
+    },
+    {
+      "title": "Keep your work",
+      "say": "suptitle names the whole page. To save the chart as a picture, write fig.savefig(\"story.png\").",
+      "code": "import matplotlib.pyplot as plt\nfig, axes = plt.subplots(1, 2)\naxes[0].bar([\"a\", \"b\"], [2, 5])\naxes[1].plot([1, 2, 3], [3, 1, 2])\nfig.suptitle(\"My story\")",
+      "ask": "Which line saves the chart?",
+      "choices": [
+        "fig.savefig(\"story.png\")",
+        "ax.save(\"story.png\")",
+        "plt.show()"
+      ],
+      "why": "The figure is the whole page, so you save the figure."
+    }
+  ]
+}

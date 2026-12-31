@@ -1,0 +1,181 @@
+{
+  "chapter": "NumPy",
+  "data": "arrays",
+  "title": "The number train",
+  "skill": "arrays",
+  "story": "An array is like a train. Every carriage holds one number, and they are all the same kind.",
+  "swap": [
+    {
+      "find": "[4, 7, 2, 9]",
+      "options": [
+        "[4, 7, 2]",
+        "[5, 8, 1, 6, 3]"
+      ]
+    },
+    {
+      "find": "0, 10, 2",
+      "options": [
+        "0, 12, 3",
+        "0, 8, 2"
+      ]
+    },
+    {
+      "find": "(2, 3))",
+      "options": [
+        "(3, 2))",
+        "(2, 4))"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "make_grid(rows, cols) should make a grid of zeros. It comes out lying on its side.",
+    "function": "make_grid",
+    "tests": [
+      {
+        "args": [
+          2,
+          3
+        ],
+        "expect": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "args": [
+          1,
+          4
+        ],
+        "expect": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "args": [
+          3,
+          1
+        ],
+        "expect": [
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ]
+      }
+    ],
+    "clues": [
+      "In a shape, which comes first: rows or columns?"
+    ]
+  },
+  "write": {
+    "task": "Return an array with the first n even numbers, starting at 0. For n = 4 that is 0, 2, 4, 6.",
+    "function": "even_numbers",
+    "tests": [
+      {
+        "args": [
+          4
+        ],
+        "expect": [
+          0,
+          2,
+          4,
+          6
+        ]
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": [
+          0
+        ]
+      },
+      {
+        "args": [
+          6
+        ],
+        "expect": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10
+        ]
+      }
+    ],
+    "clues": [
+      "np.arange(start, stop, step) counts for you.",
+      "The step is 2. The stop is left out, so where should it be?",
+      "For n = 4 the stop can be 8, which is n * 2."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. Everyone gives it the short name np.",
+    "Make an array from a list. It's a row of numbers.",
+    "shape says how big it is. (4,) means 4 numbers in one row, and the comma is just how Python writes it.",
+    "A list of lists makes a grid with rows and columns.",
+    "For a grid, shape gives rows first, then columns.",
+    "size is how many cells there are in total.",
+    "Make a grid full of zeros. The shape goes in its own brackets.",
+    "Count up like range: where to start, where to stop, and the step. The stop is left out.",
+    "One of these is a decimal, so all of them become decimals.",
+    "dtype is the kind of number inside. An array holds only one kind."
+  ],
+  "lesson": [
+    {
+      "title": "A row of numbers",
+      "say": "np.array turns a list into an array. It looks like a list, but it's much faster and can do maths on every number at once.",
+      "code": "import numpy as np\nspeeds = np.array([4, 7, 2, 9])\nhow_big = speeds.shape",
+      "ask": "What does the shape (4,) mean?",
+      "choices": [
+        "4 numbers in one row",
+        "4 rows and 0 columns",
+        "The number 4"
+      ],
+      "why": "One direction, with 4 numbers in it."
+    },
+    {
+      "title": "Rows and columns",
+      "say": "A list of lists becomes a grid. The shape says rows first, then columns.",
+      "code": "import numpy as np\nseats = np.array([[1, 2, 3], [4, 5, 6]])\nhow_big = seats.shape",
+      "ask": "How many rows does it have?",
+      "choices": [
+        "2",
+        "3",
+        "6"
+      ],
+      "why": "Two rows with 3 numbers in each, so the shape is (2, 3)."
+    },
+    {
+      "title": "Only one kind of number",
+      "say": "If one number is a decimal, every number becomes a decimal.",
+      "code": "import numpy as np\nmixed = np.array([1, 2.5, 3])\nkind = mixed.dtype",
+      "ask": "What did the 1 turn into?",
+      "choices": [
+        "1.0",
+        "1",
+        "'1'"
+      ],
+      "why": "The array needs one kind for all of them, so 1 became 1.0. The kind is called float64."
+    }
+  ]
+}

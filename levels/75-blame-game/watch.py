@@ -1,0 +1,15 @@
+x = 2.0
+y = 10.0
+w1 = 1.0
+w2 = 3.0
+h = w1 * x
+guess = w2 * h
+loss = (guess - y) ** 2
+d_guess = 2 * (guess - y)
+d_w2 = d_guess * h
+d_h = d_guess * w2
+d_w1 = d_h * x
+w2 = round(w2 - 0.01 * d_w2, 2)
+w1 = round(w1 - 0.01 * d_w1, 2)
+new_guess = round(w2 * w1 * x, 2)
+new_loss = round((new_guess - y) ** 2, 2)

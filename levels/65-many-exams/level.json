@@ -1,0 +1,180 @@
+{
+  "chapter": "scikit-learn",
+  "data": "arrays",
+  "title": "Many exams",
+  "skill": "cross-validation",
+  "story": "One test can be lucky. What if the three hidden rows were the easy ones? So take three exams, and let every row be in the test once.",
+  "swap": [
+    {
+      "find": "[2, 5, 5, 9, 9, 13]",
+      "options": [
+        "[3, 4, 8, 7, 11, 12]",
+        "[1, 5, 4, 8, 12, 11]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "The model trains on the same rows it's tested on. It should get all the others.",
+    "function": "training_rows",
+    "tests": [
+      {
+        "args": [
+          4,
+          [
+            0,
+            1
+          ]
+        ],
+        "expect": [
+          2,
+          3
+        ]
+      },
+      {
+        "args": [
+          5,
+          [
+            4
+          ]
+        ],
+        "expect": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "args": [
+          3,
+          [
+            1
+          ]
+        ],
+        "expect": [
+          0,
+          2
+        ]
+      }
+    ],
+    "clues": [
+      "np.setdiff1d(a, b) gives what is in a but not in b.",
+      "Take the test rows away from all the rows."
+    ]
+  },
+  "write": {
+    "task": "Tuning: each row of marks belongs to one setting, with one mark for each exam. Return the row number with the best average mark.",
+    "function": "best_setting",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              0.5,
+              0.7
+            ],
+            [
+              0.9,
+              0.8
+            ]
+          ]
+        ],
+        "expect": 1
+      },
+      {
+        "args": [
+          [
+            [
+              1.0,
+              0.0,
+              0.2
+            ],
+            [
+              0.6,
+              0.6,
+              0.6
+            ],
+            [
+              0.1,
+              0.9,
+              0.2
+            ]
+          ]
+        ],
+        "expect": 1
+      },
+      {
+        "args": [
+          [
+            [
+              3,
+              3
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expect": 0
+      }
+    ],
+    "clues": [
+      ".mean(axis=1) gives one average for each row.",
+      ".argmax() says where the biggest one is."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "The straight line again.",
+    "Six rows is not much. Hiding some for good would be a waste.",
+    "The answers.",
+    "The row numbers, 0 to 5.",
+    "Cut them into three parts. Each part is called a fold.",
+    "One mark for each exam.",
+    "Each part gets one turn as the test.",
+    "All the other rows are for learning.",
+    "A fresh model every time. It must not remember the last round.",
+    "How far off is it on the hidden rows?",
+    "Write it down.",
+    "The three marks are different, so one test alone could fool you. The average is much safer. This is cross-validation."
+  ],
+  "lesson": [
+    {
+      "title": "Cut it into parts",
+      "say": "Three parts, so three exams.",
+      "code": "import numpy as np\nrows = np.arange(6)\nfolds = rows.reshape(3, 2)",
+      "ask": "You cut the data into 5 parts. How many models do you train?",
+      "choices": [
+        "5",
+        "1",
+        "25"
+      ],
+      "why": "One for each exam."
+    },
+    {
+      "title": "Everyone gets a turn",
+      "say": "In each round one part is hidden, and the rest is for learning.",
+      "code": "import numpy as np\nrows = np.arange(6)\nfolds = rows.reshape(3, 2)\nfor test in folds:\n    train = np.setdiff1d(rows, test)",
+      "ask": "How often is each row in a test?",
+      "choices": [
+        "Once",
+        "Never",
+        "Every time"
+      ],
+      "why": "The parts don't overlap, so every row is tested exactly once."
+    },
+    {
+      "title": "One line does it",
+      "say": "cross_val_score runs all the exams for you. Use it to choose between settings, such as how many neighbours.",
+      "code": "import numpy as np\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.neighbors import KNeighborsRegressor\nx = np.array([[1], [2], [3], [4], [5], [6]])\ny = np.array([2, 5, 5, 9, 9, 13])\nfew = cross_val_score(KNeighborsRegressor(1), x, y, cv=3, scoring=\"neg_mean_absolute_error\").mean().round(2)\nmany = cross_val_score(KNeighborsRegressor(3), x, y, cv=3, scoring=\"neg_mean_absolute_error\").mean().round(2)",
+      "ask": "You tried 100 settings and kept the best one. What do you still need?",
+      "choices": [
+        "A last test on rows nobody has used",
+        "Nothing, it's the best",
+        "100 more settings"
+      ],
+      "why": "The winner may just be lucky. Keep some rows for one final check."
+    }
+  ]
+}

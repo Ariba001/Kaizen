@@ -16,7 +16,7 @@ function el(tag, attributes = {}, ...children) {
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 function sameValue(a, b) {
-  return a && b && a.ref === b.ref && a.text === b.text;
+  return a && b && a.ref === b.ref && a.text === b.text && a.grad === b.grad;
 }
 
 // One coloured box. A value that lives elsewhere is drawn as a dot with an arrow.
@@ -34,6 +34,31 @@ function cameFrom(before, now, i) {
   const j = before.findIndex((item, k) =>
     sameValue(item[1], now[i][1]) && !sameValue(item[1], now[k]?.[1]));
   return j === -1 ? i : j;
+}
+
+// Arrays and tables are drawn in the picture above, so here they are only a short label.
+const inPicture = (thing) => thing?.kind === "array" || thing?.kind === "table";
+// The maths pictures don't show every cell, so there the label holds the numbers.
+function varBox(value, heap, changed, showCells) {
+  const thing = heap[value.ref];
+  const grad = value.grad ?? thing?.grad;
+  if (grad) { // a PyTorch tensor that collects its slope
+    const inside = value.grad ? value : { ...value, ref: undefined, type: "array", text: `[${thing.cells?.join(", ") ?? "..."}]` };
+    return el("span", { class: "with-slope" }, valueBox(inside, changed), el("small", {}, `.grad ${grad}`));
+  }
+  if (!inPicture(thing)) return valueBox(value, changed);
+  if (thing.kind === "table") {
+    return el("span", { class: `value array${changed ? " changed" : ""}` },
+      `${thing.shape.length === 1 ? "column" : "table"} ${shapeText(thing.shape)}`);
+  }
+  if (showCells && thing.cells) {
+    const wide = thing.shape[1] ?? thing.cells.length, rows = [];
+    for (let i = 0; i < thing.cells.length; i += wide) rows.push(`[${thing.cells.slice(i, i + wide).join(", ")}]`);
+    return el("span", { class: `value array${changed ? " changed" : ""}` },
+      thing.shape.length === 2 ? `[${rows.join(", ")}]` : rows[0] ?? "[]");
+  }
+  return el("span", { class: `value array${changed ? " changed" : ""}` },
+    `array (${thing.shape.join(", ")}${thing.shape.length === 1 ? "," : ""}) ${thing.dtype}`);
 }
 
 function drawThing(id, thing, before, markers) {
@@ -105,7 +130,7 @@ function drawArrows(scene) {
 }
 
 // Draw `step`. `before` is the snapshot shown just before it (or null).
-function drawStep(scene, step, before, pointers) {
+function drawStep(scene, step, before, pointers, showCells = false) {
   // 1. Note where every box is now.
   const places = new Map();
   for (const box of scene.querySelectorAll("[data-key]")) {
@@ -122,11 +147,12 @@ function drawStep(scene, step, before, pointers) {
     box.dataset.key = `frame-${frame.id}`;
     for (const [name, value] of Object.entries(frame.vars)) {
       box.append(el("div", { class: "var" }, el("span", {}, name),
-        valueBox(value, before && !sameValue(old?.vars[name], value))));
+        varBox(value, step.heap, before && !sameValue(old?.vars[name], value), showCells)));
     }
     left.append(box);
   }
   for (const [id, thing] of Object.entries(step.heap)) {
+    if (inPicture(thing)) continue;
     // Find position variables, such as i in bars[i], to mark on this list.
     const markers = [];
     for (const [name, value] of Object.entries(running.vars)) {
@@ -138,6 +164,7 @@ function drawStep(scene, step, before, pointers) {
     }
     right.append(drawThing(id, thing, before?.heap[id], markers));
   }
+  scene.classList.toggle("only-frames", !right.children.length && Object.values(step.heap).some(inPicture));
   scene.replaceChildren(left, right);
   drawArrows(scene);
 

@@ -1,0 +1,203 @@
+{
+  "chapter": "Matplotlib",
+  "data": "charts",
+  "title": "The chart picker",
+  "skill": "kinds of chart",
+  "story": "Three questions need three kinds of chart. Learn which one fits.",
+  "swap": [
+    {
+      "find": "[7, 3, 9]",
+      "options": [
+        "[4, 8, 5]",
+        "[6, 2, 3]"
+      ]
+    },
+    {
+      "find": "[25, 32, 41, 50]",
+      "options": [
+        "[27, 30, 45, 48]",
+        "[24, 36, 39, 55]"
+      ]
+    },
+    {
+      "find": "[5, 7, 8, 12, 14, 15, 16, 28]",
+      "options": [
+        "[3, 4, 11, 13, 17, 18, 22, 25]",
+        "[2, 6, 8, 9, 15, 19, 21, 24]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "These are names, so each one needs its own bar. Right now it's a line.",
+    "function": "sales_chart",
+    "tests": [
+      {
+        "args": [
+          [
+            "tea",
+            "milk"
+          ],
+          [
+            5,
+            2
+          ]
+        ],
+        "expect": [
+          {
+            "bars": [
+              [
+                "tea",
+                5
+              ],
+              [
+                "milk",
+                2
+              ]
+            ],
+            "lines": []
+          }
+        ]
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            1,
+            3,
+            2
+          ]
+        ],
+        "expect": [
+          {
+            "bars": [
+              [
+                "a",
+                1
+              ],
+              [
+                "b",
+                3
+              ],
+              [
+                "c",
+                2
+              ]
+            ],
+            "lines": []
+          }
+        ]
+      }
+    ],
+    "clues": [
+      "Only the name of the method is wrong.",
+      "ax.bar takes the names first, then the heights."
+    ]
+  },
+  "write": {
+    "task": "Show how many people are in each age group: 0 to 18, 18 to 65, and 65 to 100. Use a histogram.",
+    "function": "age_groups",
+    "tests": [
+      {
+        "args": [
+          [
+            4,
+            10,
+            30,
+            40,
+            50,
+            70
+          ]
+        ],
+        "expect": [
+          {
+            "counts": [
+              2,
+              3,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "args": [
+          [
+            17,
+            18,
+            64,
+            65
+          ]
+        ],
+        "expect": [
+          {
+            "counts": [
+              1,
+              2,
+              1
+            ]
+          }
+        ]
+      }
+    ],
+    "clues": [
+      "ax.hist sorts the values into ranges and counts them.",
+      "bins is a list of the edges: where each range starts, and the end of the last one.",
+      "The edges are 0, 18, 65 and 100."
+    ]
+  },
+  "meaning": [
+    "Load the part of Matplotlib that makes charts. Everyone calls it plt.",
+    "Question 1: which fruit sells best? These are names, not numbers.",
+    "How many of each were sold.",
+    "A fresh page.",
+    "Comparing things with names? Use bars. A line would be wrong here, because nothing lies between apple and kiwi.",
+    "Question 2: are taller children heavier? Two numbers for each child.",
+    "The weight of the same four children.",
+    "A new page. The names fig and ax now mean this one.",
+    "Looking for a link between two numbers? Use dots. Each dot is one child.",
+    "Question 3: how old are the visitors? One list with many numbers.",
+    "A third page.",
+    "Want to see how numbers are spread out? Use a histogram. It counts how many fall in each range."
+  ],
+  "lesson": [
+    {
+      "title": "Bars compare names",
+      "say": "One bar for each name. The tallest one is easy to spot.",
+      "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.bar([\"cat\", \"dog\", \"fish\"], [4, 6, 2])",
+      "ask": "Why not a line?",
+      "choices": [
+        "Nothing lies between cat and dog",
+        "Lines are ugly",
+        "There are too few numbers"
+      ],
+      "why": "A line suggests there are values in between."
+    },
+    {
+      "title": "Dots show a link",
+      "say": "Each dot is one thing with two numbers. If the dots go up together, the numbers are linked.",
+      "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.scatter([1, 2, 3, 4, 5], [2, 3, 5, 6, 9])",
+      "ask": "What does one dot stand for?",
+      "choices": [
+        "One thing with two numbers",
+        "Two things",
+        "An average"
+      ],
+      "why": "It has one number for along and one for up."
+    },
+    {
+      "title": "A histogram counts",
+      "say": "You give it one list. It sorts the numbers into ranges and counts each range.",
+      "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.hist([1, 2, 2, 3, 7, 8], bins=[0, 5, 10])",
+      "ask": "How tall is the bar from 0 to 5?",
+      "choices": [
+        "4",
+        "5",
+        "2"
+      ],
+      "why": "1, 2, 2 and 3 are in that range."
+    }
+  ]
+}

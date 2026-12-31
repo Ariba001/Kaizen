@@ -1,0 +1,174 @@
+{
+  "chapter": "PyTorch",
+  "data": "tensors",
+  "title": "The tensor box",
+  "skill": "tensors",
+  "story": "Meet the tensor. It looks like a NumPy array and works like one. But it has a hidden talent, and you'll find out in a few levels.",
+  "swap": [
+    {
+      "find": "[4.0, 5.0, 6.0]]",
+      "options": [
+        "[2.0, 7.0, 3.0]]",
+        "[6.0, 0.0, 9.0]]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "column_totals(a) should give one total for each column. It gives one for each row.",
+    "function": "column_totals",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1.0,
+              2.0
+            ],
+            [
+              3.0,
+              4.0
+            ]
+          ]
+        ],
+        "expect": [
+          4.0,
+          6.0
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              2.0,
+              3.0,
+              4.0
+            ]
+          ]
+        ],
+        "expect": [
+          3.0,
+          4.0,
+          5.0
+        ]
+      }
+    ],
+    "clues": [
+      "Which direction must be squashed so that the columns are left?",
+      "dim=0 squashes the rows together."
+    ]
+  },
+  "write": {
+    "task": "Take the average of each column away from that column. Return a tensor with the same shape.",
+    "function": "center",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1.0,
+              10.0
+            ],
+            [
+              3.0,
+              20.0
+            ]
+          ]
+        ],
+        "expect": [
+          [
+            -1.0,
+            -5.0
+          ],
+          [
+            1.0,
+            5.0
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              2.0
+            ],
+            [
+              4.0
+            ],
+            [
+              9.0
+            ]
+          ]
+        ],
+        "expect": [
+          [
+            -3.0
+          ],
+          [
+            -1.0
+          ],
+          [
+            4.0
+          ]
+        ]
+      }
+    ],
+    "clues": [
+      "a.mean(dim=0) gives the average of each column.",
+      "Take it away from a. The small row stretches over all rows by itself."
+    ]
+  },
+  "meaning": [
+    "Load PyTorch, the tool most AI people build with.",
+    "A tensor with 2 rows and 3 columns. The dots make them decimal numbers, which is what models need.",
+    "Maths works on every cell at once, like in NumPy.",
+    "The second row. Counting starts at 0.",
+    "dim=0 squashes the rows together. One total for each column.",
+    "All the cells in one line. -1 means: work out how many.",
+    "Three ones, ready to use.",
+    "Row by column, then add up. With ones, that's the sum of each row.",
+    "Take one number out of its box. Now it's plain Python."
+  ],
+  "lesson": [
+    {
+      "title": "An array with a new name",
+      "say": "torch.tensor makes a tensor from a list. Slicing works just like in NumPy.",
+      "code": "import torch\na = torch.tensor([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])\nrow = a[1]\ncorner = a[0, 2]",
+      "ask": "What does a[0] give you?",
+      "choices": [
+        "The first row",
+        "The first column",
+        "The first number"
+      ],
+      "why": "Rows come first, like in NumPy."
+    },
+    {
+      "title": "dim is the new axis",
+      "say": "NumPy says axis, and PyTorch says dim. dim=0 squashes the rows together.",
+      "code": "import torch\na = torch.tensor([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])\ntotals = a.sum(dim=0)\neach = a.sum(dim=1)",
+      "ask": "The shape is (2, 3). What shape does a.sum(dim=0) have?",
+      "choices": [
+        "(3,)",
+        "(2,)",
+        "(2, 3)"
+      ],
+      "why": "The 2 rows are squashed, so one number for each column is left."
+    },
+    {
+      "title": "Take the number out",
+      "say": "A sum gives a tensor with one number in it. .item() takes the number out.",
+      "code": "import torch\na = torch.tensor([1.5, 2.5])\ntotal = a.sum()\nnumber = total.item()\nprint(total)\nprint(number)",
+      "ask": "You want a plain Python number. What do you use?",
+      "choices": [
+        ".item()",
+        ".sum()",
+        ".shape"
+      ],
+      "why": "The two printed lines show the difference: the first is still a tensor."
+    }
+  ]
+}

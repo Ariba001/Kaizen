@@ -1,0 +1,139 @@
+{
+  "language": "shell",
+  "chapter": "Linux",
+  "title": "The lost robot",
+  "skill": "folders",
+  "story": "Byte is lost in a house of folders. Help it find its way around.",
+  "files": {
+    "kitchen/cake.txt": "chocolate\n",
+    "kitchen/fridge/milk.txt": "cold\n",
+    "garden/tree.txt": "tall\n"
+  },
+  "swap": [
+    {
+      "find": "kitchen",
+      "options": [
+        "bakery",
+        "castle"
+      ]
+    },
+    {
+      "find": "fridge",
+      "options": [
+        "cupboard",
+        "cellar"
+      ]
+    },
+    {
+      "find": "garden",
+      "options": [
+        "forest",
+        "attic"
+      ]
+    },
+    {
+      "find": "milk",
+      "options": [
+        "juice",
+        "soup"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "Byte should end up in the garden, but it gets stuck in the kitchen.",
+    "tests": [
+      {
+        "files": {
+          "kitchen/cake.txt": "yum\n",
+          "garden/tree.txt": "tall\n"
+        },
+        "want": {
+          "folder": "~/garden"
+        }
+      }
+    ],
+    "clues": [
+      "After the first line you are inside kitchen. Is there a garden inside kitchen?",
+      "Two dots go up one folder. You can write a path like ../name."
+    ]
+  },
+  "write": {
+    "task": "Walk into the secret folder, which is inside basement. Then list what is in it.",
+    "tests": [
+      {
+        "files": {
+          "basement/secret/gold.txt": "shiny\n",
+          "roof/bird.txt": "tweet\n"
+        },
+        "want": {
+          "folder": "~/basement/secret",
+          "prints": "gold.txt"
+        }
+      },
+      {
+        "files": {
+          "basement/secret/map.txt": "x\n",
+          "basement/secret/torch.txt": "on\n"
+        },
+        "want": {
+          "folder": "~/basement/secret",
+          "prints": "map.txt torch.txt"
+        }
+      }
+    ],
+    "clues": [
+      "cd walks into a folder.",
+      "You can go down two folders at once with a / between the names.",
+      "ls lists the folder you are in."
+    ]
+  },
+  "meaning": [
+    "Ask where you are. pwd is short for 'print working directory', and a directory is a folder.",
+    "List what is in this folder. ls is short for 'list'.",
+    "Walk into kitchen. cd is short for 'change directory'.",
+    "The same command, but now it lists a different folder.",
+    "Go one folder deeper.",
+    "See the full path. Each / means 'inside'.",
+    "Two dots mean the folder above. This goes back up one.",
+    "Go up one folder, then into garden, in a single step.",
+    "List what is here.",
+    "cd with nothing after it takes you home, from anywhere."
+  ],
+  "lesson": [
+    {
+      "title": "You are always somewhere",
+      "say": "In a terminal you stand inside one folder at a time. pwd tells you which one, and ls shows what's in it.",
+      "code": "pwd\nls",
+      "ask": "Which command shows what is in the folder?",
+      "choices": [
+        "ls",
+        "pwd"
+      ],
+      "why": "pwd says where you are. ls lists what is around you."
+    },
+    {
+      "title": "cd walks into a folder",
+      "say": "Watch Byte move. After cd, ls shows the new folder.",
+      "code": "cd kitchen\nls",
+      "ask": "Byte is in kitchen. What does ls show?",
+      "choices": [
+        "cake.txt and fridge",
+        "kitchen and garden",
+        "milk.txt"
+      ],
+      "why": "ls only looks at the folder you are standing in."
+    },
+    {
+      "title": "Two dots go back up",
+      "say": "The name .. always means the folder above this one.",
+      "code": "cd kitchen/fridge\ncd ..",
+      "ask": "Where is Byte now?",
+      "choices": [
+        "kitchen",
+        "fridge",
+        "home"
+      ],
+      "why": "It was in fridge, and .. went up one folder, to kitchen."
+    }
+  ]
+}

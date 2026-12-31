@@ -1,0 +1,181 @@
+{
+  "chapter": "scikit-learn",
+  "data": "arrays",
+  "title": "Project: the house contest",
+  "skill": "a full project",
+  "story": "Your boss wants a model for house prices by tonight. Two models enter the contest. Do it all: prepare, hide a test, compare, choose, and check.",
+  "swap": [
+    {
+      "find": "[3, 7, 6, 12, 10, 15, 14, 20, 18, 23, 22, 28]",
+      "options": [
+        "[4, 6, 7, 11, 11, 14, 15, 19, 19, 22, 23, 27]",
+        "[2, 8, 7, 11, 9, 16, 15, 19, 17, 24, 23, 27]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "The contest should be won by the model with the higher mark, but the worse one wins.",
+    "function": "winner",
+    "tests": [
+      {
+        "args": [
+          0.9,
+          0.6
+        ],
+        "expect": "line"
+      },
+      {
+        "args": [
+          0.2,
+          0.7
+        ],
+        "expect": "tree"
+      },
+      {
+        "args": [
+          0.8,
+          0.1
+        ],
+        "expect": "line"
+      }
+    ],
+    "clues": [
+      "For .score(), 1.0 is the best.",
+      "Look at the direction of the < sign."
+    ]
+  },
+  "write": {
+    "task": "Join rooms and garden into one table, train a LinearRegression on it, and return the guesses for new.",
+    "function": "price_model",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            2,
+            7,
+            6,
+            11
+          ],
+          [
+            [
+              5,
+              1
+            ],
+            [
+              6,
+              0
+            ]
+          ]
+        ],
+        "expect": [
+          13,
+          12
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            2,
+            4
+          ],
+          [
+            [
+              4,
+              1
+            ]
+          ]
+        ],
+        "expect": [
+          5
+        ]
+      }
+    ],
+    "clues": [
+      "np.column_stack([rooms, garden]) makes the table.",
+      "Then LinearRegression().fit(x, price), and .predict(new)."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "The straight line.",
+    "Tools for fair tests.",
+    "The assembly line.",
+    "The scaler.",
+    "The tree.",
+    "Twelve houses, with 1 to 12 rooms.",
+    "1 means there's a garden. Every second house has one.",
+    "What they cost. Green dots have a garden, and they sit a bit higher.",
+    "Join the two facts into one table, with one row for each house.",
+    "First of all, lock 3 houses away for the very last check.",
+    "The first model: scale, then draw a line.",
+    "The second model: a tree.",
+    "Three exams for the line, using only the training houses.",
+    "The same three exams for the tree.",
+    "The higher mark wins.",
+    "Train the winner on all the training houses.",
+    "Unlock the 3 houses. This is the honest mark you tell your boss. Look only once!",
+    "A new house: 6 rooms, but no garden.",
+    "Your model gives the price. You just did a whole machine learning project."
+  ],
+  "lesson": [
+    {
+      "title": "Lock the test away",
+      "say": "Before anything else, hide a few rows.",
+      "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import cross_val_score, train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.tree import DecisionTreeRegressor\nrooms = np.arange(1, 13)\ngarden = np.array([0, 1] * 6)\nprice = np.array([3, 7, 6, 12, 10, 15, 14, 20, 18, 23, 22, 28])\nx = np.column_stack([rooms, garden])\nx_train, x_test, y_train, y_test = train_test_split(x, price, test_size=3, random_state=0)",
+      "ask": "When do you use the hidden rows?",
+      "choices": [
+        "Once, at the very end",
+        "After every change",
+        "Never"
+      ],
+      "why": "If you look again and again, you start choosing what suits the test."
+    },
+    {
+      "title": "Hold a contest",
+      "say": "Give every model the same exams, on the training rows.",
+      "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import cross_val_score, train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.tree import DecisionTreeRegressor\nrooms = np.arange(1, 13)\ngarden = np.array([0, 1] * 6)\nprice = np.array([3, 7, 6, 12, 10, 15, 14, 20, 18, 23, 22, 28])\nx = np.column_stack([rooms, garden])\nx_train, x_test, y_train, y_test = train_test_split(x, price, test_size=3, random_state=0)\nline = make_pipeline(StandardScaler(), LinearRegression())\ntree = DecisionTreeRegressor(random_state=0)\nline_mark = round(cross_val_score(line, x_train, y_train, cv=3).mean(), 2)\ntree_mark = round(cross_val_score(tree, x_train, y_train, cv=3).mean(), 2)",
+      "ask": "Two models get nearly the same mark. Which one do you take?",
+      "choices": [
+        "The simpler one",
+        "The more complicated one",
+        "Neither"
+      ],
+      "why": "A simple model is easier to explain and less likely to surprise you."
+    },
+    {
+      "title": "Check and use it",
+      "say": "Train the winner, test it once, and then let it work.",
+      "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import cross_val_score, train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.tree import DecisionTreeRegressor\nrooms = np.arange(1, 13)\ngarden = np.array([0, 1] * 6)\nprice = np.array([3, 7, 6, 12, 10, 15, 14, 20, 18, 23, 22, 28])\nx = np.column_stack([rooms, garden])\nx_train, x_test, y_train, y_test = train_test_split(x, price, test_size=3, random_state=0)\nbest = make_pipeline(StandardScaler(), LinearRegression()).fit(x_train, y_train)\nfinal = round(best.score(x_test, y_test), 2)\nnew = np.array([[6, 0]])\nguess = best.predict(new).round(1)",
+      "ask": "Next year all prices go up. What should you do?",
+      "choices": [
+        "Train again with new data",
+        "Nothing",
+        "Use a bigger model"
+      ],
+      "why": "A model only knows the world it was trained on. It gets old, so check it now and then."
+    }
+  ]
+}

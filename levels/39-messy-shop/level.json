@@ -1,0 +1,181 @@
+{
+  "chapter": "pandas",
+  "data": "tables",
+  "title": "Project: the messy shop",
+  "skill": "cleaning data",
+  "story": "Real files are messy: extra spaces, capitals, holes and repeats. Clean this one, then answer a real question.",
+  "swap": [
+    {
+      "find": "tea ,4",
+      "options": [
+        "tea ,6",
+        "tea ,2"
+      ]
+    },
+    {
+      "find": " Tea,3",
+      "options": [
+        " Tea,8",
+        " Tea,1"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "'Tea ' and 'tea' should become the same item. Capitals are fixed, but the extra spaces are still there.",
+    "function": "clean_items",
+    "tests": [
+      {
+        "args": [
+          {
+            "item": [
+              "Tea ",
+              " tea",
+              "CAKE"
+            ],
+            "sold": [
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "expect": {
+          "item": [
+            "tea",
+            "tea",
+            "cake"
+          ],
+          "sold": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      {
+        "args": [
+          {
+            "item": [
+              " Pie "
+            ],
+            "sold": [
+              4
+            ]
+          }
+        ],
+        "expect": {
+          "item": [
+            "pie"
+          ],
+          "sold": [
+            4
+          ]
+        }
+      }
+    ],
+    "clues": [
+      "Which text method cuts spaces off both ends?",
+      "You can use .str twice in a row: .str.strip().str.lower()"
+    ]
+  },
+  "write": {
+    "task": "Return how much was sold in each month. The dates are text, such as '2026-01-05'.",
+    "function": "sold_per_month",
+    "tests": [
+      {
+        "args": [
+          {
+            "date": [
+              "2026-01-05",
+              "2026-01-20",
+              "2026-03-02"
+            ],
+            "sold": [
+              3,
+              4,
+              5
+            ]
+          }
+        ],
+        "expect": {
+          "series": {
+            "1": 7,
+            "3": 5
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "date": [
+              "2026-12-24"
+            ],
+            "sold": [
+              9
+            ]
+          }
+        ],
+        "expect": {
+          "series": {
+            "12": 9
+          }
+        }
+      }
+    ],
+    "clues": [
+      "pd.to_datetime(sales[\"date\"]) turns the text into dates.",
+      "Then .dt.month takes the month. Store it in a new column.",
+      "Group by \"month\" and add up \"sold\"."
+    ]
+  },
+  "meaning": [
+    "Load pandas. Everyone gives it the short name pd.",
+    "io lets some text behave like a file.",
+    "This is what a CSV file looks like inside: commas between the columns, and \\n for a new line.",
+    "Read it into a table. With a real file you would write pd.read_csv(\"sales.csv\").",
+    "Cut off the extra spaces and use small letters, so all the teas are the same.",
+    "Remove rows that are exactly the same as an earlier one.",
+    "Nothing was written down, so we decide it means 0.",
+    "Turn the text into a real date, then take its month.",
+    "Group by two things at once: a row for each item, and a column for each month.",
+    "How much tea was sold in total? Without the cleaning, this answer would be wrong."
+  ],
+  "lesson": [
+    {
+      "title": "Read a file",
+      "say": "A CSV file is plain text with commas. read_csv turns it into a table.",
+      "code": "import pandas as pd\nimport io\ntext = \"item,sold\\ntea,3\\ncake,2\"\nsales = pd.read_csv(io.StringIO(text))",
+      "ask": "What did the first line of the text become?",
+      "choices": [
+        "The column names",
+        "The first row",
+        "Nothing"
+      ],
+      "why": "read_csv uses the first line for the names."
+    },
+    {
+      "title": "Same word, different text",
+      "say": "To a computer, 'Tea ' and 'tea' are different. Clean them before you group.",
+      "code": "import pandas as pd\nsales = pd.DataFrame({\"item\": [\"Tea \", \"tea\"], \"sold\": [3, 4]})\nmessy = sales.groupby(\"item\")[\"sold\"].sum()\nsales[\"item\"] = sales[\"item\"].str.strip().str.lower()\nclean = sales.groupby(\"item\")[\"sold\"].sum()",
+      "ask": "Why did messy have two answers?",
+      "choices": [
+        "It saw two different items",
+        "There were two shops",
+        "It added wrongly"
+      ],
+      "why": "A capital and a space made them look like different things."
+    },
+    {
+      "title": "Rows and columns from groups",
+      "say": "pivot_table groups by two things: one goes down the side, one goes along the top.",
+      "code": "import pandas as pd\nsales = pd.DataFrame({\"item\": [\"tea\", \"cake\", \"tea\"], \"month\": [1, 1, 2], \"sold\": [3, 2, 5]})\nboard = sales.pivot_table(index=\"item\", columns=\"month\", values=\"sold\", aggfunc=\"sum\")",
+      "ask": "Why is there a NaN?",
+      "choices": [
+        "No cake was sold in month 2",
+        "The file is broken",
+        "Cake costs nothing"
+      ],
+      "why": "There is no row for cake in month 2, so pandas doesn't know."
+    }
+  ]
+}

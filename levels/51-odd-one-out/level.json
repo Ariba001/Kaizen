@@ -1,0 +1,178 @@
+{
+  "chapter": "The maths you need",
+  "data": "arrays",
+  "title": "Project: the odd one out",
+  "skill": "spread",
+  "story": "A machine times how long each parcel takes. One of them is strange. Teach the computer to spot it by itself, with everything you've learned.",
+  "swap": [
+    {
+      "find": "[20, 22, 18, 20, 21, 19, 20, 36]",
+      "options": [
+        "[30, 31, 29, 30, 28, 32, 30, 46]",
+        "[10, 12, 11, 9, 10, 10, 8, 26]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "A z-score says how many spreads away a number is. This code divides by the wrong thing.",
+    "function": "z_scores",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            3
+          ]
+        ],
+        "expect": [
+          -1,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            2,
+            2,
+            8,
+            8
+          ]
+        ],
+        "expect": [
+          -1,
+          -1,
+          1,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            0,
+            10,
+            20,
+            10
+          ]
+        ],
+        "expect": [
+          -1.41421356,
+          0,
+          1.41421356,
+          0
+        ]
+      }
+    ],
+    "clues": [
+      "numbers.std() gives the spread in one step.",
+      "Divide by the spread, not by the average."
+    ]
+  },
+  "write": {
+    "task": "Return only the numbers that are more than 2 spreads away from the average, on either side.",
+    "function": "odd_ones",
+    "tests": [
+      {
+        "args": [
+          [
+            20,
+            22,
+            18,
+            20,
+            21,
+            19,
+            20,
+            36
+          ]
+        ],
+        "expect": [
+          36
+        ]
+      },
+      {
+        "args": [
+          [
+            5,
+            6,
+            7,
+            5,
+            6,
+            7
+          ]
+        ],
+        "expect": []
+      },
+      {
+        "args": [
+          [
+            50,
+            50,
+            51,
+            49,
+            50,
+            50,
+            50,
+            2
+          ]
+        ],
+        "expect": [
+          2
+        ]
+      }
+    ],
+    "clues": [
+      "First work out how far away each number is, then divide by numbers.std().",
+      "np.abs(...) > 2 gives True for the strange ones.",
+      "Use that as a mask: numbers[mask]."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "How many minutes each parcel took.",
+    "The middle of them all. One strange number has already pulled it to the right.",
+    "How far each one is from the average. Some are minus.",
+    "Square them, so the minus signs go away and the big ones count more.",
+    "The average of the squares. This is called the variance.",
+    "The square root brings it back to minutes. This is the standard deviation: how far away a normal parcel is.",
+    "How many spreads away each parcel is. This is called a z-score.",
+    "More than 2 spreads away is very rare, so pick those. np.abs takes away the minus signs.",
+    "Found it, without anyone telling the computer what strange means."
+  ],
+  "lesson": [
+    {
+      "title": "The average is the middle",
+      "say": "Add them all up and divide by how many there are.",
+      "code": "import numpy as np\ntimes = np.array([2, 4, 6, 8])\naverage = times.mean()",
+      "ask": "What is the average of 1, 2 and 9?",
+      "choices": [
+        "4",
+        "2",
+        "12"
+      ],
+      "why": "The sum is 12, and there are 3 numbers."
+    },
+    {
+      "title": "How far do they spread?",
+      "say": "Two groups can have the same average and still be very different.",
+      "code": "import numpy as np\ntimes = np.array([2, 4, 6, 8])\naverage = times.mean()\naway = times - average\nspread = (away ** 2).mean() ** 0.5",
+      "ask": "Which list has the bigger spread?",
+      "choices": [
+        "1, 5, 9",
+        "4, 5, 6",
+        "5, 5, 5"
+      ],
+      "why": "They all have the average 5, but 1 and 9 are far from it."
+    },
+    {
+      "title": "How strange is it?",
+      "say": "Divide the distance by the spread. Under 1 is normal, and over 2 is strange.",
+      "code": "import numpy as np\ntimes = np.array([10, 10, 10, 10, 10, 10, 10, 30])\naverage = times.mean()\nspread = times.std()\nodd = times[np.abs(times - average) > 2 * spread]",
+      "ask": "A parcel is 3 spreads away. Is it strange?",
+      "choices": [
+        "Yes, very",
+        "No, that's normal",
+        "Only if it's early"
+      ],
+      "why": "Almost everything lies within 2 spreads."
+    }
+  ]
+}

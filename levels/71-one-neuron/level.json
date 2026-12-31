@@ -1,0 +1,185 @@
+{
+  "chapter": "Deep learning",
+  "data": "arrays",
+  "title": "One neuron",
+  "skill": "one neuron",
+  "story": "Should Byte go to the park? Sun is good, friends are better, and rain is bad. One neuron can weigh it all up and decide.",
+  "swap": [
+    {
+      "find": "[3, 1, 2]",
+      "options": [
+        "[2, 2, 1]",
+        "[4, 0, 2]",
+        "[1, 3, 2]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "score(x, w, bias) should return the sum inside a neuron, but it leaves something out.",
+    "function": "score",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          5
+        ],
+        "expect": 16
+      },
+      {
+        "args": [
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          -3
+        ],
+        "expect": -1
+      },
+      {
+        "args": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          0
+        ],
+        "expect": 2
+      }
+    ],
+    "clues": [
+      "A neuron does two things: it adds up the pushes, and then it adds one more number.",
+      "Add bias to the answer."
+    ]
+  },
+  "write": {
+    "task": "Return True if the neuron fires, and False if it doesn't. It fires when its score is above zero.",
+    "function": "fires",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            -1
+          ],
+          0
+        ],
+        "expect": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            -1
+          ],
+          -1
+        ],
+        "expect": false
+      },
+      {
+        "args": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            5
+          ],
+          2
+        ],
+        "expect": true
+      },
+      {
+        "args": [
+          [
+            2,
+            1
+          ],
+          [
+            -2,
+            1
+          ],
+          1
+        ],
+        "expect": false
+      }
+    ],
+    "clues": [
+      "First work out the score: x @ w + bias.",
+      "Then return the answer to: score > 0."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "The three inputs: how much sun, how many friends, how much rain.",
+    "One weight for each input. Friends matter most, and rain speaks against going.",
+    "How hard each input pushes: input times weight.",
+    "All the pushes together.",
+    "The bias. Byte is a bit lazy, so it starts below zero.",
+    "The score. That's the whole sum inside a neuron.",
+    "Above zero means yes: the lamp goes on.",
+    "Another day, with a lot of rain. The weights stay the same.",
+    "The same sum in one line. You know @ already: multiply in pairs, and add up.",
+    "Too much rain. The lamp stays off."
+  ],
+  "lesson": [
+    {
+      "title": "Some things matter more",
+      "say": "Each input gets a weight. A big weight means it matters, and a minus weight speaks against.",
+      "code": "import numpy as np\nx = np.array([3, 1, 2])\nw = np.array([2, 4, -3])\npush = x * w",
+      "ask": "Rain has the weight -3. What does more rain do?",
+      "choices": [
+        "Pushes towards no",
+        "Pushes towards yes",
+        "Nothing"
+      ],
+      "why": "A minus weight speaks against going."
+    },
+    {
+      "title": "Add it all up",
+      "say": "Add the pushes together. Then add the bias: how keen the neuron is before it sees anything.",
+      "code": "import numpy as np\nx = np.array([3, 1, 2])\nw = np.array([2, 4, -3])\ntotal = x @ w\nbias = -2\nscore = total + bias",
+      "ask": "The total is 5 and the bias is -7. What is the score?",
+      "choices": [
+        "-2",
+        "12",
+        "2"
+      ],
+      "why": "5 plus -7 is -2."
+    },
+    {
+      "title": "Yes or no",
+      "say": "Above zero, the neuron fires. That's its yes.",
+      "code": "import numpy as np\nx = np.array([3, 1, 2])\nw = np.array([2, 4, -3])\nbias = -2\nscore = x @ w + bias\nfires = score > 0",
+      "ask": "The score is -1. Does it fire?",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "why": "It fires only above zero."
+    }
+  ]
+}

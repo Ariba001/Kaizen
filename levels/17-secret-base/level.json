@@ -1,0 +1,136 @@
+{
+  "language": "shell",
+  "chapter": "Linux",
+  "title": "Build a secret base",
+  "skill": "new files",
+  "story": "You found the perfect spot for a secret base. Build it out of folders and files.",
+  "files": {
+    "readme.txt": "Build here.\n"
+  },
+  "swap": [
+    {
+      "find": "base",
+      "options": [
+        "fort",
+        "camp"
+      ]
+    },
+    {
+      "find": "fox",
+      "options": [
+        "wolf",
+        "bear"
+      ]
+    },
+    {
+      "find": "owl",
+      "options": [
+        "frog",
+        "duck"
+      ]
+    },
+    {
+      "find": "tunnel",
+      "options": [
+        "tower",
+        "garage"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "The diary should keep its old pages and get a new last line, 'day 2'. Instead, the old pages vanish.",
+    "tests": [
+      {
+        "files": {
+          "diary.txt": "day 1\n"
+        },
+        "want": {
+          "files": {
+            "diary.txt": "day 1\nday 2\n"
+          }
+        }
+      },
+      {
+        "files": {
+          "diary.txt": "hello\nday 1\n"
+        },
+        "want": {
+          "files": {
+            "diary.txt": "hello\nday 1\nday 2\n"
+          }
+        }
+      }
+    ],
+    "clues": [
+      "One arrow wipes the file first. How do you add to the end?"
+    ]
+  },
+  "write": {
+    "task": "Make a folder called rocket with a folder called fuel inside it. Then make the file rocket/crew.txt with two lines: ana, then ben.",
+    "tests": [
+      {
+        "files": {},
+        "want": {
+          "files": {
+            "rocket/fuel/": null,
+            "rocket/crew.txt": "ana\nben\n"
+          }
+        }
+      }
+    ],
+    "clues": [
+      "mkdir -p makes a folder and the one inside it together.",
+      "Use echo with > for the first name.",
+      "Use echo with >> for the second name, so the first one stays."
+    ]
+  },
+  "meaning": [
+    "Make a new folder. mkdir is short for 'make directory'.",
+    "Make an empty file inside it.",
+    "List base without walking into it.",
+    "echo says the words. The arrow > sends them into a file instead of the screen.",
+    "Show what the file says.",
+    "One arrow wipes the file first, so the old password is lost.",
+    "Two arrows add to the end and keep what was there.",
+    "Show the file again. Now it has two lines.",
+    "-p makes every folder in the path that doesn't exist yet."
+  ],
+  "lesson": [
+    {
+      "title": "Make a folder and a file",
+      "say": "mkdir makes a folder. touch makes an empty file.",
+      "code": "mkdir base\ntouch base/door.txt",
+      "ask": "Which command makes a folder?",
+      "choices": [
+        "mkdir",
+        "touch",
+        "ls"
+      ],
+      "why": "mkdir makes directories, which is another word for folders."
+    },
+    {
+      "title": "Put words in a file",
+      "say": "echo normally talks to the screen. The arrow > points its words into a file.",
+      "code": "echo \"hello\"\necho \"hello\" > note.txt\ncat note.txt",
+      "ask": "Why did line 2 print nothing?",
+      "choices": [
+        "The words went into note.txt",
+        "echo was broken",
+        "note.txt was full"
+      ],
+      "why": "The arrow sent the words into the file. cat showed them afterwards."
+    },
+    {
+      "title": "One arrow or two",
+      "say": "> starts the file again. >> adds to the end.",
+      "code": "echo \"one\" > note.txt\necho \"two\" >> note.txt\necho \"three\" > note.txt",
+      "ask": "What does note.txt say now?",
+      "choices": [
+        "three",
+        "one, two, three",
+        "one, two"
+      ],
+      "why": "The last line used one arrow, so everything before it was wiped."
+    }
+  ]
+}

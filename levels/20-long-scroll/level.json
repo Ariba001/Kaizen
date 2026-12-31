@@ -1,0 +1,150 @@
+{
+  "language": "shell",
+  "chapter": "Linux",
+  "title": "The long scroll",
+  "skill": "reading files",
+  "story": "You found a scroll of heroes, from oldest to newest. Read just the parts you need.",
+  "files": {
+    "heroes.txt": "ana the brave\nben the quick\ncleo the wise\ndan the tall\neve the kind\n"
+  },
+  "swap": [
+    {
+      "find": "ana",
+      "options": [
+        "amy",
+        "ali"
+      ]
+    },
+    {
+      "find": "eve",
+      "options": [
+        "zoe",
+        "fay"
+      ]
+    },
+    {
+      "find": "quick",
+      "options": [
+        "loud",
+        "shy"
+      ]
+    },
+    {
+      "find": "-n 2",
+      "options": [
+        "-n 2",
+        "-n 4"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "New messages are added at the bottom of log.txt. Save the newest one in newest.txt. Right now it saves the oldest.",
+    "tests": [
+      {
+        "files": {
+          "log.txt": "woke up\nate toast\nfell over\n"
+        },
+        "want": {
+          "files": {
+            "log.txt": "woke up\nate toast\nfell over\n",
+            "newest.txt": "fell over\n"
+          }
+        }
+      },
+      {
+        "files": {
+          "log.txt": "start\nstop\n"
+        },
+        "want": {
+          "files": {
+            "log.txt": "start\nstop\n",
+            "newest.txt": "stop\n"
+          }
+        }
+      }
+    ],
+    "clues": [
+      "head reads from the top. Which command reads from the bottom?"
+    ]
+  },
+  "write": {
+    "task": "race.txt lists runners in the order they finished. Save the first 3 in winners.txt. Then use wc -l race.txt to print how many people ran.",
+    "tests": [
+      {
+        "files": {
+          "race.txt": "kim\nleo\nmia\nned\nola\n"
+        },
+        "want": {
+          "files": {
+            "race.txt": "kim\nleo\nmia\nned\nola\n",
+            "winners.txt": "kim\nleo\nmia\n"
+          },
+          "prints": "5 race.txt"
+        }
+      },
+      {
+        "files": {
+          "race.txt": "pip\nroy\nsam\ntia\n"
+        },
+        "want": {
+          "files": {
+            "race.txt": "pip\nroy\nsam\ntia\n",
+            "winners.txt": "pip\nroy\nsam\n"
+          },
+          "prints": "4 race.txt"
+        }
+      }
+    ],
+    "clues": [
+      "head -n 3 shows the first three lines.",
+      "Send them into a file with >.",
+      "wc -l counts lines."
+    ]
+  },
+  "meaning": [
+    "Show the whole file.",
+    "Show only the first lines. The number says how many.",
+    "Show only the last line.",
+    "Count the lines. wc is short for 'word count', and -l means lines.",
+    "Send the first three lines into a new file.",
+    "Show the new file.",
+    "Count its lines."
+  ],
+  "lesson": [
+    {
+      "title": "cat shows it all",
+      "say": "That's fine for a short file. A big one would fly past.",
+      "code": "cat heroes.txt",
+      "ask": "What does cat do?",
+      "choices": [
+        "Shows the whole file",
+        "Shows the first line",
+        "Opens an editor"
+      ],
+      "why": "It prints every line, from top to bottom."
+    },
+    {
+      "title": "head and tail",
+      "say": "head reads from the top and tail from the bottom. -n says how many lines.",
+      "code": "head -n 2 heroes.txt\ntail -n 2 heroes.txt",
+      "ask": "Which one shows the newest line of a log?",
+      "choices": [
+        "tail",
+        "head"
+      ],
+      "why": "New lines are added at the bottom, and tail reads the bottom."
+    },
+    {
+      "title": "wc counts",
+      "say": "-l counts lines. It prints the number, then the file's name.",
+      "code": "wc -l heroes.txt",
+      "ask": "What does the 5 mean?",
+      "choices": [
+        "The file has 5 lines",
+        "The file has 5 letters",
+        "There are 5 files"
+      ],
+      "why": "Each hero is on their own line, so there are 5 of them."
+    }
+  ]
+}

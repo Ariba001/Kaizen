@@ -1,0 +1,2 @@
+cd basement/secret
+ls

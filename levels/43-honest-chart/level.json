@@ -1,0 +1,196 @@
+{
+  "chapter": "Matplotlib",
+  "data": "charts",
+  "title": "The honest chart",
+  "skill": "honest charts",
+  "story": "The same numbers can tell the truth or trick you. Learn how charts lie, so you can spot it and avoid it.",
+  "swap": [
+    {
+      "find": "[95, 99, 93]",
+      "options": [
+        "[96, 92, 98]",
+        "[94, 97, 99]"
+      ]
+    },
+    {
+      "find": "set_ylim(90, 100)",
+      "options": [
+        "set_ylim(90, 100)",
+        "set_ylim(85, 100)"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "This chart makes a small win look huge. The upright axis should start at 0.",
+    "function": "votes_chart",
+    "tests": [
+      {
+        "args": [
+          [
+            "ana",
+            "ben"
+          ],
+          [
+            52,
+            48
+          ]
+        ],
+        "expect": [
+          {
+            "start": 0,
+            "bars": [
+              [
+                "ana",
+                52
+              ],
+              [
+                "ben",
+                48
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "args": [
+          [
+            "x",
+            "y"
+          ],
+          [
+            80,
+            70
+          ]
+        ],
+        "expect": [
+          {
+            "start": 0
+          }
+        ]
+      }
+    ],
+    "clues": [
+      "Look at the first number in set_ylim.",
+      "You can also remove that line, because bars start at 0 on their own."
+    ]
+  },
+  "write": {
+    "task": "Draw the bars in order, with the tallest first. That makes them easy to compare.",
+    "function": "ranked_chart",
+    "tests": [
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            3,
+            9,
+            5
+          ]
+        ],
+        "expect": [
+          {
+            "bars": [
+              [
+                "b",
+                9
+              ],
+              [
+                "c",
+                5
+              ],
+              [
+                "a",
+                3
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "args": [
+          [
+            "tea",
+            "milk"
+          ],
+          [
+            2,
+            7
+          ]
+        ],
+        "expect": [
+          {
+            "bars": [
+              [
+                "milk",
+                7
+              ],
+              [
+                "tea",
+                2
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "clues": [
+      "zip(sold, names) pairs each number with its name.",
+      "sorted(..., reverse=True) puts the biggest pair first.",
+      "Then loop: for amount, name in pairs, and draw one bar with ax.bar(name, amount)."
+    ]
+  },
+  "meaning": [
+    "Load the part of Matplotlib that makes charts. Everyone calls it plt.",
+    "Three shops.",
+    "They sell almost the same.",
+    "A new page.",
+    "Bars start at 0, so they all look about the same. That's honest.",
+    "The trick! Now the axis doesn't start at 0. Tiny differences look huge, and people do this in the news.",
+    "Back to 0. With bars, always start at 0, because people compare how long they are.",
+    "Write the real number on each bar, so nobody has to guess.",
+    "Say exactly what was counted.",
+    "A good title says what the reader should learn."
+  ],
+  "lesson": [
+    {
+      "title": "The cut axis",
+      "say": "These two shops sell nearly the same. Watch what happens when the axis starts at 90.",
+      "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.bar([\"north\", \"south\"], [95, 99])\nax.set_ylim(90, 100)",
+      "ask": "How much more does south really sell?",
+      "choices": [
+        "A little: 4 more",
+        "Almost twice as much",
+        "Ten times as much"
+      ],
+      "why": "The bar looks far taller, but 99 is only 4 more than 95."
+    },
+    {
+      "title": "Start bars at 0",
+      "say": "People compare how long the bars are. That only works from 0.",
+      "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.bar([\"north\", \"south\"], [95, 99])\nax.set_ylim(0, 110)",
+      "ask": "Which charts must start at 0?",
+      "choices": [
+        "Bar charts",
+        "All charts",
+        "No charts"
+      ],
+      "why": "A line chart shows change, so it may start higher. Just say so clearly."
+    },
+    {
+      "title": "Show the numbers",
+      "say": "bar_label writes the value on each bar.",
+      "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nbars = ax.bar([\"north\", \"south\"], [95, 99])\nax.bar_label(bars)",
+      "ask": "Why is this honest?",
+      "choices": [
+        "Readers can check the numbers",
+        "It hides the axis",
+        "It looks nicer"
+      ],
+      "why": "With real numbers, a chart can't trick anyone."
+    }
+  ]
+}

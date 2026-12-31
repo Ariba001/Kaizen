@@ -1,0 +1,159 @@
+{
+  "chapter": "Machine learning",
+  "data": "arrays",
+  "title": "The word detective",
+  "skill": "naive Bayes",
+  "story": "An email says win, free, meeting. Is it spam? Each word is a clue. The detective starts with two piles and lets every word shrink them.",
+  "swap": [
+    {
+      "find": "win = np.array([0.8, 0.2])",
+      "options": [
+        "win = np.array([0.6, 0.2])",
+        "win = np.array([0.4, 0.1])"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "The two chances should add up to 1. This divides by the wrong number.",
+    "function": "chances",
+    "tests": [
+      {
+        "args": [
+          [
+            36,
+            4
+          ]
+        ],
+        "expect": [
+          0.9,
+          0.1
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            1
+          ]
+        ],
+        "expect": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "args": [
+          [
+            3,
+            1
+          ]
+        ],
+        "expect": [
+          0.75,
+          0.25
+        ]
+      }
+    ],
+    "clues": [
+      "Divide by everything that's left, in both piles.",
+      "piles.sum() adds the two piles together."
+    ]
+  },
+  "write": {
+    "task": "A word that was never seen would give 0, and 0 kills every other clue. Add 1 to each count and 2 to the total, then divide. Return the share.",
+    "function": "word_share",
+    "tests": [
+      {
+        "args": [
+          [
+            0,
+            3
+          ],
+          8
+        ],
+        "expect": [
+          0.1,
+          0.4
+        ]
+      },
+      {
+        "args": [
+          [
+            9,
+            0
+          ],
+          18
+        ],
+        "expect": [
+          0.5,
+          0.05
+        ]
+      },
+      {
+        "args": [
+          [
+            4
+          ],
+          8
+        ],
+        "expect": [
+          0.5
+        ]
+      }
+    ],
+    "clues": [
+      "The top part is counts + 1.",
+      "The bottom part is total + 2."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "We have 100 old emails: 50 spam and 50 fine. The first number is always spam.",
+    "The word win is in 0.8 of the spam, but in only 0.2 of the fine emails. That's a strong clue.",
+    "The word free is also more common in spam.",
+    "But meeting is a word for fine emails.",
+    "How many of each have the word win? Both piles shrink, but spam shrinks less.",
+    "And also the word free? We multiply, just like in the robot alarm level.",
+    "Divide by all that is left, and you get the chances.",
+    "One more clue: the email also says meeting.",
+    "One word can change the detective's mind. This is called naive, because it treats every word as if it had nothing to do with the others."
+  ],
+  "lesson": [
+    {
+      "title": "A word is a clue",
+      "say": "If a word is more common in spam, the spam pile shrinks less.",
+      "code": "import numpy as np\nstart = np.array([50, 50])\nwin = np.array([0.8, 0.2])\nafter_win = start * win",
+      "ask": "A word is equally common in both. What does it tell you?",
+      "choices": [
+        "Nothing",
+        "It's spam",
+        "It's fine"
+      ],
+      "why": "Both piles shrink the same way, so the chances stay the same."
+    },
+    {
+      "title": "Add more clues",
+      "say": "Multiply again for every word, then turn the piles into chances.",
+      "code": "import numpy as np\nstart = np.array([50, 50])\nwin = np.array([0.8, 0.2])\nfree = np.array([0.9, 0.4])\nafter_win = start * win\nafter_free = after_win * free\nchance = after_free / after_free.sum()",
+      "ask": "Why is it called naive?",
+      "choices": [
+        "It treats each word as if it stood alone",
+        "It's for beginners",
+        "It never works"
+      ],
+      "why": "Real words come in groups, but pretending they don't still works very well."
+    },
+    {
+      "title": "The zero trap",
+      "say": "A word was never in a fine email. Then 0 wipes the pile out, whatever the other words say.",
+      "code": "import numpy as np\nstart = np.array([50, 50])\nwin = np.array([0.8, 0.0])\nafter_win = start * win\nfree = np.array([0.1, 0.9])\nafter_free = after_win * free\nchance = after_free / after_free.sum()",
+      "ask": "How do you fix it?",
+      "choices": [
+        "Pretend you saw every word once more",
+        "Delete the email",
+        "Use bigger piles"
+      ],
+      "why": "Add 1 to every count, so nothing is ever exactly 0."
+    }
+  ]
+}

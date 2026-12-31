@@ -1,0 +1,154 @@
+{
+  "chapter": "PyTorch",
+  "data": "tensors",
+  "title": "The judge and the coach",
+  "skill": "optimisers",
+  "story": "Every learner needs two helpers. The judge says how bad the guess was. The coach moves the weights a little. PyTorch has both ready for you.",
+  "swap": [
+    {
+      "find": "price = torch.tensor([2.0, 4.0])",
+      "options": [
+        "price = torch.tensor([4.0, 8.0])",
+        "price = torch.tensor([6.0, 12.0])"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "one_step should move the weight once, but the weight never moves.",
+    "function": "one_step",
+    "tests": [
+      {
+        "args": [
+          0.0,
+          [
+            1.0,
+            2.0
+          ],
+          [
+            2.0,
+            4.0
+          ]
+        ],
+        "expect": 1.0
+      },
+      {
+        "args": [
+          2.0,
+          [
+            1.0,
+            2.0
+          ],
+          [
+            2.0,
+            4.0
+          ]
+        ],
+        "expect": 2.0
+      },
+      {
+        "args": [
+          1.0,
+          [
+            1.0
+          ],
+          [
+            6.0
+          ]
+        ],
+        "expect": 2.0
+      }
+    ],
+    "clues": [
+      "The slope is found, but who uses it?",
+      "Call optimiser.step() after loss.backward()."
+    ]
+  },
+  "write": {
+    "task": "Be the coach yourself. Return the new weight after one step against its slope, without torch.optim. The slope is already in w.grad.",
+    "function": "coach",
+    "tests": [
+      {
+        "args": [
+          0.0,
+          -10.0,
+          0.1
+        ],
+        "expect": 1.0
+      },
+      {
+        "args": [
+          3.0,
+          2.0,
+          0.5
+        ],
+        "expect": 2.0
+      },
+      {
+        "args": [
+          1.0,
+          0.0,
+          0.1
+        ],
+        "expect": 1.0
+      }
+    ],
+    "clues": [
+      "This is what SGD does inside.",
+      "New weight = weight - lr * slope."
+    ]
+  },
+  "meaning": [
+    "Load PyTorch, the tool most AI people build with.",
+    "Two houses.",
+    "Their prices. Which weight turns size into price?",
+    "Start knowing nothing, and let PyTorch watch.",
+    "The judge. MSE means mean squared error: the average squared miss.",
+    "The coach. It gets a list of the weights it may move. lr is the learning rate.",
+    "Forward: with weight 0, every guess is 0.",
+    "The judge compares the guesses with the real prices.",
+    "Find the slope.",
+    "The coach does weight - 0.1 * slope for you.",
+    "Throw the old slope away.",
+    "Judge again. Much better!",
+    "A new slope. It's smaller, because we're closer.",
+    "Another step, a smaller one this time."
+  ],
+  "lesson": [
+    {
+      "title": "The judge: a loss",
+      "say": "MSELoss does the sum you know: the average squared miss.",
+      "code": "import torch\nguess = torch.tensor([1.0, 5.0])\nprice = torch.tensor([2.0, 2.0])\nloss_fn = torch.nn.MSELoss()\nloss = loss_fn(guess, price)",
+      "ask": "The misses are 2 and 4. What does MSELoss say?",
+      "choices": [
+        "10",
+        "3",
+        "20"
+      ],
+      "why": "4 and 16, and the average is 10."
+    },
+    {
+      "title": "The coach: an optimiser",
+      "say": "You hand it the weights and the step size. step() moves them all against their slopes.",
+      "code": "import torch\nsize = torch.tensor([1.0, 2.0])\nprice = torch.tensor([2.0, 4.0])\nweight = torch.tensor(0.0, requires_grad=True)\noptimiser = torch.optim.SGD([weight], lr=0.1)\nloss = ((weight * size - price) ** 2).mean()\nloss.backward()\noptimiser.step()",
+      "ask": "Who finds the slopes?",
+      "choices": [
+        "loss.backward()",
+        "optimiser.step()",
+        "The learning rate"
+      ],
+      "why": "backward() finds them, and step() uses them."
+    },
+    {
+      "title": "Wipe the board",
+      "say": "zero_grad() throws all the old slopes away, so they can't pile up.",
+      "code": "import torch\nsize = torch.tensor([1.0, 2.0])\nprice = torch.tensor([2.0, 4.0])\nweight = torch.tensor(0.0, requires_grad=True)\noptimiser = torch.optim.SGD([weight], lr=0.1)\nloss = ((weight * size - price) ** 2).mean()\nloss.backward()\noptimiser.step()\noptimiser.zero_grad()",
+      "ask": "What happens if you forget zero_grad()?",
+      "choices": [
+        "Old slopes are added to new ones",
+        "The weights go back to zero",
+        "Nothing"
+      ],
+      "why": "It's the pile you saw in the last level."
+    }
+  ]
+}

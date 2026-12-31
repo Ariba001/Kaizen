@@ -10,7 +10,7 @@ import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from engine import hints, levels, questions, sandbox
+from engine import hints, levels, questions, sandbox, shell, toolbox
 from engine.brain import SKILLS, STAGES, STRUCTURES, Brain
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,6 +22,15 @@ PAGES = {
     "/style.css": ("style.css", "text/css"),
     "/draw.js": ("draw.js", "text/javascript"),
     "/world.js": ("world.js", "text/javascript"),
+    "/arrays.js": ("arrays.js", "text/javascript"),
+    "/tables.js": ("tables.js", "text/javascript"),
+    "/charts.js": ("charts.js", "text/javascript"),
+    "/maths.js": ("maths.js", "text/javascript"),
+    "/models.js": ("models.js", "text/javascript"),
+    "/learners.js": ("learners.js", "text/javascript"),
+    "/networks.js": ("networks.js", "text/javascript"),
+    "/outline.js": ("outline.js", "text/javascript"),
+    "/files.js": ("files.js", "text/javascript"),
     "/app.js": ("app.js", "text/javascript"),
 }
 
@@ -37,8 +46,9 @@ def home(brain, ask):
     done = brain.finished()
     return {
         "xp": brain.xp(), "combo": brain.combo(), "stages": STAGES,
-        "levels": [{"id": lv["id"], "title": lv["title"], "chapter": lv["chapter"], "skill": lv["skill"],
-                    "done": done.get(lv["id"], [])} for lv in all_levels],
+        "levels": [{"id": lv["id"], "title": lv["title"], "chapter": lv["chapter"],
+                    "section": lv["section"], "skill": lv["skill"],
+                    "ideas": [card["title"] for card in lv["lesson"]], "done": done.get(lv["id"], [])} for lv in all_levels],
         "skills": [{"name": s, "score": round(brain.skill(s)["score"]),
                     "seen": brain.skill(s)["due"] is not None} for s in SKILLS],
         "next": brain.recommend(all_levels),
@@ -57,44 +67,62 @@ def open_level(brain, ask):
     level = known_level(ask)
     info = levels.load(level)
     return {"id": level, "title": info["title"], "story": info["story"],
-            "skill": info["skill"], "done": brain.finished().get(level, []),
-            "lesson": info["lesson"],
-            "fix": {"task": info["fix"]["task"], "clues": info["fix"]["clues"], "code": levels.read(level, "broken.py")},
-            "write": {"task": info["write"]["task"], "clues": info["write"]["clues"], "code": levels.read(level, "write.py")}}
+            "skill": info["skill"], "language": info["language"], "done": brain.finished().get(level, []),
+            "lesson": info["lesson"], "parts": toolbox.parts(info),
+            "fix": {"task": info["fix"]["task"], "clues": info["fix"]["clues"], "code": levels.read_code(info, "broken")},
+            "write": {"task": info["write"]["task"], "clues": info["write"]["clues"], "code": levels.read_code(info, "write")}}
+
+
+def what_to_run(ask):
+    """Find the code, its files (Linux only) and what each line means."""
+    if "level" not in ask:                      # the player's own code
+        if not isinstance(ask.get("code"), str):
+            raise BadRequest("No code was sent.")
+        files = {"notes.txt": "milk\nbread\nmilk\n", "photos/cat.png": "a cat\n"}
+        return ask["code"], files if ask.get("language") == "shell" else None, []
+    info = levels.load(known_level(ask))
+    if "test" in ask:                           # a Linux test that failed
+        tests = info[ask["stage"]]["tests"] if ask.get("stage") in ("fix", "write") else []
+        if (info["language"] != "shell" or not isinstance(ask.get("code"), str)
+                or ask["test"] not in range(len(tests))):
+            raise BadRequest("There is no such test.")
+        return ask["code"], tests[ask["test"]]["files"], []
+    if ask.get("card") is not None:
+        card = ask["card"]
+        if not isinstance(card, int) or not 0 <= card < len(info["lesson"]):
+            raise BadRequest("There is no such lesson card.")
+        card = info["lesson"][card]
+        return card["code"], card.get("files", info.get("files")), []
+    if ask.get("fresh"):
+        return levels.fresh(info)
+    return levels.read_code(info, "watch"), info.get("files"), info["meaning"]
 
 
 def record(brain, ask):
     """Run code and return its recording, its story, and maybe questions."""
-    skill, hide = None, ()
-    meaning = []        # what each line means, in plain words
-    if "level" in ask:
-        info = levels.load(known_level(ask))
-        skill, hide = info["skill"], levels.HIDE
-        card = ask.get("card")
-        if card is None:
-            code = levels.fresh_code(info["id"]) if ask.get("fresh") else levels.read(info["id"], "watch.py")
-            meaning = info["meaning"]
-        elif isinstance(card, int) and 0 <= card < len(info["lesson"]):
-            code = info["lesson"][card]["code"]
-        else:
-            raise BadRequest("There is no such lesson card.")
-    else:
-        code = ask.get("code")
-        if not isinstance(code, str):
-            raise BadRequest("No code was sent.")
-    result = sandbox.record(code, hide)
+    code, files, meaning = what_to_run(ask)
+    is_shell = files is not None        # {} still means Linux, with no files yet
+    result = sandbox.record_shell(code, files) if is_shell else sandbox.record(
+        code, levels.HIDE if "level" in ask else ())
     result.update(code=code, meaning=meaning, stories=[], pointers={}, questions=[])
     if result["error"]:
         result["error"]["hint"] = hints.hint_for_error(result["error"])
-    if result["steps"]:
+    if not result["steps"]:
+        if not result["error"]:
+            raise BadRequest("There are no commands to run yet.")
+        return result
+    if is_shell:
+        result["stories"] = shell.tell_story(result)
+        found = shell.make_questions(result) if ask.get("quiz") else []
+    else:
         result["stories"] = questions.tell_story(code, result)
         result["pointers"] = questions.CodeMap(code).pointers()
-        if ask.get("quiz"):
-            found = questions.make_questions(code, result)
-            for q in found:
-                if skill in STRUCTURES and q["skill"] not in ("loops", "conditions"):
-                    q["skill"] = skill
-            result["questions"] = brain.pick(found)
+        found = questions.make_questions(code, result) if ask.get("quiz") else []
+        skill = levels.load(ask["level"])["skill"] if "level" in ask else None
+        for q in found:
+            if skill in STRUCTURES and q["skill"] not in ("loops", "conditions"):
+                q["skill"] = skill
+    result["questions"] = brain.pick(found) if found else []
     return result
 
 
@@ -112,24 +140,29 @@ def check(brain, ask):
     level, stage = known_level(ask), ask.get("stage")
     if stage not in ("fix", "write") or not isinstance(ask.get("code"), str):
         raise BadRequest("Nothing to check.")
-    task = levels.load(level)[stage]
-    result = sandbox.check(ask["code"], task["function"], task["tests"])
+    info = levels.load(level)
+    task, is_shell = info[stage], info["language"] == "shell"
+    result = (shell.check(ask["code"], task["tests"]) if is_shell else
+              sandbox.check(ask["code"], task["function"], task["tests"], info.get("data")))
     if result["error"]:
         result["error"]["hint"] = hints.hint_for_error(result["error"])
     failed = next(((row, test) for row, test in zip(result["results"], task["tests"])
                    if not row["ok"]), None)
     result["passed"] = not result["error"] and bool(result["results"]) and failed is None
-    if failed:
+    # 'rerun' is what the browser sends back to watch the failing test.
+    if failed and is_shell:
+        result["rerun"] = {"level": level, "stage": stage, "code": ask["code"],
+                           "test": task["tests"].index(failed[1])}
+    elif failed:
         row, test = failed
         row["hint"] = hints.hint_for_result(row)
-        arguments = ", ".join(repr(a) for a in test["args"])
         # The player's own code plus one line that runs the failing test.
-        result["rerun"] = (ask["code"].rstrip() +
-                           f"\n\nresult = {task['function']}({arguments})\n")
+        result["rerun"] = {"code": ask["code"].rstrip() +
+                           f"\n\nresult = {toolbox.call(info, stage, test)}\n"}
     if result["passed"]:
         result["xp"] = brain.finish(level, stage)
         if result["xp"]:
-            brain.answer(levels.load(level)["skill"], 45 if stage == "fix" else 60, True)
+            brain.answer(info["skill"], 45 if stage == "fix" else 60, True)
     return result
 
 
@@ -140,10 +173,10 @@ def finish(brain, ask):
 
 
 def solution(brain, ask):
-    name = {"fix": "fixed.py", "write": "solution.py"}.get(ask.get("stage"))
+    name = {"fix": "fixed", "write": "solution"}.get(ask.get("stage"))
     if not name:
         raise BadRequest("There is no solution for that stage.")
-    return {"code": levels.read(known_level(ask), name)}
+    return {"code": levels.read_code(levels.load(known_level(ask)), name)}
 
 
 ACTIONS = {"home": home, "level": open_level, "record": record, "answer": answer,
@@ -212,7 +245,8 @@ def main():
         sys.exit(f"Port {PORT} is busy. Try:  PORT=8001 python3 server.py")
     if not sandbox.box():
         print("Note: bwrap isn't available, so code runs without the locked box.")
-        print("Only run code you trust.")
+        print("Only run code you trust. The Linux levels are off until you install it:")
+        print("  sudo apt install bubblewrap")
     print(f"Kaizen is running at {address}\nPress Ctrl+C to stop.")
     if "--no-browser" not in sys.argv:
         threading.Timer(0.5, webbrowser.open, [address]).start()

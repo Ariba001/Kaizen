@@ -1,0 +1,141 @@
+{
+  "language": "shell",
+  "chapter": "Linux",
+  "title": "The pizza vote",
+  "skill": "pipes",
+  "story": "Everyone voted for lunch. Join small commands together to find the winner.",
+  "files": {
+    "votes.txt": "pizza\nsoup\npizza\ncake\npizza\nsoup\n",
+    "menu.txt": "lunch at noon\n"
+  },
+  "swap": [
+    {
+      "find": "pizza",
+      "options": [
+        "tacos",
+        "noodles"
+      ]
+    },
+    {
+      "find": "soup",
+      "options": [
+        "salad",
+        "rice"
+      ]
+    },
+    {
+      "find": "cake",
+      "options": [
+        "fruit",
+        "jelly"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "Print how many different people visited. Anyone who came back later gets counted twice.",
+    "tests": [
+      {
+        "files": {
+          "visitors.txt": "ana\nben\nana\n"
+        },
+        "want": {
+          "prints": "2"
+        }
+      },
+      {
+        "files": {
+          "visitors.txt": "dan\neve\ndan\neve\nfay\n"
+        },
+        "want": {
+          "prints": "3"
+        }
+      }
+    ],
+    "clues": [
+      "uniq only drops repeats that are next to each other.",
+      "Which command puts equal lines next to each other? Run that first."
+    ]
+  },
+  "write": {
+    "task": "guests.txt has some names twice. Save each name once, in A to Z order, in list.txt. Then print how many names are in it, using a pipe into wc -l.",
+    "tests": [
+      {
+        "files": {
+          "guests.txt": "mia\nana\nmia\nben\n"
+        },
+        "want": {
+          "files": {
+            "guests.txt": "mia\nana\nmia\nben\n",
+            "list.txt": "ana\nben\nmia\n"
+          },
+          "prints": "3"
+        }
+      },
+      {
+        "files": {
+          "guests.txt": "zoe\nzoe\nkim\n"
+        },
+        "want": {
+          "files": {
+            "guests.txt": "zoe\nzoe\nkim\n",
+            "list.txt": "kim\nzoe\n"
+          },
+          "prints": "2"
+        }
+      }
+    ],
+    "clues": [
+      "sort first, then uniq.",
+      "The > goes at the very end, after the last command in the pipe.",
+      "cat shows the file, and a pipe can send that into wc -l."
+    ]
+  },
+  "meaning": [
+    "See every vote.",
+    "Put the lines in A to Z order. Now the same votes sit together.",
+    "The pipe | hands sort's lines to uniq, which drops a line if it's the same as the one before.",
+    "-c also counts how many there were of each.",
+    "Sort again by number. -n means by number, and -r means biggest first.",
+    "Keep only the top line. That's the winner.",
+    "Count just the votes for pizza.",
+    "Pipes work with any command. This counts the files here."
+  ],
+  "lesson": [
+    {
+      "title": "A pipe joins two commands",
+      "say": "| takes what the left command prints and feeds it to the right one.",
+      "code": "cat votes.txt | wc -l",
+      "ask": "What did wc count?",
+      "choices": [
+        "The lines that cat printed",
+        "The files",
+        "The letters"
+      ],
+      "why": "The lines went down the pipe, so they never reached the screen."
+    },
+    {
+      "title": "uniq needs neighbours",
+      "say": "uniq only drops a line if it's the same as the one just before it.",
+      "code": "uniq votes.txt\nsort votes.txt | uniq",
+      "ask": "Why sort first?",
+      "choices": [
+        "To put equal lines together",
+        "To count them",
+        "To make it faster"
+      ],
+      "why": "Without sort, the repeats weren't next to each other, so nothing was dropped."
+    },
+    {
+      "title": "Build it piece by piece",
+      "say": "Run the first part. Happy? Then add one more pipe.",
+      "code": "sort votes.txt | uniq -c\nsort votes.txt | uniq -c | sort -rn",
+      "ask": "What did the last sort -rn do?",
+      "choices": [
+        "Put the biggest number first",
+        "Put the names A to Z",
+        "Remove the repeats"
+      ],
+      "why": "-n compares numbers and -r reverses the order."
+    }
+  ]
+}

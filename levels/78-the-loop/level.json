@@ -1,0 +1,178 @@
+{
+  "chapter": "PyTorch",
+  "data": "tensors",
+  "title": "The training loop",
+  "skill": "training loop",
+  "story": "Wipe, guess, judge, blame, step. Five moves, again and again. Learn this little dance, and you know how every big AI was trained.",
+  "swap": [
+    {
+      "find": "price = torch.tensor([2.0, 4.0])",
+      "options": [
+        "price = torch.tensor([4.0, 8.0])",
+        "price = torch.tensor([6.0, 12.0])"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "This loop trains badly, because old slopes pile up. Repair it.",
+    "function": "train",
+    "tests": [
+      {
+        "args": [
+          [
+            1.0,
+            2.0
+          ],
+          [
+            2.0,
+            4.0
+          ],
+          1
+        ],
+        "expect": 1.0
+      },
+      {
+        "args": [
+          [
+            1.0,
+            2.0
+          ],
+          [
+            2.0,
+            4.0
+          ],
+          2
+        ],
+        "expect": 1.5
+      },
+      {
+        "args": [
+          [
+            1.0,
+            2.0
+          ],
+          [
+            2.0,
+            4.0
+          ],
+          3
+        ],
+        "expect": 1.75
+      }
+    ],
+    "clues": [
+      "Which of the five moves is missing?",
+      "Start each turn with optimiser.zero_grad()."
+    ]
+  },
+  "write": {
+    "task": "Write the loop yourself, for a weight and a bias. The guess is w * x + b, and the loss is the average squared miss. Return the guess for new after training.",
+    "function": "learn_and_guess",
+    "tests": [
+      {
+        "args": [
+          [
+            1.0,
+            2.0
+          ],
+          [
+            3.0,
+            5.0
+          ],
+          0,
+          4.0
+        ],
+        "expect": 0.0
+      },
+      {
+        "args": [
+          [
+            1.0,
+            2.0
+          ],
+          [
+            3.0,
+            5.0
+          ],
+          1,
+          4.0
+        ],
+        "expect": 6.0
+      },
+      {
+        "args": [
+          [
+            1.0,
+            2.0
+          ],
+          [
+            3.0,
+            5.0
+          ],
+          2,
+          4.0
+        ],
+        "expect": 7.89
+      }
+    ],
+    "clues": [
+      "The optimiser already knows w and b.",
+      "The five moves: zero_grad, guess, loss, backward, step.",
+      "After the loop: return w * new + b."
+    ]
+  },
+  "meaning": [
+    "Load PyTorch, the tool most AI people build with.",
+    "The houses.",
+    "The prices to learn.",
+    "The weight starts at 0.",
+    "The coach.",
+    "We'll write down the loss after every turn.",
+    "Four times through the data. Each time is called an epoch.",
+    "1. Wipe the old slopes.",
+    "2. Guess.",
+    "3. Judge. This is the same sum as MSELoss.",
+    "4. Find the slope.",
+    "5. Take a step.",
+    ".item() takes the plain number out, so we can keep it in a list.",
+    "Smaller every time. Swap in a bigger network and more data, and these five moves stay the same."
+  ],
+  "lesson": [
+    {
+      "title": "One turn",
+      "say": "Wipe the slopes, guess, judge, find the blame, take a step.",
+      "code": "import torch\nsize = torch.tensor([1.0, 2.0])\nprice = torch.tensor([2.0, 4.0])\nweight = torch.tensor(0.0, requires_grad=True)\noptimiser = torch.optim.SGD([weight], lr=0.1)\noptimiser.zero_grad()\nguess = weight * size\nloss = ((guess - price) ** 2).mean()\nloss.backward()\noptimiser.step()",
+      "ask": "Which comes right before step()?",
+      "choices": [
+        "backward()",
+        "zero_grad()",
+        "The guess"
+      ],
+      "why": "step() needs fresh slopes, and backward() makes them."
+    },
+    {
+      "title": "Again and again",
+      "say": "Put the five moves into a loop. One turn over all the data is called an epoch.",
+      "code": "import torch\nsize = torch.tensor([1.0, 2.0])\nprice = torch.tensor([2.0, 4.0])\nweight = torch.tensor(0.0, requires_grad=True)\noptimiser = torch.optim.SGD([weight], lr=0.1)\nfor epoch in range(3):\n    optimiser.zero_grad()\n    loss = ((weight * size - price) ** 2).mean()\n    loss.backward()\n    optimiser.step()",
+      "ask": "You see all your data 20 times. How many epochs is that?",
+      "choices": [
+        "20",
+        "1",
+        "It depends on the weights"
+      ],
+      "why": "One epoch is once through all the data."
+    },
+    {
+      "title": "Use what it learned",
+      "say": "After training you only want guesses. no_grad() tells PyTorch to stop watching.",
+      "code": "import torch\nweight = torch.tensor(1.5, requires_grad=True)\nwith torch.no_grad():\n    guess = weight * 4",
+      "ask": "When do you use no_grad()?",
+      "choices": [
+        "When you only want guesses",
+        "While training",
+        "Never"
+      ],
+      "why": "Without learning, nobody needs the slopes."
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "chapter": "Deep learning",
+  "data": "tensors",
+  "title": "Neurons in a team",
+  "skill": "layers",
+  "story": "One neuron makes one simple choice. Put three side by side, and let another one listen to them. That's a neural network.",
+  "swap": [
+    {
+      "find": "x = torch.tensor([1.0, 2.0])",
+      "options": [
+        "x = torch.tensor([2.0, 1.0])",
+        "x = torch.tensor([3.0, 1.0])",
+        "x = torch.tensor([0.0, 3.0])"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "This network has two layers, but something between them is missing, so it can only draw straight lines.",
+    "function": "network",
+    "tests": [
+      {
+        "args": [
+          [
+            1.0,
+            -1.0
+          ],
+          [
+            [
+              1.0,
+              2.0
+            ],
+            [
+              2.0,
+              1.0
+            ]
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        "expect": 1.0
+      },
+      {
+        "args": [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              -1.0,
+              -1.0
+            ]
+          ],
+          [
+            2.0,
+            3.0
+          ]
+        ],
+        "expect": 4.0
+      },
+      {
+        "args": [
+          [
+            2.0,
+            0.0
+          ],
+          [
+            [
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          [
+            5.0,
+            5.0
+          ]
+        ],
+        "expect": 10.0
+      }
+    ],
+    "clues": [
+      "What did level 73 teach you to do between two layers?",
+      "Put torch.relu( ) around the first sum."
+    ]
+  },
+  "write": {
+    "task": "Write one whole layer: weights times inputs, plus the biases, and then relu.",
+    "function": "layer",
+    "tests": [
+      {
+        "args": [
+          [
+            1.0,
+            2.0
+          ],
+          [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              -1.0,
+              0.0
+            ]
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "expect": [
+          3.0,
+          0.0
+        ]
+      },
+      {
+        "args": [
+          [
+            1.0,
+            2.0
+          ],
+          [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              -1.0,
+              0.0
+            ]
+          ],
+          [
+            -1.0,
+            5.0
+          ]
+        ],
+        "expect": [
+          2.0,
+          4.0
+        ]
+      },
+      {
+        "args": [
+          [
+            2.0
+          ],
+          [
+            [
+              1.0
+            ],
+            [
+              2.0
+            ],
+            [
+              -3.0
+            ]
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ],
+        "expect": [
+          2.0,
+          5.0,
+          0.0
+        ]
+      }
+    ],
+    "clues": [
+      "w @ x gives one sum for each neuron.",
+      "Add b, and put torch.relu( ) around all of it."
+    ]
+  },
+  "meaning": [
+    "Load PyTorch, the tool most AI people build with.",
+    "Two numbers go in.",
+    "The first layer: 3 neurons, and each has 2 weights. So 3 rows and 2 columns.",
+    "One bias for each neuron.",
+    "All three neurons do their sum at once.",
+    "The bend. This layer is called hidden, because you never see its numbers from outside.",
+    "The last neuron listens to the three hidden ones.",
+    "And it has a bias too.",
+    "The answer of the whole network.",
+    "How many numbers can this network learn? Big chatbots have billions."
+  ],
+  "lesson": [
+    {
+      "title": "A row for each neuron",
+      "say": "Three neurons look at the same inputs. Each row of w1 holds the weights of one neuron.",
+      "code": "import torch\nx = torch.tensor([1.0, 2.0])\nw1 = torch.tensor([[1.0, 2.0], [3.0, -2.0], [-1.0, 1.0]])\ntotal = w1 @ x",
+      "ask": "A layer has 5 neurons and 2 inputs. What shape are its weights?",
+      "choices": [
+        "(5, 2)",
+        "(2, 5)",
+        "(7,)"
+      ],
+      "why": "One row for each neuron, and one column for each input."
+    },
+    {
+      "title": "Then bend",
+      "say": "After the sum, every neuron goes through relu. A minus sum becomes silence.",
+      "code": "import torch\nx = torch.tensor([1.0, 2.0])\nw1 = torch.tensor([[1.0, 2.0], [3.0, -2.0], [-1.0, 1.0]])\nb1 = torch.tensor([0.0, 0.0, 1.0])\ntotal = w1 @ x + b1\nhidden = torch.relu(total)",
+      "ask": "A neuron has the sum -1. What does it pass on?",
+      "choices": [
+        "0",
+        "-1",
+        "1"
+      ],
+      "why": "relu turns every minus into 0."
+    },
+    {
+      "title": "The next one listens",
+      "say": "The last neuron takes the three answers as its inputs.",
+      "code": "import torch\nhidden = torch.tensor([5.0, 0.0, 2.0])\nw2 = torch.tensor([2.0, 4.0, -3.0])\nout = w2 @ hidden + 1",
+      "ask": "What does the last neuron look at?",
+      "choices": [
+        "The answers of the hidden neurons",
+        "The first inputs",
+        "The weights of the others"
+      ],
+      "why": "Each layer sees only the layer before it."
+    }
+  ]
+}

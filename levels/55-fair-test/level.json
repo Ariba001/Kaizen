@@ -1,0 +1,215 @@
+{
+  "chapter": "scikit-learn",
+  "data": "arrays",
+  "title": "The fair test",
+  "skill": "fair testing",
+  "story": "A student who has seen the exam answers gets full marks, but knows nothing. Models cheat in the same way. Catch them with a fair test.",
+  "swap": [
+    {
+      "find": "[4, 3, 8, 7, 12, 11, 16, 15, 20, 19]",
+      "options": [
+        "[3, 6, 6, 9, 12, 11, 15, 18, 17, 21]",
+        "[2, 6, 5, 10, 9, 14, 12, 18, 16, 21]"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "This score isn't fair, because it tests the model on data it has already seen.",
+    "function": "honest_score",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          [
+            1,
+            2,
+            4
+          ],
+          [
+            [
+              4
+            ],
+            [
+              5
+            ]
+          ],
+          [
+            5,
+            7
+          ]
+        ],
+        "expect": 0.9306
+      },
+      {
+        "args": [
+          [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            [
+              3
+            ],
+            [
+              4
+            ]
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "expect": 1
+      }
+    ],
+    "clues": [
+      "Which rows has the model never seen?",
+      "Use x_test and y_test in score, but keep fit as it is."
+    ]
+  },
+  "write": {
+    "task": "Make your own split. Train a LinearRegression on every row except the last two, and return its guesses for the last two rows.",
+    "function": "guess_last_two",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ],
+            [
+              5
+            ]
+          ],
+          [
+            2,
+            4,
+            6,
+            0,
+            0
+          ]
+        ],
+        "expect": [
+          8,
+          10
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          [
+            1,
+            4,
+            9,
+            9
+          ]
+        ],
+        "expect": [
+          7,
+          10
+        ]
+      }
+    ],
+    "clues": [
+      "x[:-2] is everything except the last two.",
+      "x[-2:] is only the last two.",
+      "Fit on the first part, and predict on the second."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "The straight line you already know.",
+    "A helper that splits the data for you.",
+    "A model that can learn every example by heart.",
+    "Ten houses, with 1 to 10 rooms, in one column.",
+    "The prices go up, but they jump around a bit. Real data always does.",
+    "Mix the houses and hide 3 of the 10. The model must never see those. random_state=1 makes the same mix every time.",
+    "Let the tree learn, but only from the training houses.",
+    "Test it on houses it has already seen. Full marks! Should we believe it?",
+    "Now the hidden houses. The mark drops, because it learned the answers and not the rule.",
+    "The simple line learns from the same houses.",
+    "And takes the same fair test.",
+    "Is the simple model better on new houses? Only the hidden ones can tell you."
+  ],
+  "lesson": [
+    {
+      "title": "Hide some data",
+      "say": "Keep a few rows for the test. The model never gets to see them.",
+      "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nsize = np.arange(1, 7).reshape(-1, 1)\nprice = np.array([2, 4, 5, 8, 9, 13])\nx_train, x_test, y_train, y_test = train_test_split(size, price, test_size=2, random_state=0)",
+      "ask": "Why hide rows?",
+      "choices": [
+        "To test on something new",
+        "To save time",
+        "To make it learn faster"
+      ],
+      "why": "A test with known answers proves nothing."
+    },
+    {
+      "title": "Learning by heart",
+      "say": "A tree can bend to touch every training dot. Look at the steps in its line.",
+      "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeRegressor\nsize = np.arange(1, 7).reshape(-1, 1)\nprice = np.array([2, 4, 5, 8, 9, 13])\nx_train, x_test, y_train, y_test = train_test_split(size, price, test_size=2, random_state=0)\ntree = DecisionTreeRegressor(random_state=0).fit(x_train, y_train)\nseen = tree.score(x_train, y_train)",
+      "ask": "It got 1.0 on the training data. What does that tell you?",
+      "choices": [
+        "Not much",
+        "It's a perfect model",
+        "It's a bad model"
+      ],
+      "why": "It has already seen those answers. Test it on hidden ones."
+    },
+    {
+      "title": "The two marks",
+      "say": "Look at both marks. A big gap means it learned by heart.",
+      "code": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LinearRegression\nsize = np.arange(1, 7).reshape(-1, 1)\nprice = np.array([2, 4, 5, 8, 9, 13])\nx_train, x_test, y_train, y_test = train_test_split(size, price, test_size=2, random_state=0)\nline = LinearRegression().fit(x_train, y_train)\nseen = round(line.score(x_train, y_train), 2)\nfresh = round(line.score(x_test, y_test), 2)",
+      "ask": "Which model do you trust?",
+      "choices": [
+        "Seen 0.95, fresh 0.93",
+        "Seen 1.0, fresh 0.4"
+      ],
+      "why": "Its two marks are close, so it learned the rule."
+    }
+  ]
+}

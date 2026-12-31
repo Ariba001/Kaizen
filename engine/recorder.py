@@ -7,12 +7,23 @@ and prints one JSON answer. There are two kinds of job:
   {"mode": "check", "code": "...", "function": "f", "tests": [...]}
                                                  -> which tests passed
 """
+import ast
 import copy
 import io
 import json
 import os
 import sys
 import types
+
+# Python starts this file on its own, so tell it where these five are.
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import arrays
+import charts
+import models
+import tables
+import tensors
+sys.path.remove(HERE)
 
 MAX_STEPS = 600      # stop recording here, so endless loops still give a result
 MAX_ITEMS = 40       # show at most this many items of a list
@@ -54,7 +65,31 @@ class Snapshotter:
             return {"type": type(obj).__name__, "text": short(obj)}
         if isinstance(obj, HIDDEN):
             return {"type": "function", "text": getattr(obj, "__name__", "?")}
+        if charts.name_of(obj):
+            return {"type": "chart", "text": charts.name_of(obj)}
+        if models.is_model(obj):
+            return {"type": "model", "text": models.name_of(obj)}
+        if tensors.is_tool(obj):
+            return {"type": "model", "text": tensors.name_of(obj)}
+        if tensors.is_tensor(obj) and obj.ndim == 0:
+            return tensors.picture_of(obj)
+        if arrays.is_number(obj):
+            kind = type(obj.item()).__name__
+            return {"type": kind, "text": arrays.text(obj)}
+        if type(obj).__module__.startswith("numpy.random"):
+            return {"type": "function", "text": "random numbers"}
+        if type(obj).__module__.startswith("pandas"):
+            if type(obj).__name__.endswith("GroupBy"):
+                return {"type": "function", "text": "groups"}
+            if type(obj).__name__ in ("Timestamp", "NaTType", "NAType"):
+                return {"type": "date", "text": tables.text(obj)}
         number = self.number(obj)
+        if tables.is_table(obj):
+            heap[number] = tables.picture_of(obj)
+        if arrays.is_array(obj):
+            heap[number] = arrays.picture_of(obj)
+        if tensors.is_tensor(obj):
+            heap[number] = tensors.picture_of(obj)
         if number not in heap:
             entry = heap[number] = {"type": type(obj).__name__, "items": []}
             if isinstance(obj, dict):
@@ -77,9 +112,13 @@ class Snapshotter:
 
 def record(code, skip=()):
     """`skip` names functions to run without showing their steps."""
-    steps, snap, output = [], Snapshotter(), io.StringIO()
+    steps, snap, output, camera = [], Snapshotter(), io.StringIO(), charts.Camera()
     error = None
     stopped = False
+    try:
+        statements = arrays.statements(code)
+    except SyntaxError:
+        statements = {}           # compile() below reports it properly
 
     def take_snapshot(frame, event, arg):
         heap, frames = {}, []
@@ -104,6 +143,16 @@ def record(code, skip=()):
         if event == "return":
             step["returned"] = snap.value(arg, heap)
         step["heap"] = heap
+        said = models.curves(frame.f_locals)
+        if said:
+            step["models"] = said
+        view = camera.look(final=event == "return" and len(frames) == 1)
+        if view:
+            step["chart"] = view
+        if event == "line" and frame.f_lineno in statements:
+            names = {**frame.f_globals, **frame.f_locals}
+            step.update(arrays.touched(statements[frame.f_lineno], names))
+            step.update(tables.touched(statements[frame.f_lineno], names))
         steps.append(step)
 
     def watcher(frame, event, arg):
@@ -133,7 +182,7 @@ def record(code, skip=()):
     finally:
         sys.settrace(None)
         sys.stdout = real_out
-    return {"steps": steps, "error": error, "stopped": stopped,
+    return {"steps": steps, "error": error, "stopped": stopped, "images": camera.images,
             "output": output.getvalue()[:MAX_OUTPUT]}
 
 
@@ -153,7 +202,9 @@ def same(a, b):
     return a == b and isinstance(a, bool) == isinstance(b, bool)
 
 
-def check(code, function, tests):
+def check(code, function, tests, data=None):
+    """`data` says which kind of thing the tests hold: "arrays", "tensors", "tables", "charts" or None."""
+    helper = {"arrays": arrays, "tensors": tensors, "tables": tables}.get(data)
     results = []
     sys.stdout = io.StringIO()
     try:
@@ -169,8 +220,18 @@ def check(code, function, tests):
         row = {"args": [short(a) for a in test["args"]],
                "expected": short(test["expect"])}
         try:
-            got = space[function](*copy.deepcopy(test["args"]))
-            row.update(ok=bool(same(got, test["expect"])), got=short(got))
+            given = copy.deepcopy(test["args"])
+            if data == "charts":
+                if charts.pyplot():
+                    charts.pyplot().close("all")
+                row.update(charts.compare(space[function](*given), test["expect"]))
+            elif helper:
+                given = [helper.as_input(a) for a in given]
+                row["args"] = [helper.shown(a) for a in given]
+                row.update(helper.compare(space[function](*given), test["expect"]))
+            else:
+                got = space[function](*given)
+                row.update(ok=bool(same(got, test["expect"])), got=short(got))
         except BaseException as e:
             row.update(ok=False, got=None, error=describe_error(e))
         results.append(row)
@@ -179,13 +240,29 @@ def check(code, function, tests):
 
 if __name__ == "__main__":
     job = json.loads(sys.stdin.read())
+    if job["libs"]:
+        sys.path.append(job["libs"])          # NumPy and friends
+        os.environ.update(OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2")
+        # Load these now, because loading them while we watch would be slow.
+        if job.get("data") or "numpy" in job["code"] or "pandas" in job["code"]:
+            import numpy
+        if job.get("data") == "tables" or "pandas" in job["code"]:
+            import pandas
+        try:
+            models.load_first(ast.parse(job["code"]))
+            if "torch.optim" in job["code"]:
+                import torch._dynamo      # the first optimiser needs this, and it's big
+        except (SyntaxError, ValueError, ImportError):
+            pass                  # compile() reports it properly later
+        if job.get("data") == "charts" or "matplotlib" in job["code"]:
+            charts.get_ready(job["libs"])
     # Keep a private copy of the real output, so only we can write the answer.
     answer_pipe = os.fdopen(os.dup(1), "w")
     os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
     if job["mode"] == "record":
         answer = record(job["code"], job.get("skip", ()))
     else:
-        answer = check(job["code"], job["function"], job["tests"])
+        answer = check(job["code"], job["function"], job["tests"], job.get("data"))
     answer_pipe.write(json.dumps(answer))
     answer_pipe.flush()
     os._exit(0)

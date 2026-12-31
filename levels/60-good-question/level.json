@@ -1,0 +1,174 @@
+{
+  "chapter": "Machine learning",
+  "data": "arrays",
+  "title": "The good question",
+  "skill": "decision trees",
+  "story": "Will the children play outside today? A decision tree finds out by asking yes-or-no questions. The hard part is picking a good question.",
+  "swap": [
+    {
+      "find": "[0, 0, 1, 1, 1, 0]",
+      "options": [
+        "[0, 0, 0, 1, 1, 1]",
+        "[1, 0, 1, 1, 1, 1]"
+      ]
+    },
+    {
+      "find": "border = 15",
+      "options": [
+        "border = 20",
+        "border = 30"
+      ]
+    }
+  ],
+  "fix": {
+    "task": "mix(side) says how mixed a group is. A group where everyone is the same should give 0, but this gives a high number.",
+    "function": "mix",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "expect": 0
+      },
+      {
+        "args": [
+          [
+            0,
+            1
+          ]
+        ],
+        "expect": 0.5
+      },
+      {
+        "args": [
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        "expect": 0.375
+      }
+    ],
+    "clues": [
+      "Work it out for [1, 1, 1]. The part of ones is 1.",
+      "Multiply the part of ones by the part that is NOT ones: 1 - p."
+    ]
+  },
+  "write": {
+    "task": "Return how many days are on the yes side of the question: temp below border, AND the children played.",
+    "function": "split",
+    "tests": [
+      {
+        "args": [
+          [
+            5,
+            10,
+            18
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          15
+        ],
+        "expect": 1
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            9
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          5
+        ],
+        "expect": 3
+      },
+      {
+        "args": [
+          [
+            20,
+            30
+          ],
+          [
+            1,
+            1
+          ],
+          10
+        ],
+        "expect": 0
+      }
+    ],
+    "clues": [
+      "play[temp < border] keeps the days on that side.",
+      "Each played day is a 1, so .sum() counts them."
+    ]
+  },
+  "meaning": [
+    "Load NumPy. It does maths on whole arrays.",
+    "A tree that sorts things into kinds.",
+    "How warm it was on six days.",
+    "1 means they went out, and 0 means they stayed in.",
+    "Try a question: is it below this number?",
+    "The days where the answer is yes.",
+    "The days where the answer is no.",
+    "How mixed is this side? 0 means all the same, and 0.5 is as mixed as it gets. This is called Gini.",
+    "The same for the other side.",
+    "Put them together. The side with more days counts more. A good question gives a small number.",
+    "scikit-learn wants one row for each day.",
+    "The tree tries every border and keeps the best one. Then it asks again on each side. max_depth=2 allows two questions in a row.",
+    "Ask it about a day with 20 degrees. The coloured ground shows what it would say for every other day."
+  ],
+  "lesson": [
+    {
+      "title": "Ask a question",
+      "say": "A question cuts the days into two groups.",
+      "code": "import numpy as np\ntemp = np.array([5, 10, 18, 22, 25, 35])\nplay = np.array([0, 0, 1, 1, 1, 0])\nborder = 15\nleft = play[temp < border]\nright = play[temp >= border]",
+      "ask": "Which question is best?",
+      "choices": [
+        "One that makes each side all the same",
+        "One that cuts exactly in the middle",
+        "The one with the biggest number"
+      ],
+      "why": "If everyone on one side is the same, you already know the answer there."
+    },
+    {
+      "title": "Measure the mix",
+      "say": "0 means nobody disagrees. One half means it's as mixed as it gets.",
+      "code": "import numpy as np\ntemp = np.array([5, 10, 18, 22, 25, 35])\nplay = np.array([0, 0, 1, 1, 1, 0])\nborder = 15\nleft = play[temp < border]\nright = play[temp >= border]\nmix_left = round(2 * left.mean() * (1 - left.mean()), 2)\nmix_right = round(2 * right.mean() * (1 - right.mean()), 2)",
+      "ask": "What is the mix of [1, 1, 1, 1]?",
+      "choices": [
+        "0",
+        "0.5",
+        "1"
+      ],
+      "why": "All the same, so nothing is mixed."
+    },
+    {
+      "title": "Ask again",
+      "say": "One question isn't enough here, because too cold and too hot both mean no. A tree keeps asking.",
+      "code": "import numpy as np\nfrom sklearn.tree import DecisionTreeClassifier\ntemp = np.array([5, 10, 18, 22, 25, 35])\nplay = np.array([0, 0, 1, 1, 1, 0])\ncolumn = temp.reshape(-1, 1)\ntree = DecisionTreeClassifier(max_depth=2, random_state=0).fit(column, play)",
+      "ask": "What happens if the tree may ask 100 questions?",
+      "choices": [
+        "It learns every day by heart",
+        "It gets better and better",
+        "It stops working"
+      ],
+      "why": "That's overfitting again. max_depth keeps the tree short."
+    }
+  ]
+}

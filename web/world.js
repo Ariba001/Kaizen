@@ -369,15 +369,16 @@ function plain(value, heap, made = new Map()) {
 }
 
 function drawWorld(holder, id, state) {
-  const things = WORLDS[id](state);
+  // NumPy levels use arrays.js, pandas levels use tables.js, and Linux levels use files.js.
+  const things = holder.map ? holder.map(state, holder) : (WORLDS[id] || folderMap)(state);
   const before = holder.places || new Map();
   holder.places = new Map(things.map((t) => [t.key, t]));
   const spot = (t) => `translate(${t.x}px, ${t.y}px) scale(${t.scale})`;
-  holder.innerHTML = `<svg viewBox="0 0 640 250" role="img" aria-label="Picture of the level">${things.map((t) =>
+  holder.innerHTML = `<svg viewBox="${holder.view || "0 0 640 250"}" role="img" aria-label="Picture of the level">${things.map((t) =>
     `<g style="transform:${spot(t)}">${t.art}</g>`).join("")}</svg>`;
   if (calm.matches || !holder.drawn) { holder.drawn = true; return; }
   [...holder.firstChild.children].forEach((node, i) => {
-    const now = things[i], old = before.get(now.key);
+    const now = things[i], old = before.get(now.key) ?? before.get(now.from);
     if (!old) {
       node.animate([{ transform: `translate(${now.x}px, ${now.y - 24}px) scale(${now.scale * 0.6})`, opacity: 0 },
         { transform: spot(now), opacity: 1 }], { duration: 350, easing: "cubic-bezier(.3,1.6,.6,1)" });
@@ -388,6 +389,8 @@ function drawWorld(holder, id, state) {
 }
 
 function worldFromStep(holder, id, step) {
+  if (holder.images) return drawChart(holder, step);
+  if (step.files || holder.map) return drawWorld(holder, id, step);
   const frames = step.frames.map((f) => ({ name: f.name,
     vars: Object.fromEntries(Object.entries(f.vars).map(([k, x]) => [k, plain(x, step.heap)])) }));
   const running = step.frames.at(-1);
@@ -398,7 +401,32 @@ function worldFromStep(holder, id, step) {
   });
 }
 
+// Call this once before drawing a recording.
+function setUpPicture(holder, id, { steps, images, code }) {
+  if (images?.length) setUpChart(holder, images);
+  else if (MATHS[id]) {
+    setUpMaths(holder, id, { steps, code });
+    holder.classList.add("arrays");
+  } else if (steps[0].files) holder.view = mapView(steps);
+  else if (usesArrays(steps)) {
+    holder.photo = id === "31-photo-filter";
+    setUpArrays(holder, steps);
+    holder.classList.add("arrays");
+  } else if (usesTables(steps)) {
+    setUpTables(holder, steps);
+    holder.classList.add("arrays");
+  }
+}
+
 function worldSample(holder, id) {
+  if (ARRAY_SAMPLES[id]) return drawArraySample(holder, id);
+  if (MATHS_SAMPLES[id]) return drawMathsSample(holder, id);
+  if (CHART_SAMPLES[id]) return drawChartSample(holder, id);
+  if (TABLE_SAMPLES[id]) return drawTableSample(holder, id);
+  if (FOLDER_SAMPLES[id]) {
+    holder.view = sampleView(FOLDER_SAMPLES[id]);
+    return drawWorld(holder, id, FOLDER_SAMPLES[id]);
+  }
   const v = SAMPLES[id];
   drawWorld(holder, id, { v, main: v, refs: {}, frames: id.startsWith("10")
     ? [4, 3, 2, 1].map((dolls) => ({ name: "weigh", vars: { dolls } })) : [{ name: "main", vars: v }] });
@@ -407,10 +435,11 @@ function worldSample(holder, id) {
 // ---------- the two characters ----------
 
 // Byte, the robot who explains things.
-function byteArt() {
-  return `<svg viewBox="-40 -48 80 92" aria-hidden="true">${shape("M0,-34 V-44", "none")}${ball(0, -42, 4, "#ff7f6b")}` +
-    `${box(-30, -34, 60, 44, "#4f9df5", 14)}${box(-22, -26, 44, 26, "#e8f2ff", 8)}${eyes(0, -14, 10, 5)}${box(-18, 12, 36, 26, "#4f9df5", 8)}</svg>`;
+function byteBody() {
+  return `${shape("M0,-34 V-44", "none")}${ball(0, -42, 4, "#ff7f6b")}` +
+    `${box(-30, -34, 60, 44, "#4f9df5", 14)}${box(-22, -26, 44, 26, "#e8f2ff", 8)}${eyes(0, -14, 10, 5)}${box(-18, 12, 36, 26, "#4f9df5", 8)}`;
 }
+const byteArt = () => `<svg viewBox="-40 -48 80 92" aria-hidden="true">${byteBody()}</svg>`;
 
 // The bug you fight in Predict. It gets smaller as it loses health.
 function bugArt(health, total) {
